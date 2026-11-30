@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T16:39:22Z
+updated: 2026-11-30T16:41:24Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -93,14 +93,19 @@ Les demandes de formation, la planification des sessions, les horaires et le cal
 **Dossier :** `epic-004-participants-and-tracking/`
 **Workstream :** WS-04 Participants et suivi
 **Milestone GitHub :** « Epic 4 — Participants et suivi »
-**Statut :** 🟡 En cours — affinage commencé le 2026-11-30
+**Statut :** 🟡 En cours — affinage confirmé le 2026-11-30 ; 3 user stories à faire
 
 Les participants (internes à l'AAN ou externes) et leurs inscriptions dans une session : une personne inscrite est réputée présente, un absent est retiré avec un motif (`PRD.md` §6 « Participants et inscriptions »). Les notes, les évaluations, les attestations et les certificats sont hors de la V1 (décidé le 2026-11-30). **Objectif :** pour chaque session, on sait qui y a participé. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-04-*.md` et `technical-specs/ws-tech-04-*.md`.
 
-**Affinage :** [epic-004-refinement.md](epic-004-participants-and-tracking/epic-004-refinement.md) — en cours ; les constats, les questions ouvertes, les règles de l'Epic tant qu'il est ouvert, et le lot de user stories proposé.
+**Ordre de construction :** US-018 d'abord ; puis US-019 et US-020 en parallèle.
+
+**Affinage :** [epic-004-refinement.md](epic-004-participants-and-tracking/epic-004-refinement.md) — confirmé le 2026-11-30 ; les constats, les questions ouvertes, les règles de l'Epic tant qu'il est ouvert, et le lot de user stories dans l'ordre de construction.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
+| US-018 | Inscrire des participants | 🔲 À faire | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
+| US-019 | Écran « Participants » | 🔲 À faire | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
+| US-020 | Participants du formateur | 🔲 À faire | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
 
 ---
 

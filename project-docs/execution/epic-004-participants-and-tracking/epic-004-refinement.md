@@ -1,11 +1,11 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-11-30T16:39:22Z
+updated: 2026-11-30T16:41:24Z
 ---
 
 # Affinage de l'Epic 004 — Participants et suivi
 
-**Statut :** 🟡 Ouvert — réponses reçues le 2026-11-30 ; lot de user stories à confirmer.
+**Statut :** 🟡 Ouvert — affinage confirmé le 2026-11-30 ; user stories US-018 à US-020 créées (#32 à #34).
 **Workstream :** WS-04 Participants et suivi.
 **Milestone GitHub :** « Epic 4 — Participants et suivi »
 
@@ -59,7 +59,7 @@ Hors de cet Epic : les demandes de correction (Epic 5) ; la vue d'ensemble, la r
 
 ## Lot de user stories proposé
 
-*Revu le 2026-11-30 après les réponses (notes et attestations retirées) ; à confirmer par l'utilisateur.* Les numéros continuent ceux du projet (dernier : US-017).
+*Revu le 2026-11-30 après les réponses (notes et attestations retirées) ; validé par l'utilisateur le même jour.* Les numéros continuent ceux du projet (dernier : US-017).
 
 | Ordre | User story | Périmètre en une ligne | Dépend de |
 |---|---|---|---|
