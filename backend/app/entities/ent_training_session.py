@@ -28,6 +28,9 @@ class EntTrainingSession:
     cancel_reason: str | None
     planned_by_name: str
     created_at: datetime
+    # Le domaine de la formation, pour le filtre du calendrier (US-017).
+    domain_id: UUID | None = None
+    domain_name: str | None = None
 
     def is_finished(self, today: date) -> bool:
         return self.status is SessionStatus.PLANNED and self.ends_on < today

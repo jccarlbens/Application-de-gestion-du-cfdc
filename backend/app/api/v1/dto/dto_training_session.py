@@ -37,6 +37,8 @@ class TrainingSessionResponse(BaseModel):
     cancel_reason: str | None
     planned_by_name: str
     created_at: datetime
+    domain_id: UUID | None = None
+    domain_name: str | None = None
 
     @classmethod
     def from_entity(cls, s: EntTrainingSession, today: date) -> "TrainingSessionResponse":

@@ -8,6 +8,7 @@ from app.api.v1.dto.dto_session_slot import (
     SlotResponse,
     SlotsResultResponse,
     SlotUpdateRequest,
+    TrainerSlotResponse,
 )
 from app.api.v1.security import require_roles
 from app.bll.bll_session_slot import ARRANGERS, READERS, BllSessionSlot, SlotsResult
@@ -51,3 +52,9 @@ def update_slot(slot_id: UUID, body: SlotUpdateRequest, actor: EntActor = Depend
 @router.delete("/session-slots/{slot_id}", status_code=204)
 def remove_slot(slot_id: UUID, actor: EntActor = Depends(ADMIN_ONLY), bll: BllSessionSlot = Depends(get_bll_session_slot)) -> None:
     bll.remove(actor, slot_id)
+
+
+@router.get("/me/slots", response_model=list[TrainerSlotResponse])
+def my_slots(actor: EntActor = Depends(require_roles(Role.TRAINER)), bll: BllSessionSlot = Depends(get_bll_session_slot)):
+    """Les créneaux des 30 prochains jours du formateur connecté (US-017)."""
+    return [TrainerSlotResponse.from_entity(s) for s in bll.my_upcoming(actor)]

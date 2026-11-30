@@ -102,6 +102,7 @@ EXPECTED = {
     ("POST", "/api/v1/training-sessions/{session_id}/slots"): {Role.COORDINATOR, Role.SERVICE_HEAD, Role.IT_ADMIN},
     ("PUT", "/api/v1/session-slots/{slot_id}"): {Role.IT_ADMIN},
     ("DELETE", "/api/v1/session-slots/{slot_id}"): {Role.IT_ADMIN},
+    ("GET", "/api/v1/me/slots"): {Role.TRAINER},
 }
 
 

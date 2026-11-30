@@ -33,3 +33,17 @@ class EntSlotConflict:
     starts_at: time
     ends_at: time
     same_session: bool
+
+
+@dataclass(frozen=True)
+class EntTrainerSlot:
+    """Un prochain créneau du formateur, pour « Mes modules » (US-017) : tout ce
+    qu'il doit savoir, puisqu'il n'ouvre pas la fiche de la session."""
+
+    id: UUID
+    module_id: UUID
+    training_title: str
+    session_label: str | None
+    day: date
+    starts_at: time
+    ends_at: time

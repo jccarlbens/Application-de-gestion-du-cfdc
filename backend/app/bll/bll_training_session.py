@@ -56,12 +56,27 @@ class BllTrainingSession:
 
     # --- Lecture --------------------------------------------------------------
 
-    def list(self, actor: EntActor, training_id: UUID | None = None, request_id: UUID | None = None) -> list[EntTrainingSession]:
+    def list(
+        self,
+        actor: EntActor,
+        training_id: UUID | None = None,
+        request_id: UUID | None = None,
+        period: tuple[date, date] | None = None,
+        domain_id: UUID | None = None,
+        statuses: set[str] | None = None,
+    ) -> list[EntTrainingSession]:
         """À venir d'abord (les plus proches en tête), puis les passées, les plus
-        récentes en tête (US-015, décision 7A)."""
+        récentes en tête (US-015, décision 7A). Le calendrier (US-017) passe une
+        période, un domaine et des statuts (« terminée » se déduit ici)."""
         self._require(actor, READERS, "Votre rôle ne permet pas de voir les sessions.")
+        if period is not None and period[1] < period[0]:
+            raise InvalidInputError("La fin de la période ne peut pas précéder son début.")
+        if statuses and not statuses <= {"planned", "finished", "cancelled"}:
+            raise InvalidInputError("Ce statut n'existe pas.")
         today = self._today()
-        sessions = self._dal.list(training_id=training_id, request_id=request_id)
+        sessions = self._dal.list(training_id=training_id, request_id=request_id, period=period, domain_id=domain_id)
+        if statuses:
+            sessions = [s for s in sessions if s.display_status(today) in statuses]
         coming = [s for s in sessions if s.ends_on >= today]
         past = sorted((s for s in sessions if s.ends_on < today), key=lambda s: s.starts_on, reverse=True)
         return coming + past

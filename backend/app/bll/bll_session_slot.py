@@ -11,17 +11,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, time, timedelta
 from uuid import UUID
 
 from app.bll.bll_training import CATALOGUE_READERS
+from app.bll.bll_training_request import local_today
 from app.bll.bll_user import audit_actor
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training_session import DalTrainingSession
-from app.entities.ent_session_slot import EntSessionSlot, EntSlotConflict
+from app.entities.ent_session_slot import EntSessionSlot, EntSlotConflict, EntTrainerSlot
 from app.entities.ent_training_session import EntTrainingSession, SessionStatus
 from app.entities.ent_user import EntActor, Role
 
@@ -30,6 +32,8 @@ ARRANGERS = frozenset({Role.COORDINATOR, Role.SERVICE_HEAD, Role.IT_ADMIN})
 EARLIEST, LATEST = time(6, 0), time(22, 0)
 STEP_MINUTES = 15
 MAX_DAYS = 366
+# « Mes modules » montre les créneaux des 30 prochains jours (US-017, décision 6).
+UPCOMING_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -52,9 +56,22 @@ def _check_hours(starts_at: time | None, ends_at: time | None) -> tuple[time, ti
 
 
 class BllSessionSlot:
-    def __init__(self, dal: DalSessionSlot | None = None, sessions: DalTrainingSession | None = None) -> None:
+    def __init__(
+        self,
+        dal: DalSessionSlot | None = None,
+        sessions: DalTrainingSession | None = None,
+        today: Callable[[], date] = local_today,
+    ) -> None:
         self._dal = dal or DalSessionSlot()
         self._sessions = sessions or DalTrainingSession()
+        self._today = today
+
+    def my_upcoming(self, actor: EntActor) -> list[EntTrainerSlot]:
+        """Les créneaux à venir du formateur connecté, d'aujourd'hui à dans 30
+        jours. L'identifiant vient de la session de connexion, jamais de l'écran."""
+        self._require(actor, {Role.TRAINER}, "Cette page est réservée aux formateurs.")
+        today = self._today()
+        return self._dal.trainer_slots(actor.user_id, today, today + timedelta(days=UPCOMING_DAYS))
 
     def list(self, actor: EntActor, session_id: UUID) -> list[EntSessionSlot]:
         self._require(actor, READERS, "Votre rôle ne permet pas de voir les horaires.")

@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
-from app.entities.ent_session_slot import EntSessionSlot, EntSlotConflict
+from app.entities.ent_session_slot import EntSessionSlot, EntSlotConflict, EntTrainerSlot
 
 
 class SlotAddRequest(BaseModel):
@@ -61,3 +61,17 @@ class ConflictResponse(BaseModel):
 class SlotsResultResponse(BaseModel):
     slots: list[SlotResponse]
     warnings: list[ConflictResponse]
+
+
+class TrainerSlotResponse(BaseModel):
+    id: UUID
+    module_id: UUID
+    training_title: str
+    session_label: str | None
+    day: date
+    starts_at: time
+    ends_at: time
+
+    @classmethod
+    def from_entity(cls, s: EntTrainerSlot) -> "TrainerSlotResponse":
+        return cls(**s.__dict__)

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column, sessionmaker
 
 from app.core.exceptions import RecordNotFoundError
 from app.dal.dal_audit import AuditPolicy
-from app.dal.dal_training import TrainingModel
+from app.dal.dal_training import DomainModel, SubdomainModel, TrainingModel
 from app.dal.dal_training_request import TrainingRequestModel
 from app.dal.dal_user import UserModel
 from app.dal.database import Base, SessionLocal
@@ -55,14 +55,20 @@ class SessionSlotModel(Base):
 def _select():
     planner = (UserModel.first_name + " " + UserModel.last_name + " (" + UserModel.badge + ")").label("planner")
     return (
-        select(TrainingSessionModel, TrainingModel.title, TrainingRequestModel.requesting_service, planner)
+        select(
+            TrainingSessionModel, TrainingModel.title, TrainingRequestModel.requesting_service, planner, DomainModel.id, DomainModel.name
+        )
         .join(TrainingModel, TrainingModel.id == TrainingSessionModel.training_id)
+        .join(SubdomainModel, SubdomainModel.id == TrainingModel.subdomain_id)
+        .join(DomainModel, DomainModel.id == SubdomainModel.domain_id)
         .join(UserModel, UserModel.id == TrainingSessionModel.planned_by)
         .outerjoin(TrainingRequestModel, TrainingRequestModel.id == TrainingSessionModel.request_id)
     )
 
 
-def _entity(model: TrainingSessionModel, title: str, service: str | None, planner: str) -> EntTrainingSession:
+def _entity(
+    model: TrainingSessionModel, title: str, service: str | None, planner: str, domain_id=None, domain_name=None
+) -> EntTrainingSession:
     return EntTrainingSession(
         id=model.id,
         training_id=model.training_id,
@@ -76,6 +82,8 @@ def _entity(model: TrainingSessionModel, title: str, service: str | None, planne
         cancel_reason=model.cancel_reason,
         planned_by_name=planner,
         created_at=model.created_at,
+        domain_id=domain_id,
+        domain_name=domain_name,
     )
 
 
@@ -83,10 +91,21 @@ class DalTrainingSession:
     def __init__(self, session_factory: sessionmaker[Session] = SessionLocal) -> None:
         self._sessions = session_factory
 
-    def list(self, training_id: uuid.UUID | None = None, request_id: uuid.UUID | None = None) -> list[EntTrainingSession]:
-        """Toutes les sessions, par date de début ; la BLL range « à venir d'abord »."""
+    def list(
+        self,
+        training_id: uuid.UUID | None = None,
+        request_id: uuid.UUID | None = None,
+        period: tuple[date, date] | None = None,
+        domain_id: uuid.UUID | None = None,
+    ) -> list[EntTrainingSession]:
+        """Les sessions, par date de début ; la BLL range « à venir d'abord ».
+        `period` : celles qui touchent la période, même à cheval (US-017)."""
         with self._sessions() as session:
             query = _select().order_by(TrainingSessionModel.starts_on, TrainingSessionModel.created_at)
+            if period is not None:
+                query = query.where(TrainingSessionModel.starts_on <= period[1], TrainingSessionModel.ends_on >= period[0])
+            if domain_id is not None:
+                query = query.where(DomainModel.id == domain_id)
             if training_id is not None:
                 query = query.where(TrainingSessionModel.training_id == training_id)
             if request_id is not None:

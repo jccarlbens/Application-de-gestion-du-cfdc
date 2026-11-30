@@ -1,6 +1,7 @@
+from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from app.api.v1.dto.dto_training_session import (
     SessionCancelRequest,
@@ -29,8 +30,18 @@ def _out(bll: BllTrainingSession, sessions) -> list[TrainingSessionResponse]:
 
 
 @router.get("/training-sessions", response_model=list[TrainingSessionResponse])
-def list_sessions(actor: EntActor = Depends(READ), bll: BllTrainingSession = Depends(get_bll_training_session)):
-    return _out(bll, bll.list(actor))
+def list_sessions(
+    from_: date | None = Query(default=None, alias="from"),
+    to: date | None = None,
+    domain_id: UUID | None = None,
+    status: list[str] = Query(default=[]),
+    actor: EntActor = Depends(READ),
+    bll: BllTrainingSession = Depends(get_bll_training_session),
+):
+    """Toutes les sessions ; pour le calendrier (US-017) : celles qui touchent
+    la période `from`–`to`, d'un domaine, d'un ou plusieurs statuts."""
+    period = (from_, to) if from_ and to else None
+    return _out(bll, bll.list(actor, period=period, domain_id=domain_id, statuses=set(status) or None))
 
 
 @router.get("/trainings/{training_id}/sessions", response_model=list[TrainingSessionResponse])

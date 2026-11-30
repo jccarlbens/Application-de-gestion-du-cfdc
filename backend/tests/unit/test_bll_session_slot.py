@@ -61,6 +61,10 @@ class FakeSlots:
         self.deleted.append(slot_id)
         del self.rows[slot_id]
 
+    def trainer_slots(self, trainer_id, first, last):
+        self.window = (trainer_id, first, last)
+        return []
+
     def conflicts(self, session_id, trainer_id, day, starts_at, ends_at, exclude):
         self.conflict_calls.append((trainer_id, day, exclude))
         return list(self.next_conflicts)
@@ -164,3 +168,14 @@ def test_trainers_do_not_read_the_hours(world) -> None:
     bll, _, session = world
     with pytest.raises(ForbiddenError):
         bll.list(actor(Role.TRAINER), session.id)
+
+
+def test_a_trainer_reads_his_next_30_days_and_nobody_else() -> None:
+    slots = FakeSlots()
+    bll = BllSessionSlot(slots, FakeSessions(), today=lambda: date(2026, 11, 30))
+    trainer = actor(Role.TRAINER)
+    assert bll.my_upcoming(trainer) == []
+    assert slots.window == (trainer.user_id, date(2026, 11, 30), date(2026, 12, 30))
+    for role in [Role.SECRETARY, Role.COORDINATOR, Role.IT_ADMIN]:
+        with pytest.raises(ForbiddenError, match="formateurs"):
+            bll.my_upcoming(actor(role))

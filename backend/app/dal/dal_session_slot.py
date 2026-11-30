@@ -14,7 +14,7 @@ from app.dal.dal_training import ModuleModel, TrainingModel
 from app.dal.dal_training_session import SessionSlotModel, TrainingSessionModel
 from app.dal.dal_user import UserModel
 from app.dal.database import SessionLocal
-from app.entities.ent_session_slot import EntSessionSlot, EntSlotConflict
+from app.entities.ent_session_slot import EntSessionSlot, EntSlotConflict, EntTrainerSlot
 from app.entities.ent_training_session import SessionStatus
 
 
@@ -117,6 +117,28 @@ class DalSessionSlot:
                         )
                     )
             return sorted(found, key=lambda c: (c.day, c.starts_at))
+
+    def trainer_slots(self, trainer_id: uuid.UUID, first: date, last: date) -> list[EntTrainerSlot]:
+        """Les créneaux des modules dont ce compte est le formateur actuel, entre
+        deux dates, hors sessions annulées (US-017)."""
+        with self._sessions() as session:
+            rows = session.execute(
+                select(SessionSlotModel, TrainingModel.title, TrainingSessionModel.label)
+                .join(ModuleModel, ModuleModel.id == SessionSlotModel.module_id)
+                .join(TrainingSessionModel, TrainingSessionModel.id == SessionSlotModel.session_id)
+                .join(TrainingModel, TrainingModel.id == TrainingSessionModel.training_id)
+                .where(
+                    ModuleModel.trainer_id == trainer_id,
+                    SessionSlotModel.day >= first,
+                    SessionSlotModel.day <= last,
+                    TrainingSessionModel.status != SessionStatus.CANCELLED.value,
+                )
+                .order_by(SessionSlotModel.day, SessionSlotModel.starts_at)
+            )
+            return [
+                EntTrainerSlot(slot.id, slot.module_id, title, label, slot.day, slot.starts_at, slot.ends_at)
+                for slot, title, label in rows
+            ]
 
     @staticmethod
     def _model(session: Session, slot_id: uuid.UUID) -> SessionSlotModel:

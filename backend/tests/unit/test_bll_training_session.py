@@ -45,8 +45,10 @@ class FakeDal:
     def __init__(self) -> None:
         self.rows: dict[uuid.UUID, EntTrainingSession] = {}
 
-    def list(self, training_id=None, request_id=None):
+    def list(self, training_id=None, request_id=None, period=None, domain_id=None):
         rows = [r for r in self.rows.values() if (training_id is None or r.training_id == training_id) and (request_id is None or r.request_id == request_id)]
+        if period is not None:
+            rows = [r for r in rows if r.starts_on <= period[1] and r.ends_on >= period[0]]
         return sorted(rows, key=lambda r: r.starts_on)
 
     def get(self, session_id):
@@ -206,3 +208,20 @@ def test_rescheduling_refuses_when_a_slot_would_fall_after_the_new_end(bll, slot
         bll.reschedule(actor(Role.COORDINATOR), session.id, date(2026, 12, 9), date(2026, 12, 11))
     # Jusqu'au 12, il tient.
     assert bll.reschedule(actor(Role.COORDINATOR), session.id, date(2026, 12, 9), date(2026, 12, 12)).starts_on == date(2026, 12, 9)
+
+
+def test_the_calendar_reads_a_period_and_filters_deduced_statuses(bll) -> None:
+    long = _plan(bll, start=date(2026, 10, 15), end=date(2027, 1, 10))  # à cheval sur novembre
+    nov = _plan(bll, start=date(2026, 11, 2), end=date(2026, 11, 6))  # terminée (aujourd'hui : 24/11)
+    cancelled = _plan(bll, start=date(2026, 11, 26), end=date(2026, 11, 27))
+    bll.cancel(actor(Role.COORDINATOR), cancelled.id, "x")
+    _plan(bll, start=date(2026, 12, 2), end=date(2026, 12, 3))  # hors de novembre
+    november = (date(2026, 11, 1), date(2026, 11, 30))
+    assert {s.id for s in bll.list(actor(Role.SECRETARY), period=november)} == {long.id, nov.id, cancelled.id}
+    visible = bll.list(actor(Role.SECRETARY), period=november, statuses={"planned", "finished"})
+    assert {s.id for s in visible} == {long.id, nov.id}
+    assert [s.id for s in bll.list(actor(Role.SECRETARY), period=november, statuses={"finished"})] == [nov.id]
+    with pytest.raises(InvalidInputError, match="statut"):
+        bll.list(actor(Role.SECRETARY), statuses={"perdue"})
+    with pytest.raises(InvalidInputError, match="période"):
+        bll.list(actor(Role.SECRETARY), period=(date(2026, 11, 30), date(2026, 11, 1)))

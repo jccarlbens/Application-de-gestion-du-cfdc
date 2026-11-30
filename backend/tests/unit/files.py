@@ -15,8 +15,10 @@ def ole2() -> bytes:
 def ooxml(folder: str) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("[Content_Types].xml", "<Types/>")
-        archive.writestr(f"{folder}document.xml", "<doc/>")
+        # Une date fixe : sans elle, ZIP note l'heure courante, et deux fichiers
+        # fabriqués à une seconde d'écart différeraient (test instable, US-017).
+        for name, content in (("[Content_Types].xml", "<Types/>"), (f"{folder}document.xml", "<doc/>")):
+            archive.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), content)
     return buffer.getvalue()
 
 
