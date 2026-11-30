@@ -112,6 +112,83 @@ function describeDocument(entry: HistoryEntry, names: Readonly<Record<string, st
   return null
 }
 
+const REQUEST_FIELDS: Record<string, string> = {
+  requesting_service: 'service demandeur',
+  is_external: 'interne ou externe',
+  received_on: 'date de réception',
+  training_id: 'formation',
+  expected_participants: 'nombre de participants prévu',
+  desired_period: 'période souhaitée',
+  comment: 'commentaire',
+}
+const DECISION_FIELDS = new Set(['status', 'decided_by', 'decided_at', 'decision_reason'])
+
+/** Une demande de formation (US-014) : enregistrée, ajustée, validée ou refusée. */
+function describeRequest(entry: HistoryEntry): EntryDescription | null {
+  if (entry.action === 'create') {
+    return { text: `Demande enregistrée : ${String(entry.after?.requesting_service ?? '')}`, needsDetails: false }
+  }
+  if (entry.action !== 'update') return null
+  const keys = changedKeys(entry)
+  const parts: string[] = []
+  if (keys.includes('status')) {
+    const reason = entry.after?.decision_reason ? ` : ${String(entry.after.decision_reason)}` : ''
+    const corrected = entry.before?.status && entry.before.status !== 'pending' ? ' (décision corrigée)' : ''
+    parts.push(entry.after?.status === 'approved' ? `Demande validée${corrected}` : `Demande refusée${corrected}${reason}`)
+  } else if (keys.includes('decision_reason')) {
+    parts.push('Motif de la décision modifié')
+  }
+  const adjusted = keys.filter((k) => !DECISION_FIELDS.has(k)).map((k) => REQUEST_FIELDS[k] ?? k)
+  if (adjusted.length) parts.push(`Demande ajustée : ${adjusted.join(', ')}`)
+  return parts.length ? { text: parts.join(' ; '), needsDetails: adjusted.length > 0 } : null
+}
+
+function periodOf(values: Record<string, unknown> | null): string {
+  if (!values?.starts_on || !values?.ends_on) return ''
+  const day = (iso: unknown) => String(iso).split('-').reverse().join('/')
+  return values.starts_on === values.ends_on ? `le ${day(values.starts_on)}` : `du ${day(values.starts_on)} au ${day(values.ends_on)}`
+}
+
+/** Une session de formation (US-015) : planifiée, reportée, annulée, remise en planifiée. */
+function describeSession(entry: HistoryEntry): EntryDescription | null {
+  if (entry.action === 'create') return { text: `Session planifiée ${periodOf(entry.after)}`.trim(), needsDetails: false }
+  if (entry.action !== 'update') return null
+  const keys = changedKeys(entry)
+  const parts: string[] = []
+  if (keys.includes('status')) {
+    parts.push(
+      entry.after?.status === 'cancelled'
+        ? `Session annulée : ${String(entry.after?.cancel_reason ?? '')}`
+        : 'Session remise en « planifiée » (annulation corrigée)',
+    )
+  }
+  if (keys.includes('starts_on') || keys.includes('ends_on')) parts.push(`Session reportée : ${periodOf(entry.after)}`)
+  if (keys.includes('label')) parts.push('Libellé modifié')
+  return parts.length ? { text: parts.join(' ; '), needsDetails: false } : null
+}
+
+function slotText(values: Record<string, unknown> | null, names: Readonly<Record<string, string>>): string {
+  if (!values) return ''
+  const day = String(values.day ?? '').split('-').reverse().join('/')
+  const hour = (v: unknown) => {
+    const [h, m] = String(v ?? '').split(':')
+    return `${Number(h)} h ${m}`
+  }
+  const module = typeof values.module_id === 'string' && names[values.module_id] ? ` (${names[values.module_id]})` : ''
+  return `${day}, ${hour(values.starts_at)} – ${hour(values.ends_at)}${module}`
+}
+
+/** Un créneau s'inscrit dans l'historique de sa session (US-016). */
+function describeSlot(entry: HistoryEntry, names: Readonly<Record<string, string>>): EntryDescription | null {
+  if (entry.action === 'create') return { text: `Créneau ajouté : ${slotText(entry.after, names)}`, needsDetails: false }
+  if (entry.action === 'delete') return { text: `Créneau retiré : ${slotText(entry.before, names)}`, needsDetails: false }
+  const keys = changedKeys(entry)
+  if (keys.length === 1 && keys[0] === 'day') {
+    return { text: `Créneau décalé au ${slotText(entry.after, names)}`, needsDetails: false }
+  }
+  return { text: `Créneau modifié : ${slotText(entry.after, names)}`, needsDetails: true }
+}
+
 function describeNamed(entry: HistoryEntry, kind: 'Domaine' | 'Sous-domaine'): EntryDescription | null {
   const name = String(entry.after?.name ?? '')
   if (entry.action === 'create') return { text: `${kind} créé : « ${name} »`, needsDetails: false }
@@ -132,6 +209,9 @@ export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string
   else if (entry.tableName === 'trainings') description = describeTraining(entry)
   else if (entry.tableName === 'modules') description = describeModule(entry, names)
   else if (entry.tableName === 'course_documents') description = describeDocument(entry, names)
+  else if (entry.tableName === 'training_requests') description = describeRequest(entry)
+  else if (entry.tableName === 'training_sessions') description = describeSession(entry)
+  else if (entry.tableName === 'session_slots') description = describeSlot(entry, names)
   else if (entry.tableName === 'domains') description = describeNamed(entry, 'Domaine')
   else if (entry.tableName === 'subdomains') description = describeNamed(entry, 'Sous-domaine')
   if (description) return description

@@ -56,3 +56,23 @@ export function canRecordTraining(roles: readonly Role[]): boolean {
 export function isTrainer(roles: readonly Role[]): boolean {
   return roles.includes('trainer')
 }
+
+/** Ajuster une demande de formation (US-014, exception voulue, PRD.md §2). */
+export function canAdjustRequest(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'secretary' || role === 'coordinator' || role === 'it_admin')
+}
+
+/** Valider ou refuser une demande de formation : coordonnateur et administrateur. */
+export function canDecideRequest(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'coordinator' || role === 'it_admin')
+}
+
+/** Planifier, reporter, annuler une session : coordonnateur et administrateur (US-015). */
+export function canPlanSession(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'coordinator' || role === 'it_admin')
+}
+
+/** Organiser les horaires (ajouter des créneaux) : coordonnateur, chef de service, administrateur. */
+export function canArrangeHours(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'coordinator' || role === 'service_head' || role === 'it_admin')
+}

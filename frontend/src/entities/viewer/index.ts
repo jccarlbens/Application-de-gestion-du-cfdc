@@ -2,7 +2,11 @@ export { fetchViewer, logout, toViewer, type Viewer } from './api/viewer'
 export {
   ALL_ROLES,
   ROLE_LABELS,
+  canAdjustRequest,
+  canArrangeHours,
+  canDecideRequest,
   canManageAccounts,
+  canPlanSession,
   canRecordTraining,
   canSeeCatalogue,
   grantableRoles,
