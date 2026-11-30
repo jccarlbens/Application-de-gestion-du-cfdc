@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:39:22Z
 ---
 
 # NFR.md — CUFDC
@@ -52,7 +52,7 @@ updated: 2026-11-30T15:58:03Z
 > 2. Qui ne doit jamais pouvoir y accéder ?
 > 3. Quel est le pire scénario de compromission, et est-il survivable ?
 
-**Ce que le système détient de plus sensible :** les données personnelles des participants (NIF, CIN, téléphone) et leurs évaluations.
+**Ce que le système détient de plus sensible :** les données personnelles des participants (NIF, CIN, téléphone).
 
 **Qui ne doit jamais y accéder :** toute personne extérieure au CUFDC, y compris un chef de service d'un autre service de l'AAN. Au sein du CUFDC, les données personnelles ne sont visibles que du coordonnateur et de l'administrateur informatique, une fois saisies (`PRD.md` §7).
 

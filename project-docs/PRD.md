@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:39:22Z
 ---
 
 # PRD.md — CUFDC
@@ -21,9 +21,9 @@ updated: 2026-11-30T15:58:03Z
 > 3. Pourquoi a-t-il besoin d'exister maintenant, pour cette personne, plutôt que d'être résolu autrement ?
 
 **Ce que fait le produit.** L'application CUFDC retrace les formations que dispense l'Autorité Aéroportuaire Nationale (AAN), à travers sa Coordination de l'Unité de Formation et de Développement des Compétences (CUFDC). Pour chaque formation, elle conserve :
-- la **présence** de chaque participant ;
-- son **évaluation** ;
-- son **attestation** : la preuve de sa participation, qui sert surtout au centre lui-même.
+- ses **sessions** et leurs **participants** : une personne inscrite est réputée présente ; une personne qui ne vient pas est retirée de la session, avec un motif.
+
+Les **notes**, les **évaluations**, les **attestations** et les **certificats** ne sont pas suivis dans la V1 (décidé le 2026-11-30, affinage de l'Epic 4 ; §13).
 
 Les formations portent surtout sur la **sûreté et la sécurité** aéroportuaires, par exemple :
 - la sensibilisation à la carte d'accès aéroportuaire ;
@@ -49,7 +49,7 @@ L'application joue deux rôles :
 > 3. Quel public compte le plus si ses besoins entrent en conflit avec ceux d'un autre ?
 
 **Les publics.** L'application connaît ces rôles :
-- la **secrétaire** (plusieurs personnes peuvent avoir ce rôle), qui enregistre les informations : formations, sessions, participants, présences, évaluations ;
+- la **secrétaire** (plusieurs personnes peuvent avoir ce rôle), qui enregistre les informations : formations, sessions, participants ;
 - le **coordonnateur**, qui supervise et planifie les sessions de formation, et qui voit tout ;
 - les **chefs de service du CUFDC**, qui voient tout. Un chef de service extérieur au CUFDC, par exemple celui du service qui demande une formation, **n'a pas accès** à l'application ;
 - les **formateurs**, qui voient leurs modules et les noms de leurs participants, et consultent les documents de cours (fichiers PDF, PowerPoint ou Word déposés par l'administrateur informatique) ;
@@ -62,7 +62,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 
 **Qui peut modifier ou supprimer.** Une information déjà enregistrée ne se modifie ou ne se supprime que **par l'intermédiaire de l'administrateur informatique**, y compris quand la demande vient de la secrétaire, du coordonnateur ou d'un chef de service. La personne fait une **demande de modification ou de suppression dans l'application**, et l'administrateur informatique la valide.
 
-**Deux exceptions, voulues** (affinage de l'Epic 3, 2026-11-23) : la secrétaire et le coordonnateur **ajustent une demande de formation** ; le coordonnateur **reporte ou annule une session**. Chaque changement reste journalisé et visible dans l'historique ; rien ne se supprime.
+**Trois exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; le coordonnateur **reporte ou annule une session** (affinage de l'Epic 3, 2026-11-23) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30). Chaque changement reste journalisé et visible dans l'historique.
 
 **En cas de conflit.** La **simplicité d'utilisation**, surtout pour la secrétaire qui saisit, passe avant le reste, par exemple avant le détail des bilans.
 
@@ -72,14 +72,14 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 > 2. Que faut-il qui soit vrai à chaque étape pour que ce scénario se produise réellement ?
 > 3. À quel endroit de ce parcours l'expérience se briserait-elle aujourd'hui si rien de plus n'était construit ?
 
-**Parcours d'une formation, de la demande à l'évaluation**
+**Parcours d'une formation, de la demande à la session**
 1. **La demande.** Le service concerné envoie une requête administrative écrite à la coordination du CUFDC. Elle est **enregistrée dès sa réception**, « en attente » ; le coordonnateur la **valide** ou la **refuse**. La secrétaire et le coordonnateur peuvent l'ajuster.
 2. **La planification.** Le coordonnateur fixe les dates de début et de fin de la session.
 3. **L'horaire.** Les chefs de service du CUFDC arrangent l'horaire.
 4. **Les participants.** Le service demandeur fournit la liste de ses participants ; la secrétaire les enregistre.
-5. **La présence.** Le jour de la formation, la présence est relevée par écrit, puis enregistrée dans l'application.
-6. **L'évaluation.** Les participants sont évalués, généralement par un examen ou des questions. Le résultat est enregistré sous forme d'une **note**, accompagnée de **commentaires**. La note est **sur 100** ; la réussite demande au moins **la moyenne, soit 50/100**.
-7. **L'attestation et le certificat.** Tous les participants présents reçoivent une **attestation**, qu'ils aient ou non la moyenne. Un **certificat** est délivré en plus, **sur demande**. Attestations et certificats sont **produits en dehors de l'application** ; l'application note leur **remise** et sa **date**.
+5. **La présence.** Une personne inscrite est **réputée présente**. Si elle ne vient pas, elle est **retirée de la session**, avec un motif.
+
+Les évaluations, les attestations et les certificats existent au CUFDC, mais restent **hors de l'application** dans la V1 (§13).
 
 **Où le parcours se brise aujourd'hui.** Aucune étape ne bloque en particulier. Le risque est réparti sur tout le parcours : ce sont les problèmes du papier décrits au §1, c'est-à-dire les pertes, le manque de fiabilité et la dépendance envers une personne.
 
@@ -93,7 +93,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 | Rôle | Ce qu'il cherche à accomplir | Aujourd'hui |
 |---|---|---|
 | Secrétaire | Tenir à jour les formations à venir et leurs participants | Sur papier |
-| Coordonnateur | Avoir une vue d'ensemble de l'unité : le calendrier des sessions, les demandes en attente, le nombre de personnes formées par période, les taux de réussite | Sur papier |
+| Coordonnateur | Avoir une vue d'ensemble de l'unité : le calendrier des sessions, les demandes en attente, le nombre de personnes formées par période | Sur papier |
 | Chef de service du CUFDC | Suivre les formations, superviser les cours et les formateurs, organiser les horaires | Sur papier |
 | Formateur | Voir ses modules et accéder à leurs documents de cours | Sur papier |
 | Administrateur informatique | Jouer le rôle de **sentinelle** : gérer les comptes, valider les demandes de modification et de suppression, déposer les documents de cours | — |
@@ -110,8 +110,8 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 
 | Action | Secrétaire | Coordonnateur | Chef de service du CUFDC | Formateur | Admin informatique | Direction du CUFDC |
 |---|---|---|---|---|---|---|
-| Enregistrer formations, participants, présences | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Saisir les notes et les commentaires d'évaluation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Enregistrer formations, participants, inscriptions | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Retirer un inscrit absent, avec un motif (session non terminée) | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Enregistrer une demande de formation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Ajuster une demande de formation | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
 | Valider ou refuser une demande de formation | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
@@ -119,7 +119,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 | Organiser les horaires | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Tout consulter, sauf les données personnelles des participants | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 | Voir les données personnelles des participants (NIF, CIN, téléphone) une fois saisies | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| Ajouter un participant à une session terminée | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| Ajouter ou retirer un participant d'une session terminée | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Voir ses modules, leurs documents et les **noms** de ses participants | — | — | — | ✅ | — | — |
 | Déposer des documents de cours | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Demander une modification ou une suppression | ✅ | ✅ | ✅ | ✅ | — | ❌ |
@@ -170,14 +170,12 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 | Organiser les horaires | Un chef de service du CUFDC ou le coordonnateur arrange les horaires d'une session | Les créneaux de la session ; un avertissement si un formateur est déjà pris |
 | Consulter le calendrier | Tout rôle sauf le formateur ouvre « Sessions et calendrier » | Les sessions du mois, filtrées par domaine et par statut ; le formateur voit ses prochains créneaux dans « Mes modules » |
 
-**Participants, présences et évaluations**
+**Participants et inscriptions**
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
 | Enregistrer un participant | Le service demandeur a fourni sa liste ; la secrétaire saisit nom, prénom, NIF et/ou CIN, fonction, service ou entreprise, téléphone | Le participant existe, interne à l'AAN ou externe, et il est inscrit à la session |
-| Relever les présences | La présence a été relevée par écrit pendant la session | Les présences sont enregistrées, **une fois pour toute la formation** (et non par module) |
-| Saisir une évaluation | L'examen ou les questions ont été corrigés | La note sur 100 et les commentaires du participant, **une note par formation** (et non par module) ; il réussit à partir de 50/100 |
-| Noter la remise d'une attestation ou d'un certificat | Le document, produit hors de l'application, est remis | La remise et sa date sont enregistrées |
+| Retirer un inscrit absent | La personne n'est pas venue | Elle est retirée de la session, avec un motif, et ne compte plus parmi les présents ; l'historique garde l'inscription et le retrait |
 
 **Corrections**
 
@@ -190,7 +188,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Voir la vue d'ensemble de l'unité | Le coordonnateur, un chef de service ou la direction l'ouvre | Le calendrier des sessions, les demandes en attente, le nombre de personnes formées par période, les taux de réussite |
+| Voir la vue d'ensemble de l'unité | Le coordonnateur, un chef de service ou la direction l'ouvre | Le calendrier des sessions, les demandes en attente, le nombre de personnes formées par période |
 | Rechercher | Un utilisateur indique un participant, une formation ou une période | Les résultats correspondants, dont l'historique de formation d'un participant |
 | Exporter | Un utilisateur choisit une liste ou un bilan | Un fichier **Excel** ou **PDF**, au choix |
 
@@ -198,7 +196,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 **Ce que tout le monde supposera, mais qui n'est pas prévu.**
 - Les participants n'ont **pas de compte** : ils ne se connectent pas.
-- L'application **ne génère pas** les attestations ni les certificats : elle note seulement leur remise.
+- L'application **ne suit pas** les notes, les attestations ni les certificats dans la V1 (§13).
 - **Aucun paiement.**
 - **Aucune notification** en dehors des emails d'accès (premier mot de passe, mot de passe oublié, double authentification) : ni pour les demandes de correction, ni de rappel avant une session. Les participants ne sont pas convoqués par l'application.
 
@@ -322,7 +320,7 @@ L'application ne doit **jamais** :
 La V1 ne comprend pas :
 - **aucun paiement** ;
 - **de comptes pour les participants** : la secrétaire les enregistre ;
-- **la génération des attestations et des certificats** : ils sont produits hors de l'application, qui note seulement leur remise et sa date ;
+- **les notes, les évaluations, les attestations et les certificats** (décidé le 2026-11-30) : une personne inscrite est réputée présente, et rien d'autre n'est suivi pour elle ; ces documents restent sur papier ;
 - **de notifications**, sauf les emails et SMS de l'accès (premier mot de passe, mot de passe oublié, double authentification) ;
 - **les convocations des participants** ;
 - **d'application mobile** : la V1 est un **site web**, utilisable aussi sur téléphone connecté au réseau interne de l'AAN ;

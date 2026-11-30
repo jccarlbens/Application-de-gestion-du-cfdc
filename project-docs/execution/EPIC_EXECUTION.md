@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T16:29:34Z
+updated: 2026-11-30T16:39:22Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -95,7 +95,7 @@ Les demandes de formation, la planification des sessions, les horaires et le cal
 **Milestone GitHub :** « Epic 4 — Participants et suivi »
 **Statut :** 🟡 En cours — affinage commencé le 2026-11-30
 
-Les participants (internes à l'AAN ou externes), leurs inscriptions dans une session, les présences, les notes sur 100 et la remise des attestations et des certificats (`PRD.md` §6 « Participants, présences et évaluations »). **Objectif :** pour chaque session, on sait qui était là, avec quelle note, et qui a reçu son attestation. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-04-*.md` et `technical-specs/ws-tech-04-*.md`.
+Les participants (internes à l'AAN ou externes) et leurs inscriptions dans une session : une personne inscrite est réputée présente, un absent est retiré avec un motif (`PRD.md` §6 « Participants et inscriptions »). Les notes, les évaluations, les attestations et les certificats sont hors de la V1 (décidé le 2026-11-30). **Objectif :** pour chaque session, on sait qui y a participé. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-04-*.md` et `technical-specs/ws-tech-04-*.md`.
 
 **Affinage :** [epic-004-refinement.md](epic-004-participants-and-tracking/epic-004-refinement.md) — en cours ; les constats, les questions ouvertes, les règles de l'Epic tant qu'il est ouvert, et le lot de user stories proposé.
 

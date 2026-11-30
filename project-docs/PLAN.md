@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T16:29:34Z
+updated: 2026-11-30T16:39:22Z
 ---
 
 # PLAN.md — CUFDC
@@ -66,7 +66,7 @@ Il n'y a pas de MVP (`PRD.md` §11) : **toutes les capacités du PRD sont Must**
 |---|---|
 | **Must** | Toutes les capacités de `PRD.md` §6, la double authentification **par email** comprise |
 | **Should** | La double authentification **par SMS** (Digicel, Natcom). Elle dépend du budget et des opérateurs (`SOLUTION_DESIGN.md` §15, Q2) ; l'email seul suffit pour la mise en service |
-| **Won't (V1)** | Le mode hors ligne, une application mobile, les comptes et convocations des participants, la génération des attestations, les notifications, les liens avec d'autres systèmes de l'AAN, l'accès depuis internet (`PRD.md` §13) |
+| **Won't (V1)** | Le mode hors ligne, une application mobile, les comptes et convocations des participants, les notes, évaluations, attestations et certificats, les notifications, les liens avec d'autres systèmes de l'AAN, l'accès depuis internet (`PRD.md` §13) |
 
 ## Détail par Epic
 
@@ -85,7 +85,7 @@ A livré le catalogue (domaines et sous-domaines, formations), les modules et le
 A livré les demandes de formation (en attente, validées ou refusées), les sessions (planifiées, reportées, annulées), leurs horaires en créneaux, le calendrier par mois et les prochains créneaux du formateur dans « Mes modules ». Bilan : `execution/epic-003-requests-and-sessions/epic-003-closeout.md` ; comportement : `functional-specs/ws-func-03-requests-and-planning.md`.
 
 ### `epic-004-participants-and-tracking` — Must — ⏳ créé le 2026-11-30
-Livre les participants, les inscriptions, les présences, les notes et la remise des attestations et certificats. **Objectif :** pour chaque session, on sait qui était là, avec quelle note, et qui a reçu son attestation.
+Livre les participants et leurs inscriptions aux sessions : une personne inscrite est réputée présente, un absent est retiré avec un motif. Les notes et les attestations sont hors de la V1 (2026-11-30). **Objectif :** pour chaque session, on sait qui y a participé.
 
 ### `epic-005-corrections` — Must
 Livre les demandes de correction et leur validation par l'administrateur, avec l'historique visible. **Objectif :** une erreur se corrige sans jamais effacer de trace.
