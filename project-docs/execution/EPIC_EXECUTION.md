@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:27:40Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -85,6 +85,22 @@ Les demandes de formation, la planification des sessions, les horaires et le cal
 | US-015 | Sessions | ✅ Terminé | [US-015.md](epic-003-requests-and-sessions/US-015.md) |
 | US-016 | Horaires des sessions | ✅ Terminé | [US-016.md](epic-003-requests-and-sessions/US-016.md) |
 | US-017 | Calendrier des sessions | ✅ Terminé | [US-017.md](epic-003-requests-and-sessions/US-017.md) |
+
+---
+
+## Epic 4 — Participants et suivi
+
+**Dossier :** `epic-004-participants-and-tracking/`
+**Workstream :** WS-04 Participants et suivi
+**Milestone GitHub :** « Epic 4 — Participants et suivi »
+**Statut :** ⏳ Pas démarré — créé le 2026-11-30 ; affinage à faire
+
+Les participants (internes à l'AAN ou externes), leurs inscriptions dans une session, les présences, les notes sur 100 et la remise des attestations et des certificats (`PRD.md` §6 « Participants, présences et évaluations »). **Objectif :** pour chaque session, on sait qui était là, avec quelle note, et qui a reçu son attestation. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-04-*.md` et `technical-specs/ws-tech-04-*.md`.
+
+**Affinage :** pas encore fait ; il s'écrira dans `epic-004-participants-and-tracking/epic-004-refinement.md`.
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
 
 ---
 

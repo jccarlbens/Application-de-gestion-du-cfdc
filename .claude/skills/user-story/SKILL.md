@@ -2,12 +2,12 @@
 name: user-story
 description: Créer, affiner, mettre à jour ou supprimer une user story de ce projet. La création écrit le fichier de spécification et la ligne de suivi. L'affinage est le cadrage avant construction d'une user story existante à faire — lire le code source, résoudre les questions ouvertes, consigner les décisions — avant qu'aucun code ne soit écrit. À utiliser dès qu'on demande d'écrire une nouvelle user story, de la cadrer avant de la construire, de changer le périmètre, le statut ou les tâches d'une user story existante, ou d'en supprimer une. Create, refine, update, or delete a user story.
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-09T18:27:04Z
+updated: 2026-11-30T16:27:40Z
 ---
 
 # Compétence : user story
 
-> **Réglage, une fois, avant la première utilisation :** remplacez `[OWNER]/[REPO]` ci-dessous par vos véritables `owner/repo` GitHub, et `4` / `CFDC` par le numéro et le nom de votre tableau GitHub Projects (v2), si vous en utilisez un. Si vous n'utilisez pas du tout GitHub Issues ni Projects, adaptez le §3 et les procédures de création, de mise à jour et de suppression à l'outil de suivi que nomme `project-docs/PROJECT_WORKFLOW.md` § Suivi du travail. **`CLAUDE.md` porte cette décision** — lisez-la là plutôt que de la reprendre à chaque fois.
+> **Réglage, une fois, avant la première utilisation :** remplacez `[OWNER]/[REPO]` ci-dessous par vos véritables `owner/repo` GitHub, et `4` / `CUFDC` par le numéro et le nom de votre tableau GitHub Projects (v2), si vous en utilisez un. Si vous n'utilisez pas du tout GitHub Issues ni Projects, adaptez le §3 et les procédures de création, de mise à jour et de suppression à l'outil de suivi que nomme `project-docs/PROJECT_WORKFLOW.md` § Suivi du travail. **`CLAUDE.md` porte cette décision** — lisez-la là plutôt que de la reprendre à chaque fois.
 
 ## 1. Vue d'ensemble
 
@@ -74,7 +74,7 @@ chemin.]
 
 ## 3. Contexte GitHub Projects
 
-Si un GitHub Project (v2, tableau) est utilisé : **« CFDC »**, numéro de projet `4`, propriétaire `jccarlbens` — `https://github.com/users/jccarlbens/projects/4`. Son champ à choix unique `Status` propose typiquement des options comme Backlog, To Do, In Progress, Review, Done. Chaque issue créée via la procédure de création de cette compétence (§ ci-dessous) doit être ajoutée à ce projet. Ne définissez ni ne changez jamais le champ `Status`, et ne déplacez jamais une issue d'un état du tableau à un autre — c'est le propriétaire du projet qui le fait manuellement. Cette compétence ne fait jamais que créer des issues, les ajouter au projet (en laissant `Status` à la valeur par défaut qu'applique le projet) et éditer le corps ou le titre ; elle ne touche pas à la position sur le tableau et ne ferme pas d'issue, sauf lors d'une suppression explicite (§ Suppression ci-dessous).
+Si un GitHub Project (v2, tableau) est utilisé : **« CUFDC »**, numéro de projet `4`, propriétaire `jccarlbens` — `https://github.com/users/jccarlbens/projects/4`. Son champ à choix unique `Status` propose typiquement des options comme Backlog, To Do, In Progress, Review, Done. Chaque issue créée via la procédure de création de cette compétence (§ ci-dessous) doit être ajoutée à ce projet. Ne définissez ni ne changez jamais le champ `Status`, et ne déplacez jamais une issue d'un état du tableau à un autre — c'est le propriétaire du projet qui le fait manuellement. Cette compétence ne fait jamais que créer des issues, les ajouter au projet (en laissant `Status` à la valeur par défaut qu'applique le projet) et éditer le corps ou le titre ; elle ne touche pas à la position sur le tableau et ne ferme pas d'issue, sauf lors d'une suppression explicite (§ Suppression ci-dessous).
 
 ## 4. Définition du terminé
 

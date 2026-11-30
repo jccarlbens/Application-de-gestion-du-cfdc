@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:27:40Z
 ---
 
 # PLAN.md — CUFDC
@@ -28,7 +28,7 @@ updated: 2026-11-30T15:58:03Z
 | 1 | `epic-001-setup-and-access` — Epic 1 — Mise en place et accès | WS-01, WS-05 (journal) | Must | ✅ Terminé — clos le 2026-11-17, voir `execution/EPIC_EXECUTION.md` |
 | 2 | `epic-002-trainings-and-modules` — Epic 2 — Formations et modules | WS-02 | Must | ✅ Terminé — clos le 2026-11-23, voir `execution/EPIC_EXECUTION.md` |
 | 3 | `epic-003-requests-and-sessions` — Epic 3 — Demandes et planification | WS-03 | Must | ✅ Terminé — clos le 2026-11-30, voir `execution/EPIC_EXECUTION.md` |
-| 4 | `epic-004-participants-and-tracking` | WS-04 | Must | ⏳ Pas démarré |
+| 4 | `epic-004-participants-and-tracking` — Epic 4 — Participants et suivi | WS-04 | Must | ⏳ Pas démarré — créé le 2026-11-30, affinage à faire |
 | 5 | `epic-005-corrections` | WS-05 | Must | ⏳ Pas démarré |
 | 6 | `epic-006-overview-search-export` | WS-06 | Must | ⏳ Pas démarré |
 | 7 | `epic-007-pre-production-security` — Epic 7 — Sécurité avant la mise en service | WS-01 | Must (US-008 : Should) | ⏳ Pas démarré |
@@ -84,7 +84,7 @@ A livré le catalogue (domaines et sous-domaines, formations), les modules et le
 ### `epic-003-requests-and-sessions` — Must — ✅ clos le 2026-11-30
 A livré les demandes de formation (en attente, validées ou refusées), les sessions (planifiées, reportées, annulées), leurs horaires en créneaux, le calendrier par mois et les prochains créneaux du formateur dans « Mes modules ». Bilan : `execution/epic-003-requests-and-sessions/epic-003-closeout.md` ; comportement : `functional-specs/ws-func-03-requests-and-planning.md`.
 
-### `epic-004-participants-and-tracking` — Must
+### `epic-004-participants-and-tracking` — Must — ⏳ créé le 2026-11-30
 Livre les participants, les inscriptions, les présences, les notes et la remise des attestations et certificats. **Objectif :** pour chaque session, on sait qui était là, avec quelle note, et qui a reçu son attestation.
 
 ### `epic-005-corrections` — Must
@@ -98,7 +98,7 @@ Livre la double authentification par email (US-005), le mot de passe oublié (US
 
 ## Prochaines étapes immédiates
 
-> 1. Créer puis affiner l'Epic 4, participants et suivi (`epic-004-participants-and-tracking`, WS-04).
+> 1. Affiner l'Epic 4, participants et suivi (`epic-004-participants-and-tracking`, WS-04), puis créer ses user stories.
 2. Poser au service informatique de l'AAN les questions Q1 et Q3 de `SOLUTION_DESIGN.md` §15 (Docker, système des serveurs, sortie vers internet) : leurs réponses conditionnent l'Epic 7 et la mise en service.
 3. Ne pas mettre en service avant la fin de l'Epic 7 (double authentification par email et mot de passe oublié).
 
