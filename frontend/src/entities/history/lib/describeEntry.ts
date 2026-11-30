@@ -167,6 +167,28 @@ function describeSession(entry: HistoryEntry): EntryDescription | null {
   return parts.length ? { text: parts.join(' ; '), needsDetails: false } : null
 }
 
+function slotText(values: Record<string, unknown> | null, names: Readonly<Record<string, string>>): string {
+  if (!values) return ''
+  const day = String(values.day ?? '').split('-').reverse().join('/')
+  const hour = (v: unknown) => {
+    const [h, m] = String(v ?? '').split(':')
+    return `${Number(h)} h ${m}`
+  }
+  const module = typeof values.module_id === 'string' && names[values.module_id] ? ` (${names[values.module_id]})` : ''
+  return `${day}, ${hour(values.starts_at)} – ${hour(values.ends_at)}${module}`
+}
+
+/** Un créneau s'inscrit dans l'historique de sa session (US-016). */
+function describeSlot(entry: HistoryEntry, names: Readonly<Record<string, string>>): EntryDescription | null {
+  if (entry.action === 'create') return { text: `Créneau ajouté : ${slotText(entry.after, names)}`, needsDetails: false }
+  if (entry.action === 'delete') return { text: `Créneau retiré : ${slotText(entry.before, names)}`, needsDetails: false }
+  const keys = changedKeys(entry)
+  if (keys.length === 1 && keys[0] === 'day') {
+    return { text: `Créneau décalé au ${slotText(entry.after, names)}`, needsDetails: false }
+  }
+  return { text: `Créneau modifié : ${slotText(entry.after, names)}`, needsDetails: true }
+}
+
 function describeNamed(entry: HistoryEntry, kind: 'Domaine' | 'Sous-domaine'): EntryDescription | null {
   const name = String(entry.after?.name ?? '')
   if (entry.action === 'create') return { text: `${kind} créé : « ${name} »`, needsDetails: false }
@@ -189,6 +211,7 @@ export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string
   else if (entry.tableName === 'course_documents') description = describeDocument(entry, names)
   else if (entry.tableName === 'training_requests') description = describeRequest(entry)
   else if (entry.tableName === 'training_sessions') description = describeSession(entry)
+  else if (entry.tableName === 'session_slots') description = describeSlot(entry, names)
   else if (entry.tableName === 'domains') description = describeNamed(entry, 'Domaine')
   else if (entry.tableName === 'subdomains') description = describeNamed(entry, 'Sous-domaine')
   if (description) return description

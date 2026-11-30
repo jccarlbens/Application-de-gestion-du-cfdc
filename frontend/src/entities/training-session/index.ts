@@ -17,3 +17,18 @@ export {
 } from './model/trainingSession'
 export { SessionList } from './ui/SessionList'
 export { SessionStatusBadge } from './ui/SessionStatusBadge'
+export {
+  addSessionSlots,
+  fetchSessionSlots,
+  removeSessionSlot,
+  updateSessionSlot,
+  type SlotInput,
+} from './api/slots'
+export {
+  QUARTER_HOURS,
+  formatDayLong,
+  formatTime,
+  slotsByDay,
+  type SessionSlot,
+  type SlotWarning,
+} from './model/slot'

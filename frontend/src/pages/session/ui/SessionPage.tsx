@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { HistoryPanel } from '../../../entities/history'
+import { fetchModules } from '../../../entities/training'
 import {
   SessionStatusBadge,
   cancelTrainingSession,
@@ -15,6 +16,7 @@ import { canPlanSession, canSeeCatalogue, isAdmin, type Viewer } from '../../../
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
+import { HoursSection } from './HoursSection'
 
 const inputClass = 'mt-1 w-full rounded-md border border-brand-100 px-3 py-2'
 const primary = 'rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60'
@@ -31,6 +33,8 @@ function useApply(id: string) {
     queryClient.setQueryData(['training-session', id], updated)
     void queryClient.invalidateQueries({ queryKey: ['training-sessions'] })
     void queryClient.invalidateQueries({ queryKey: ['history', 'training_sessions', id] })
+    // Un report décale les créneaux (US-016, décision 1A).
+    void queryClient.invalidateQueries({ queryKey: ['session-slots', id] })
   }
 }
 
@@ -107,6 +111,13 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const apply = useApply(id)
   const [mode, setMode] = useState<'view' | 'reschedule' | 'cancel'>('view')
   const session = useQuery({ queryKey: ['training-session', id], queryFn: () => fetchTrainingSession(id) })
+  const modules = useQuery({
+    queryKey: ['modules', session.data?.trainingId],
+    queryFn: () => fetchModules(session.data?.trainingId ?? ''),
+    enabled: Boolean(session.data),
+  })
+  // Les titres des modules, pour nommer le module d'un créneau dans l'historique.
+  const names = Object.fromEntries((modules.data ?? []).map((m) => [m.id, m.title]))
   const restore = useMutation({ mutationFn: () => restoreTrainingSession(id), onSuccess: apply })
 
   if (session.isPending) return <p className="text-brand-900">Chargement…</p>
@@ -161,7 +172,8 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       {restore.error && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{errorText(restore.error)}</p>}
       {mode === 'reschedule' && <RescheduleForm session={s} onDone={() => setMode('view')} />}
       {mode === 'cancel' && <CancelForm session={s} onDone={() => setMode('view')} />}
-      <HistoryPanel subjectType="training_sessions" subjectId={s.id} emptyText="Aucune entrée au journal." />
+      <HoursSection session={s} viewer={viewer} />
+      <HistoryPanel subjectType="training_sessions" subjectId={s.id} emptyText="Aucune entrée au journal." names={names} />
     </>
   )
 }

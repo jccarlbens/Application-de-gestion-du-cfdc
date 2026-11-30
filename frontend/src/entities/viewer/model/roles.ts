@@ -71,3 +71,8 @@ export function canDecideRequest(roles: readonly Role[]): boolean {
 export function canPlanSession(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'coordinator' || role === 'it_admin')
 }
+
+/** Organiser les horaires (ajouter des créneaux) : coordonnateur, chef de service, administrateur. */
+export function canArrangeHours(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'coordinator' || role === 'service_head' || role === 'it_admin')
+}

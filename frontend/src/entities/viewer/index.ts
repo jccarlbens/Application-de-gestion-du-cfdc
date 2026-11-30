@@ -3,6 +3,7 @@ export {
   ALL_ROLES,
   ROLE_LABELS,
   canAdjustRequest,
+  canArrangeHours,
   canDecideRequest,
   canManageAccounts,
   canPlanSession,
