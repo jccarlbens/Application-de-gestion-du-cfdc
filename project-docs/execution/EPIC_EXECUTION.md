@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:22:47Z
+updated: 2026-11-30T15:38:20Z
 ---
 
 # EPIC_EXECUTION.md — CFDC
@@ -81,8 +81,8 @@ Les demandes de formation, la planification des sessions, les horaires et le cal
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-014 | Demandes de formation | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-014.md](epic-003-requests-and-sessions/US-014.md) |
-| US-015 | Sessions | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-015.md](epic-003-requests-and-sessions/US-015.md) |
+| US-014 | Demandes de formation | ✅ Terminé | [US-014.md](epic-003-requests-and-sessions/US-014.md) |
+| US-015 | Sessions | ✅ Terminé | [US-015.md](epic-003-requests-and-sessions/US-015.md) |
 | US-016 | Horaires des sessions | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-016.md](epic-003-requests-and-sessions/US-016.md) |
 | US-017 | Calendrier des sessions | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-017.md](epic-003-requests-and-sessions/US-017.md) |
 
