@@ -1,0 +1,82 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from app.entities.ent_participant import EntEnrollment, EntParticipant
+
+
+class ParticipantInput(BaseModel):
+    """Des bornes larges : les vraies limites sont vérifiées par la BLL, en français."""
+
+    last_name: str | None = Field(default=None, max_length=1000)
+    first_name: str | None = Field(default=None, max_length=1000)
+    job_title: str | None = Field(default=None, max_length=1000)
+    organization: str | None = Field(default=None, max_length=1000)
+    is_external: bool = False
+    nif: str | None = Field(default=None, max_length=50)
+    cin: str | None = Field(default=None, max_length=50)
+    phone: str | None = Field(default=None, max_length=50)
+    # Le pays du numéro (code ISO à deux lettres, « HT » par défaut).
+    phone_country: str | None = Field(default=None, max_length=2)
+
+
+class EnrollRequest(BaseModel):
+    """Une personne déjà enregistrée (`participant_id`), ou une nouvelle fiche."""
+
+    participant_id: UUID | None = None
+    participant: ParticipantInput | None = None
+
+
+class LookupRequest(BaseModel):
+    """Le numéro voyage dans le corps de la requête, jamais dans l'adresse."""
+
+    nif: str | None = Field(default=None, max_length=50)
+    cin: str | None = Field(default=None, max_length=50)
+
+
+class WithdrawRequest(BaseModel):
+    reason: str | None = Field(default=None, max_length=10000)
+
+
+class ParticipantResponse(BaseModel):
+    id: UUID
+    last_name: str
+    first_name: str
+    job_title: str
+    organization: str
+    is_external: bool
+    # Nuls pour les rôles qui ne voient pas les données personnelles (PRD.md §7).
+    nif: str | None
+    cin: str | None
+    phone: str | None
+
+    @classmethod
+    def from_entity(cls, p: EntParticipant) -> "ParticipantResponse":
+        return cls(
+            id=p.id, last_name=p.last_name, first_name=p.first_name, job_title=p.job_title,
+            organization=p.organization, is_external=p.is_external, nif=p.nif, cin=p.cin, phone=p.phone,
+        )
+
+
+class LookupResponse(BaseModel):
+    participant: ParticipantResponse | None
+
+
+class EnrollmentResponse(BaseModel):
+    id: UUID
+    session_id: UUID
+    participant: ParticipantResponse
+    enrolled_by_name: str
+    enrolled_at: datetime
+    withdrawn_at: datetime | None
+    withdrawn_by_name: str | None
+    withdrawal_reason: str | None
+
+    @classmethod
+    def from_entity(cls, e: EntEnrollment) -> "EnrollmentResponse":
+        return cls(
+            id=e.id, session_id=e.session_id, participant=ParticipantResponse.from_entity(e.participant),
+            enrolled_by_name=e.enrolled_by_name, enrolled_at=e.enrolled_at, withdrawn_at=e.withdrawn_at,
+            withdrawn_by_name=e.withdrawn_by_name, withdrawal_reason=e.withdrawal_reason,
+        )

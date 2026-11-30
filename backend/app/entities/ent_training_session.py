@@ -31,6 +31,8 @@ class EntTrainingSession:
     # Le domaine de la formation, pour le filtre du calendrier (US-017).
     domain_id: UUID | None = None
     domain_name: str | None = None
+    # Le nombre de participants prévu par sa demande, s'il y en a une (US-018).
+    request_expected_participants: int | None = None
 
     def is_finished(self, today: date) -> bool:
         return self.status is SessionStatus.PLANNED and self.ends_on < today
