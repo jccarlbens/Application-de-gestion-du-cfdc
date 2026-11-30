@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-11-23T16:29:06Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # Affinage de l'Epic 002 — Formations et modules
@@ -13,7 +13,7 @@ updated: 2026-11-23T16:29:06Z
 
 ## Périmètre
 
-Le catalogue du CFDC dans l'application (`PRD.md` §6 « Formations, modules et documents ») :
+Le catalogue du CUFDC dans l'application (`PRD.md` §6 « Formations, modules et documents ») :
 - les **formations**, rangées par **domaine et sous-domaine** ;
 - leurs **modules**, chacun confié à **un seul formateur** ;
 - les **documents de cours** (PDF, PowerPoint, Word), déposés par l'administrateur informatique ;
@@ -45,7 +45,7 @@ Hors de cet Epic : les sessions et les demandes (Epic 3), les participants (Epic
 | Q2 | **Les champs d'une formation** au-delà de l'intitulé, du domaine et de « importante » ? | Ajouter une **description** facultative ; **intitulé unique**. Pas de durée ici : elle dépend de la session (Epic 3) | ✅ Oui : description facultative, intitulé unique |
 | Q3 | **« Formation importante »** : dans cet Epic, et qui la coche ? | Dans cet Epic, champ de la formation ; **le coordonnateur et l'administrateur** seulement | ✅ **Non : la notion est retirée du produit.** Le certificat reste, remis **sur demande** (noté à l'Epic 4). `PRD.md`, `GLOSSARY.md`, `SOLUTION_DESIGN.md` et `NFR.md` corrigés le 2026-11-19 |
 | Q4 | **Corriger une formation, un module ou un formateur** avant l'Epic 5 ? | A : **l'administrateur modifie directement**, chaque modification étant journalisée (il est la personne qui valide les corrections) ; les autres attendront l'Epic 5. B : personne ne modifie avant l'Epic 5 || ✅ A : l'administrateur modifie directement, journalisé |
-| Q5 | **Formateurs venus de l'extérieur** : existent-ils ? | Si oui : leur donner un numéro de badge attribué par le CFDC dans le même format (par exemple une lettre réservée, `X..-..`) plutôt que changer la règle du badge | ✅ Non : tous les formateurs sont du personnel de l'AAN, avec un badge |
+| Q5 | **Formateurs venus de l'extérieur** : existent-ils ? | Si oui : leur donner un numéro de badge attribué par le CUFDC dans le même format (par exemple une lettre réservée, `X..-..`) plutôt que changer la règle du badge | ✅ Non : tous les formateurs sont du personnel de l'AAN, avec un badge |
 | Q6 | **Qui voit les documents de cours ?** | Le **formateur du module** et l'**administrateur** (`PRD.md` §6). Le coordonnateur et les chefs de service voient la **liste** des documents d'un module, mais ne les ouvrent pas. Dites-moi s'ils doivent pouvoir les ouvrir | ✅ Oui : formateur du module et administrateur ouvrent ; coordonnateur et chefs de service voient la liste |
 | Q7 | **Taille maximale et formats** d'un document ? | **25 Mo** ; PDF, PowerPoint (`.ppt`, `.pptx`), Word (`.doc`, `.docx`), vérifiés par l'extension **et** le contenu du fichier | ✅ Oui : 25 Mo ; PDF, PowerPoint, Word, vérifiés par l'extension et le contenu |
 | Q8 | **Documents sur le serveur de test**, perdus à chaque redémarrage | A : l'accepter (données fictives ; on vérifie le dépôt juste après l'envoi). B : un disque persistant Render (payant) || ✅ A : perte acceptée sur le serveur de test |

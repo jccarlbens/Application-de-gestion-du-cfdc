@@ -53,8 +53,8 @@ export function AppShell({ children }: { children: (viewer: Viewer) => ReactNode
             Menu
           </button>
           <NavLink to="/" className="leading-tight">
-            <span className="block text-lg font-semibold sm:hidden">CFDC</span>
-            <span className="hidden text-xl font-semibold sm:block">CFDC — Gestion des formations</span>
+            <span className="block text-lg font-semibold sm:hidden">CUFDC</span>
+            <span className="hidden text-xl font-semibold sm:block">CUFDC — Gestion des formations</span>
             <span className="hidden text-sm text-brand-100 sm:block">Autorité Aéroportuaire Nationale</span>
           </NavLink>
         </div>

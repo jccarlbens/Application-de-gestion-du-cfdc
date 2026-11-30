@@ -1,14 +1,14 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# PLAN.md — CFDC
+# PLAN.md — CUFDC
 
 **Répond à :** dans quel ordre, regroupé en quels Epics ?
 **Dépend de :** `SOLUTION_DESIGN.md` pour les identifiants de Workstream.
 
-> **Statut : V1 du plan, validée par l'utilisateur le 2026-11-10.** Aucune échéance n'est encore fixée par la direction du CFDC.
+> **Statut : V1 du plan, validée par l'utilisateur le 2026-11-10.** Aucune échéance n'est encore fixée par la direction du CUFDC.
 
 > **Rappel de vocabulaire (générique — voir aussi `GLOSSARY.md` § Workstream, Epic et Milestone) :**
 > - **Epic** = *quand, et quelle quantité à la fois*. Étape de construction séquentielle et bornée dans le temps, regroupant un ou plusieurs Workstreams (définis dans `SOLUTION_DESIGN.md`). Identifiant `epic-NNN-name` (dossier à trois chiffres).
@@ -47,7 +47,7 @@ Repris de `PRD.md` §4, qui reste la source.
 |---|---|---|
 | Secrétaire | Tenir à jour les formations à venir et leurs participants | 2, 3, 4 |
 | Coordonnateur | Avoir une vue d'ensemble de l'unité | 3, 6 |
-| Chef de service du CFDC | Suivre les formations, superviser cours et formateurs, organiser les horaires | 2, 3, 6 |
+| Chef de service du CUFDC | Suivre les formations, superviser cours et formateurs, organiser les horaires | 2, 3, 6 |
 | Formateur | Voir ses modules et leurs documents | 2 |
 | Administrateur informatique | Jouer le rôle de sentinelle : comptes, corrections, documents | 1, 2, 5 |
 | Tous | Une application simple à utiliser | tous |

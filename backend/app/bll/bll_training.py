@@ -1,7 +1,7 @@
 """Les règles du catalogue des formations (US-010).
 
 - Enregistrer une formation : secrétaire, coordonnateur, chef de service du
-  CFDC, administrateur (PRD.md §5).
+  CUFDC, administrateur (PRD.md §5).
 - La modifier : l'administrateur seulement, en attendant les demandes de
   correction de l'Epic 5 (affinage de l'Epic 2, Q4).
 - Ajouter ou renommer un domaine ou un sous-domaine : l'administrateur seulement.

@@ -1,13 +1,13 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-23T16:31:09Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# CFDC — Application de gestion du centre de formation de l'AAN
+# CUFDC — Application de gestion des formations de l'AAN
 
-**Équipe :** `jccarlbens`, `caleb17`. **Suivi :** tableau GitHub Projects « CFDC » n° 4.
+**Équipe :** `jccarlbens`, `caleb17`. **Suivi :** tableau GitHub Projects « CUFDC » n° 4.
 
-Application de gestion du **Centre de Formation et de Développement des Compétences (CFDC)** de l'**Autorité Aéroportuaire Nationale (AAN)** : les **formations** et leurs **sessions**, les **formateurs**, les **modules** de formation et les **participants**, qu'ils soient **internes à l'AAN** ou **externes** (concessionnaires, etc.). L'application ne gère **aucun paiement**.
+Application de gestion des formations de la **Coordination de l'Unité de Formation et de Développement des Compétences (CUFDC)** de l'**Autorité Aéroportuaire Nationale (AAN)** : les **formations** et leurs **sessions**, les **formateurs**, les **modules** de formation et les **participants**, qu'ils soient **internes à l'AAN** ou **externes** (concessionnaires, etc.). L'application ne gère **aucun paiement**.
 
 > **Statut : Epic 1 clos** (mise en place et accès) le 2026-11-17 ; Epic 2 (formations et modules) clos le 2026-11-23 ; Epic 3 (demandes et planification) en cours. Suivi : `project-docs/execution/EPIC_EXECUTION.md`. Description complète du produit : `project-docs/PRD.md`.
 

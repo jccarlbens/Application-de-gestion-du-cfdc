@@ -1,11 +1,11 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # WS-02 — Formations et modules : comportement
 
-**Répond à :** que voit et que fait chacun, dans le catalogue des formations du CFDC ?
+**Répond à :** que voit et que fait chacun, dans le catalogue des formations du CUFDC ?
 **Construit par :** Epic 2 (US-010 à US-013).
 **Implémentation :** `technical-specs/ws-tech-02-trainings-and-modules.md`. **Journal :** `ws-func-05-traceability.md`.
 

@@ -1,9 +1,9 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# EPIC_EXECUTION.md — CFDC
+# EPIC_EXECUTION.md — CUFDC
 
 **Répond à :** quel est le statut de chaque user story, à l'instant ?
 **Dépend de :** `PLAN.md` pour les noms des Epics.
@@ -23,7 +23,7 @@ updated: 2026-11-30T15:49:33Z
 **Milestone GitHub :** « Epic 1 — Mise en place et accès »
 **Statut :** ✅ Terminé — clos le 2026-11-17, voir [epic-001-closeout.md](epic-001-setup-and-access/epic-001-closeout.md). US-005, US-006 et US-008 sont passées à l'Epic 7.
 
-Le socle technique (code de départ, Docker Compose, GitHub Actions, serveur de test) et l'accès sécurisé du personnel du CFDC : comptes, rôles, connexion par badge, double authentification, blocage, déconnexion automatique, mot de passe oublié, et le journal des modifications.
+Le socle technique (code de départ, Docker Compose, GitHub Actions, serveur de test) et l'accès sécurisé du personnel du CUFDC : comptes, rôles, connexion par badge, double authentification, blocage, déconnexion automatique, mot de passe oublié, et le journal des modifications.
 
 **Affinage :** [epic-001-refinement.md](epic-001-setup-and-access/epic-001-refinement.md) — clos ; ses règles ont rejoint `functional-specs/ws-func-01-accounts-and-access.md`, `technical-specs/ws-tech-01-accounts-and-access.md` et la paire WS-05 (journal).
 
@@ -51,7 +51,7 @@ Le socle technique (code de départ, Docker Compose, GitHub Actions, serveur de 
 **Milestone GitHub :** « Epic 2 — Formations et modules »
 **Statut :** ✅ Terminé — clos le 2026-11-23, voir [epic-002-closeout.md](epic-002-trainings-and-modules/epic-002-closeout.md)
 
-Le catalogue des formations, leurs modules et leurs formateurs, et les documents de cours (`PRD.md` §6 « Formations, modules et documents »). **Objectif :** le CFDC a son catalogue de formations dans l'application, et chaque formateur y retrouve ses modules et ses documents. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-02-*.md` et `technical-specs/ws-tech-02-*.md`.
+Le catalogue des formations, leurs modules et leurs formateurs, et les documents de cours (`PRD.md` §6 « Formations, modules et documents »). **Objectif :** le CUFDC a son catalogue de formations dans l'application, et chaque formateur y retrouve ses modules et ses documents. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-02-*.md` et `technical-specs/ws-tech-02-*.md`.
 
 **Ordre de construction :** US-010 d'abord ; puis US-011 ; ensuite US-012 et US-013 en parallèle (US-013 affiche les documents dès que US-012 est fusionnée).
 

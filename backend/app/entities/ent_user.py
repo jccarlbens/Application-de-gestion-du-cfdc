@@ -5,7 +5,7 @@ from uuid import UUID
 
 
 class Role(StrEnum):
-    """Les six rôles du personnel du CFDC (GLOSSARY.md § Acteurs et rôles)."""
+    """Les six rôles du personnel du CUFDC (GLOSSARY.md § Acteurs et rôles)."""
 
     SECRETARY = "secretary"
     COORDINATOR = "coordinator"

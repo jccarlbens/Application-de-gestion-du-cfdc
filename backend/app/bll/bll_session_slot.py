@@ -1,6 +1,6 @@
 """Les règles des créneaux (US-016).
 
-- Ajouter : coordonnateur, chef de service du CFDC, administrateur (PRD.md §5,
+- Ajouter : coordonnateur, chef de service du CUFDC, administrateur (PRD.md §5,
   « Organiser les horaires ») ; à une session planifiée ou terminée, jamais
   annulée.
 - Modifier ou retirer : l'administrateur seul (tranché le 2026-11-24).

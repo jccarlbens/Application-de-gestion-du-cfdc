@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # Clôture de l'Epic 003 — Demandes et planification
@@ -63,7 +63,7 @@ Les issues n'avaient pas de personne assignée.
 | **« Terminée » se déduit** de la date de fin, dans le calendrier de l'AAN (US-015) | Rien à mettre à jour chaque nuit ; l'Epic 4 s'appuiera sur cette date |
 | **Modifier ou retirer un créneau : l'administrateur seul** (US-016) | Les deux seules exceptions restent celles de `PRD.md` §2 |
 | **Reporter une session décale ses créneaux**, ou refuse si l'un déborde (US-016) | Les horaires suivent la session sans tout ressaisir |
-| **Chevauchement : un avertissement, pas un refus** (Q12) | Le CFDC garde la main sur ses cas particuliers |
+| **Chevauchement : un avertissement, pas un refus** (Q12) | Le CUFDC garde la main sur ses cas particuliers |
 | **Le calendrier montre les sessions, pas les créneaux ; 3 par case** (US-017) | Une longue session ne doit pas noyer les autres |
 | **Dates et heures prévues sans fuseau**, « aujourd'hui » selon Port-au-Prince (E3-8, US-014) | Une session de 8 h à 12 h reste de 8 h à 12 h ; le soir, l'UTC est déjà au lendemain |
 | **« Prochains créneaux » sans le nom de la formation** sur chaque ligne (US-017, 2026-11-30) | Le module est déjà rangé sous le titre de sa formation ; écart avec la décision 6, accepté |

@@ -1,7 +1,7 @@
 [project]
 name = "cfdc-backend"
 version = "0.1.0"
-description = "API de l'application de gestion du CFDC (AAN)"
+description = "API de l'application de gestion du CUFDC (AAN)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.141",

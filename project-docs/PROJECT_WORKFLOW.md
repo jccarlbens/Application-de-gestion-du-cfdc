@@ -1,9 +1,9 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-10T17:11:26Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# PROJECT_WORKFLOW.md — CFDC
+# PROJECT_WORKFLOW.md — CUFDC
 
 **Répond à :** comment le travail circule-t-il réellement, et quel document dois-je toucher et quand ?
 **Dépend de :** tout ce qui précède — c'est le tissu conjonctif.
@@ -50,7 +50,7 @@ updated: 2026-11-10T17:11:26Z
 **Le travail est suivi sur GitHub**, dans le dépôt `jccarlbens/Application-de-gestion-du-cfdc` :
 - chaque **user story** est une issue ;
 - chaque **Epic** est un Milestone ;
-- l'ensemble s'affiche sur le tableau GitHub Projects **« CFDC »**, numéro **4** (`https://github.com/users/jccarlbens/projects/4`).
+- l'ensemble s'affiche sur le tableau GitHub Projects **« CUFDC »**, numéro **4** (`https://github.com/users/jccarlbens/projects/4`).
 
 Chaque user story a aussi son fichier, `project-docs/execution/epic-NNN-*/US-NNN.md`, et sa ligne dans `project-docs/execution/EPIC_EXECUTION.md`. L'issue sert à se répartir le travail ; le fichier porte le détail.
 
@@ -151,5 +151,5 @@ git config core.hooksPath .githooks
 Une commande, une fois par clone. Elle active `.githooks/pre-commit`, qui estampille `updated:` en UTC sur chaque fichier markdown indexé. Sautez-la et les dates cessent de bouger en silence, ce qui est pire que de ne pas en avoir — une date présente et fausse se lit comme vraie.
 
 **Ensuite, pour le suivi sur GitHub**, chaque membre de l'équipe, une fois :
-1. Être collaborateur du dépôt `jccarlbens/Application-de-gestion-du-cfdc` et du tableau Projects « CFDC » (n° 4). Membres : `jccarlbens` et `caleb17`.
+1. Être collaborateur du dépôt `jccarlbens/Application-de-gestion-du-cfdc` et du tableau Projects « CUFDC » (n° 4). Membres : `jccarlbens` et `caleb17`.
 2. `gh auth login`, puis `gh auth refresh -s project`, pour que les compétences puissent ajouter des issues au tableau.

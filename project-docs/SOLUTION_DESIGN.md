@@ -1,9 +1,9 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# SOLUTION_DESIGN.md — CFDC
+# SOLUTION_DESIGN.md — CUFDC
 
 **Répond à :** comment est-ce construit ? En quels Workstreams cela se décompose-t-il ?
 **Dépend de :** `PRD.md` + `NFR.md`.
@@ -17,7 +17,7 @@ updated: 2026-11-30T15:49:33Z
 > 1. De quoi ce document est-il responsable de décider, qu'aucun autre document ne décide ?
 > 2. Qu'est-ce qui est explicitement en dehors de l'autorité de ce document (par exemple, les décisions produit appartiennent au PRD) ?
 
-**Ce document décide** comment l'application CFDC est construite : ses Workstreams, ses composants, sa pile technique, son modèle de données, son authentification, son déploiement, et les décisions d'architecture (ADR) qui les justifient.
+**Ce document décide** comment l'application CUFDC est construite : ses Workstreams, ses composants, sa pile technique, son modèle de données, son authentification, son déploiement, et les décisions d'architecture (ADR) qui les justifient.
 
 **Il ne décide pas :**
 - **ce que fait le produit, pour qui, et ce qui est hors périmètre** : c'est `PRD.md` ;
@@ -53,7 +53,7 @@ updated: 2026-11-30T15:49:33Z
 > 1. En quelques phrases, comment les pièces principales s'articulent-elles de bout en bout ?
 > 2. Quel est le diagramme ou le flux unique qui expliquerait cela le plus vite à un nouvel ingénieur ?
 
-Le personnel du CFDC ouvre l'application dans son navigateur, sur le **réseau interne de l'AAN**. L'interface React appelle l'API FastAPI, qui vérifie la session et les droits, puis lit ou écrit dans PostgreSQL et, pour les documents de cours, sur le disque. Pour la double authentification et le mot de passe oublié, l'API envoie des emails (SMTP) et des SMS (Digicel, Natcom).
+Le personnel du CUFDC ouvre l'application dans son navigateur, sur le **réseau interne de l'AAN**. L'interface React appelle l'API FastAPI, qui vérifie la session et les droits, puis lit ou écrit dans PostgreSQL et, pour les documents de cours, sur le disque. Pour la double authentification et le mot de passe oublié, l'API envoie des emails (SMTP) et des SMS (Digicel, Natcom).
 
 ```text
 Navigateur (Chrome / Edge, réseau interne AAN)
@@ -204,10 +204,10 @@ Tous deux sont prévus sur les serveurs de l'AAN. **En attendant leur accès, le
 > 2. Quelle hypothèse, si elle était fausse, imposerait une refonte plutôt qu'un correctif ?
 
 *Confirmées par l'utilisateur le 2026-11-10, sauf mention contraire.*
-1. Les serveurs de l'AAN sont **accessibles depuis les postes du CFDC**.
+1. Les serveurs de l'AAN sont **accessibles depuis les postes du CUFDC**.
 2. L'application reste **sur le réseau interne de l'AAN** : elle n'est pas joignable depuis internet. Un téléphone ne peut l'utiliser que connecté à ce réseau.
-3. Les postes du CFDC ont **Chrome ou Edge à jour**, sous Windows 10.
-4. Chaque membre du personnel du CFDC a une **adresse email**.
+3. Les postes du CUFDC ont **Chrome ou Edge à jour**, sous Windows 10.
+4. Chaque membre du personnel du CUFDC a une **adresse email**.
 5. **Plusieurs personnes** peuvent avoir le rôle de secrétaire.
 6. *Non vérifiée :* le serveur peut **sortir vers internet** pour envoyer les emails et les SMS, même si l'application n'est pas joignable de l'extérieur. Si c'est faux, la double authentification doit passer par un serveur d'email interne de l'AAN (§15, Q3).
 

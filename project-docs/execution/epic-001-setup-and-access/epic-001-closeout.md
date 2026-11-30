@@ -1,13 +1,13 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-11-17T17:29:48Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # Clôture de l'Epic 001 — Mise en place et accès
 
 **Workstreams :** WS-01 Comptes et accès ; WS-05 Corrections et traçabilité (le journal seulement)
 **Statut :** ✅ Terminé — clos le 2026-11-17
-**Objectif :** le personnel du CFDC peut se connecter en sécurité, et toute action laisse une trace.
+**Objectif :** le personnel du CUFDC peut se connecter en sécurité, et toute action laisse une trace.
 
 Ce document fige ce que l'Epic a livré.
 - **Le détail, user story par user story,** vit dans `project-docs/execution/EPIC_EXECUTION.md` et dans le fichier de chacune ; il n'est pas recopié ici.

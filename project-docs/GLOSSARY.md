@@ -1,9 +1,9 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# GLOSSARY.md — CFDC
+# GLOSSARY.md — CUFDC
 
 **Répond à :** que veut dire ce terme ? — à consulter dès qu'un mot est ambigu, une fois rempli.
 **Dépend de :** rien pour la section « Workstream, Epic et Milestone » (générique, déjà présente) ; de `PRD.md`, et surtout de `PLAN.md`, pour tout le reste.
@@ -18,14 +18,14 @@ updated: 2026-11-30T15:49:33Z
 |---|---|
 | **Secrétaire** | Rôle qui saisit les informations : formations, sessions, participants, présences, notes. Plusieurs personnes peuvent l'avoir |
 | **Coordonnateur** | Rôle qui valide les demandes de formation, planifie les sessions, voit tout, y compris les données personnelles des participants, et peut créer des comptes |
-| **Chef de service du CFDC** | Rôle qui suit les formations, supervise cours et formateurs et organise les horaires. **Toujours un chef de service du CFDC** : le chef du service qui demande une formation n'a pas accès à l'application |
+| **Chef de service du CUFDC** | Rôle qui suit les formations, supervise cours et formateurs et organise les horaires. **Toujours un chef de service du CUFDC** : le chef du service qui demande une formation n'a pas accès à l'application |
 | **Formateur** | Rôle limité : il voit ses modules, leurs documents de cours et les noms de ses participants |
 | **Administrateur informatique** | La « sentinelle » : crée, désactive et débloque les comptes, change les rôles, dépose les documents de cours, valide les demandes de correction, fait les sauvegardes |
-| **Direction du CFDC** | Rôle qui consulte tout, sauf les données personnelles des participants. C'est la « personne autorisée » des premiers échanges |
+| **Direction du CUFDC** | Rôle qui consulte tout, sauf les données personnelles des participants. C'est la « personne autorisée » des premiers échanges |
 | **Participant** | Personne qui suit une formation. **N'est pas un utilisateur** : il n'a pas de compte et la secrétaire l'enregistre |
 | **Participant interne / externe** | Interne : agent de l'AAN. Externe : personne d'une entreprise extérieure, par exemple un concessionnaire |
 | **Service demandeur** | Service de l'AAN (ou entreprise) qui adresse une demande de formation à la coordination et fournit la liste de ses participants. Il n'a pas accès à l'application |
-| **Utilisateur** | Membre du personnel du CFDC qui a un compte. Une même personne peut avoir **plusieurs rôles** |
+| **Utilisateur** | Membre du personnel du CUFDC qui a un compte. Une même personne peut avoir **plusieurs rôles** |
 
 > **Questions à se poser :**
 > 1. Qui ou quoi touche ce système, et chacun a-t-il besoin de capacités, d'accès ou de niveaux de confiance différents ?
@@ -71,7 +71,7 @@ updated: 2026-11-30T15:49:33Z
 | Terme | Définition |
 |---|---|
 | **AAN** | Autorité Aéroportuaire Nationale |
-| **CFDC** | Centre de Formation et de Développement des Compétences de l'AAN, rattaché à la direction des ressources humaines |
+| **CUFDC** | Coordination de l'Unité de Formation et de Développement des Compétences de l'AAN, rattachée à la direction des ressources humaines. **Appelée CFDC** (Centre de Formation et de Développement des Compétences) jusqu'au 2026-11-30 ; on dit « le CUFDC » |
 | **Formation** | Un programme du catalogue, par exemple « Conduite sur la rampe — niveau 1 », rangée dans Sûreté-Sécurité › Conduite sur la rampe. Elle se range dans un sous-domaine et contient plusieurs modules. Elle peut être donnée plusieurs fois par an |
 | **Domaine** | Le premier niveau de classement des formations : « Sûreté-Sécurité », « Accueil ». Chaque domaine contient des sous-domaines. Liste tenue par l'administrateur |
 | **Sous-domaine** | Le second niveau de classement, à l'intérieur d'un domaine : par exemple « Conduite sur la rampe » (Sûreté-Sécurité) ou « Protocole » (Accueil). Une formation se range dans un seul sous-domaine |
@@ -107,7 +107,7 @@ updated: 2026-11-30T15:49:33Z
 
 > **Question à se poser :** ce projet a-t-il véritablement besoin des trois axes, ou est-il assez petit pour que deux d'entre eux se confondent en un seul ? Quels sont les Workstreams réels de ce projet, indépendamment de l'ordre dans lequel ils seront construits ?
 
-**Dans CFDC :** les six Workstreams (`WS-01` à `WS-06`) sont définis dans `SOLUTION_DESIGN.md` §2, les six Epics dans `PLAN.md`. Chaque Epic devient un Milestone sur le tableau GitHub « CFDC » n° 4.
+**Dans CUFDC :** les six Workstreams (`WS-01` à `WS-06`) sont définis dans `SOLUTION_DESIGN.md` §2, les six Epics dans `PLAN.md`. Chaque Epic devient un Milestone sur le tableau GitHub « CUFDC » n° 4.
 
 ---
 

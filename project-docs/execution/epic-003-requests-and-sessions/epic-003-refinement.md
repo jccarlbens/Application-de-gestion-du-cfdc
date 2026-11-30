@@ -1,6 +1,6 @@
 ---
 created: 2026-11-23T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # Affinage de l'Epic 003 — Demandes et planification
@@ -16,7 +16,7 @@ updated: 2026-11-30T15:49:33Z
 `PRD.md` §3 (parcours, étapes 1 à 3) et §6 « Demandes et planification » :
 - les **demandes de formation** : la requête écrite d'un service, validée par le coordonnateur, enregistrée puis ajustée ;
 - les **sessions** : une occurrence datée d'une formation (sans durée maximale, décidé le 2026-11-24), en réponse à une demande ou non ;
-- les **horaires** d'une session, arrangés par les chefs de service du CFDC ;
+- les **horaires** d'une session, arrangés par les chefs de service du CUFDC ;
 - le **calendrier** des sessions (menu « Sessions et calendrier »).
 
 Hors de cet Epic : les participants, les présences et les évaluations (Epic 4) ; les demandes de correction (Epic 5) ; la vue d'ensemble, la recherche et l'export (Epic 6).
@@ -48,7 +48,7 @@ Hors de cet Epic : les participants, les présences et les évaluations (Epic 4)
 | Q3 | **Ajuster une demande ou une session** déjà enregistrée | Exception assumée à la règle générale : la secrétaire et le coordonnateur **ajustent une demande** ; le coordonnateur **change les dates** d'une session ; chaque changement est journalisé et visible dans l'historique. Les autres corrections passent par l'administrateur, comme pour les formations || ✅ Oui : exceptions inscrites dans `PRD.md` §2 et `AGENTS.md` |
 | Q4 | **Service demandeur** | Texte libre pour l'instant, avec une case **interne à l'AAN / entreprise externe** ; la liste viendra plus tard. Ou donnez-moi la liste maintenant || ✅ A : texte libre + interne / externe |
 | Q5 | **Champs d'une demande** | Service demandeur, interne ou externe, date de réception, formation demandée (du catalogue), **nombre de participants prévu**, période souhaitée (facultative, texte), commentaire || ✅ Oui |
-| Q6 | **Forme des horaires** | Une session a des **créneaux** : date, heure de début, heure de fin, **module** (facultatif). Le formateur d'un créneau est celui du module. Les chefs de service du CFDC et le coordonnateur les arrangent || ✅ Oui ; « Créneau » ajouté au `GLOSSARY.md` |
+| Q6 | **Forme des horaires** | Une session a des **créneaux** : date, heure de début, heure de fin, **module** (facultatif). Le formateur d'un créneau est celui du module. Les chefs de service du CUFDC et le coordonnateur les arrangent || ✅ Oui ; « Créneau » ajouté au `GLOSSARY.md` |
 | Q7 | **Annuler ou reporter une session** | **Reporter** = changer ses dates (journalisé). **Annuler** = un statut « annulée », avec un motif ; la session reste visible et ne se supprime pas || ✅ Oui ; `GLOSSARY.md` (Session) mis à jour |
 | Q8 | **Une demande, plusieurs sessions ?** | Oui : une demande peut donner lieu à **plusieurs sessions** (par exemple 40 personnes en deux groupes) ; une session répond à **une demande au plus** || ✅ Oui |
 | Q9 | **Le formateur voit-il ses sessions** (dates, créneaux de ses modules) ? | Oui, dans « Mes modules » : les prochains créneaux de chacun de ses modules. Sinon, cela attend l'Epic 6 || ✅ Oui : les prochains créneaux dans « Mes modules » |

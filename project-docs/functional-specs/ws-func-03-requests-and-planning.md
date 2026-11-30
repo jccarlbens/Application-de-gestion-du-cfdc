@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # WS-03 — Demandes et planification : comportement
@@ -61,7 +61,7 @@ Attention à l'homonyme : une **session de formation** n'est pas une session de 
 
 - **Un créneau** : une date dans les dates de la session, une heure de début et une heure de fin **au quart d'heure, entre 6 h et 22 h**, et un **module** facultatif de la formation de la session.
   - **Le formateur d'un créneau est celui, actuel, du module.** Si le formateur du module change, le créneau le suit. Un module « à désigner » donne un créneau sans formateur.
-- **Ajouter** : le coordonnateur, le chef de service du CFDC ou l'administrateur, à une session planifiée **ou terminée** (pour une formation déjà donnée), jamais à une session annulée.
+- **Ajouter** : le coordonnateur, le chef de service du CUFDC ou l'administrateur, à une session planifiée **ou terminée** (pour une formation déjà donnée), jamais à une session annulée.
   - **« Répéter chaque jour »** sur une plage de dates de la session, avec l'option **« jours ouvrables seulement »** (sans samedi ni dimanche).
 - **Chevauchements :** un **avertissement**, jamais un refus, quand le formateur a déjà un autre créneau qui chevauche, dans n'importe quelle session non annulée, ou quand deux créneaux de la même session se chevauchent. L'avertissement nomme l'autre créneau : « Le même formateur est déjà pris : … (Groupe B) — mercredi 2 décembre 2026, 10 h 00 – 11 h 00 ». L'enregistrement reste fait. Les salles ne sont pas suivies (`PRD.md` §13).
 - **Modifier ou retirer** un créneau : l'administrateur seul. Un créneau retiré disparaît de la fiche ; l'historique de la session garde son contenu et qui l'a retiré.

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-10T00:00:00Z
-updated: 2026-11-17T17:29:48Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # Affinage de l'Epic 001 — Mise en place et accès
@@ -13,7 +13,7 @@ updated: 2026-11-17T17:29:48Z
 
 ## Périmètre
 
-Tout ce dont les Epics suivants ont besoin pour exister : le code de départ (backend, frontend), Docker Compose, GitHub Actions, un serveur de test, et l'accès sécurisé du personnel du CFDC :
+Tout ce dont les Epics suivants ont besoin pour exister : le code de départ (backend, frontend), Docker Compose, GitHub Actions, un serveur de test, et l'accès sécurisé du personnel du CUFDC :
 - comptes et rôles ;
 - connexion par badge et mot de passe ;
 - double authentification ;
