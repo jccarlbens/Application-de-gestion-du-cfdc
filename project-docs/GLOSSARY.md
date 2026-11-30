@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-24T17:24:51Z
+updated: 2026-11-30T15:49:33Z
 ---
 
 # GLOSSARY.md — CFDC
@@ -78,7 +78,7 @@ updated: 2026-11-24T17:24:51Z
 | **Module** | Un cours d'une formation, dispensé par **un seul** formateur, avec ses documents de cours |
 | **Session** (de formation) | Une occurrence datée d'une formation, sur un ou plusieurs jours, **sans durée maximale** (décidé le 2026-11-24, US-015). Planifiée par le coordonnateur ; elle peut être reportée (ses dates changent) ou annulée, jamais supprimée |
 | **Créneau** | Une plage horaire d'une session : une date, une heure de début, une heure de fin, et éventuellement le module enseigné. Les horaires d'une session sont l'ensemble de ses créneaux |
-| **Demande de formation** | La requête administrative écrite d'un service demandeur, validée par le coordonnateur puis enregistrée |
+| **Demande de formation** | La requête administrative écrite d'un service demandeur, enregistrée dès sa réception (« en attente »), puis validée ou refusée par le coordonnateur |
 | **Inscription** | La présence d'un participant dans une session, avec sa présence, sa note et la remise de ses documents |
 | **Présence** | Un seul « présent / absent » par participant et par session, même sur plusieurs jours |
 | **Évaluation** | Une note sur 100 et des commentaires, une par participant et par session. Réussite à partir de 50/100 |

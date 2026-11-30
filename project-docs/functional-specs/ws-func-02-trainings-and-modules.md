@@ -1,6 +1,6 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-11-23T16:29:06Z
+updated: 2026-11-30T15:49:33Z
 ---
 
 # WS-02 — Formations et modules : comportement
@@ -79,6 +79,7 @@ Une personne qui a plusieurs rôles cumule leurs droits : par exemple, à la foi
 - **La page** montre les modules dont la personne est le **formateur actuel**, regroupés par formation, triées par intitulé.
   - Pour chaque formation : l'intitulé, le classement et la description.
   - Pour chaque module : le titre, la description, et les documents en vigueur (nom, taille, date), qu'il télécharge.
+  - Depuis l'Epic 3 (US-017), sous chaque module, ses **prochains créneaux** des 30 prochains jours : `ws-func-03-requests-and-planning.md` § Le formateur.
 - **Ce que le formateur ne voit pas :** les modules des autres formateurs, les modules « à désigner », les versions remplacées, ni le nom de la personne qui a déposé un document.
 - **Sans module**, la page affiche « Aucun module ne vous est confié pour l'instant ».
 - **Le formateur n'a pas accès au catalogue**, ni à la fiche d'une formation.

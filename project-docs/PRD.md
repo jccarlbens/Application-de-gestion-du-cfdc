@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-23T17:24:21Z
+updated: 2026-11-30T15:49:33Z
 ---
 
 # PRD.md — CFDC
@@ -73,8 +73,8 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 > 3. À quel endroit de ce parcours l'expérience se briserait-elle aujourd'hui si rien de plus n'était construit ?
 
 **Parcours d'une formation, de la demande à l'évaluation**
-1. **La demande.** Le service concerné envoie une requête administrative écrite à la coordination du CFDC. Le coordonnateur la reçoit, la **valide** et la fait enregistrer dans l'application, où la secrétaire et le coordonnateur peuvent l'ajuster.
-2. **La planification.** Le coordonnateur fixe la date et la période de la session.
+1. **La demande.** Le service concerné envoie une requête administrative écrite à la coordination du CFDC. Elle est **enregistrée dès sa réception**, « en attente » ; le coordonnateur la **valide** ou la **refuse**. La secrétaire et le coordonnateur peuvent l'ajuster.
+2. **La planification.** Le coordonnateur fixe les dates de début et de fin de la session.
 3. **L'horaire.** Les chefs de service du CFDC arrangent l'horaire.
 4. **Les participants.** Le service demandeur fournit la liste de ses participants ; la secrétaire les enregistre.
 5. **La présence.** Le jour de la formation, la présence est relevée par écrit, puis enregistrée dans l'application.
@@ -112,8 +112,10 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 |---|---|---|---|---|---|---|
 | Enregistrer formations, participants, présences | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Saisir les notes et les commentaires d'évaluation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Enregistrer ou ajuster une demande de formation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Planifier une session (date, période), la reporter ou l'annuler | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Enregistrer une demande de formation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Ajuster une demande de formation | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Valider ou refuser une demande de formation | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Planifier une session (dates de début et de fin), la reporter ou l'annuler | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
 | Organiser les horaires | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Tout consulter, sauf les données personnelles des participants | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 | Voir les données personnelles des participants (NIF, CIN, téléphone) une fois saisies | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
@@ -160,10 +162,13 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Enregistrer une demande de formation | Un service a envoyé une requête écrite à la coordination, et le coordonnateur l'a validée | La demande est enregistrée |
+| Enregistrer une demande de formation | Un service a envoyé une requête écrite à la coordination | La demande est enregistrée dès sa réception, « en attente » |
+| Valider ou refuser une demande | Le coordonnateur décide ; un refus porte un motif | La demande est « validée » ou « refusée » ; seul l'administrateur corrige une décision |
 | Ajuster une demande | La secrétaire ou le coordonnateur la modifie | La demande mise à jour |
-| Planifier une session | Le coordonnateur fixe la date et la période d'une formation, en réponse à une demande ou non | Une session apparaît au calendrier |
-| Organiser les horaires | Un chef de service du CFDC ou le coordonnateur arrange les horaires d'une session | Les horaires de la session |
+| Planifier une session | Le coordonnateur fixe les dates de début et de fin d'une formation, en réponse à une demande validée ou non | Une session apparaît au calendrier |
+| Reporter ou annuler une session | Le coordonnateur change ses dates, ou l'annule avec un motif | La session reportée (ses horaires suivent) ou « annulée », jamais supprimée |
+| Organiser les horaires | Un chef de service du CFDC ou le coordonnateur arrange les horaires d'une session | Les créneaux de la session ; un avertissement si un formateur est déjà pris |
+| Consulter le calendrier | Tout rôle sauf le formateur ouvre « Sessions et calendrier » | Les sessions du mois, filtrées par domaine et par statut ; le formateur voit ses prochains créneaux dans « Mes modules » |
 
 **Participants, présences et évaluations**
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:38:50Z
+updated: 2026-11-30T15:49:33Z
 ---
 
 # EPIC_EXECUTION.md — CFDC
@@ -71,13 +71,13 @@ Le catalogue des formations, leurs modules et leurs formateurs, et les documents
 **Dossier :** `epic-003-requests-and-sessions/`
 **Workstream :** WS-03 Demandes et planification
 **Milestone GitHub :** « Epic 3 — Demandes et planification »
-**Statut :** 🟡 En cours — affinage confirmé le 2026-11-23 ; 4 user stories à faire
+**Statut :** ✅ Terminé — clos le 2026-11-30, voir [epic-003-closeout.md](epic-003-requests-and-sessions/epic-003-closeout.md)
 
-Les demandes de formation, la planification des sessions, les horaires et le calendrier (`PRD.md` §6 « Demandes et planification »). **Objectif :** le coordonnateur enregistre les demandes validées et planifie les sessions dans l'application plutôt que sur papier. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-03-*.md` et `technical-specs/ws-tech-03-*.md`.
+Les demandes de formation, la planification des sessions, les horaires et le calendrier (`PRD.md` §6 « Demandes et planification »). **Objectif :** le coordonnateur enregistre les demandes validées et planifie les sessions dans l'application plutôt que sur papier. Comportement et implémentation : `functional-specs/ws-func-03-requests-and-planning.md` et `technical-specs/ws-tech-03-requests-and-planning.md`.
 
 **Ordre de construction :** US-014 et US-015 en parallèle (le lien entre une session et une demande se branche en dernier) ; puis US-016 ; puis US-017.
 
-**Affinage :** [epic-003-refinement.md](epic-003-requests-and-sessions/epic-003-refinement.md) — en cours ; les questions ouvertes, les règles de l'Epic tant qu'il est ouvert, et le lot de user stories dans l'ordre de construction.
+**Affinage :** [epic-003-refinement.md](epic-003-requests-and-sessions/epic-003-refinement.md) — clos ; ses règles ont rejoint `functional-specs/ws-func-03-requests-and-planning.md`, `technical-specs/ws-tech-03-requests-and-planning.md`, la paire WS-05, `PRD.md`, `GLOSSARY.md`, `SOLUTION_DESIGN.md` et `AGENTS.md`.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
