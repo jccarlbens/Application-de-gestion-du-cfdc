@@ -189,6 +189,18 @@ function describeSlot(entry: HistoryEntry, names: Readonly<Record<string, string
   return { text: `Créneau modifié : ${slotText(entry.after, names)}`, needsDetails: true }
 }
 
+/** Une inscription s'inscrit dans l'historique de sa session (US-018). `names`
+ *  donne le nom des participants, retirés compris. */
+function describeEnrollment(entry: HistoryEntry, names: Readonly<Record<string, string>>): EntryDescription | null {
+  const id = String(entry.after?.participant_id ?? entry.before?.participant_id ?? '')
+  const name = names[id]
+  if (entry.action === 'create') return { text: `Participant inscrit : ${name ?? 'un participant'}`, needsDetails: !name }
+  if (entry.action === 'update' && entry.after?.withdrawn_at && !entry.before?.withdrawn_at) {
+    return { text: `Participant retiré : ${name ?? 'un participant'} — ${String(entry.after.withdrawal_reason ?? '')}`, needsDetails: !name }
+  }
+  return null
+}
+
 function describeNamed(entry: HistoryEntry, kind: 'Domaine' | 'Sous-domaine'): EntryDescription | null {
   const name = String(entry.after?.name ?? '')
   if (entry.action === 'create') return { text: `${kind} créé : « ${name} »`, needsDetails: false }
@@ -212,6 +224,7 @@ export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string
   else if (entry.tableName === 'training_requests') description = describeRequest(entry)
   else if (entry.tableName === 'training_sessions') description = describeSession(entry)
   else if (entry.tableName === 'session_slots') description = describeSlot(entry, names)
+  else if (entry.tableName === 'enrollments') description = describeEnrollment(entry, names)
   else if (entry.tableName === 'domains') description = describeNamed(entry, 'Domaine')
   else if (entry.tableName === 'subdomains') description = describeNamed(entry, 'Sous-domaine')
   if (description) return description

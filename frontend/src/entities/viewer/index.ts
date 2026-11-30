@@ -5,6 +5,7 @@ export {
   canAdjustRequest,
   canArrangeHours,
   canDecideRequest,
+  canEnroll,
   canManageAccounts,
   canPlanSession,
   canRecordTraining,
@@ -14,6 +15,7 @@ export {
   isRole,
   isTrainer,
   rolesLabel,
+  seesPersonalData,
   type Role,
 } from './model/roles'
 export { VIEWER_QUERY_KEY, useViewer } from './model/useViewer'

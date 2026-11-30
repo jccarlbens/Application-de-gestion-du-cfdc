@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:56:24Z
 ---
 
 # backend — API de l'application CUFDC
@@ -87,6 +87,11 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/training-sessions/{id}/slots` | Les créneaux d'une session, avec module et formateur actuel (tous sauf le formateur) |
 | `POST /api/v1/training-sessions/{id}/slots` | Ajoute un créneau, ou le répète jusqu'à `until` (option `weekdays_only`) ; renvoie les créneaux et les **avertissements** de chevauchement (coordonnateur, chef de service, administrateur) |
 | `PUT /api/v1/session-slots/{id}`, `DELETE /api/v1/session-slots/{id}` | Modifie, retire un créneau (administrateur) |
+| `GET /api/v1/training-sessions/{id}/enrollments` | Les inscriptions d'une session, retirées comprises (`withdrawn_at`) ; NIF, CIN et téléphone nuls sauf pour le coordonnateur et l'administrateur (tous sauf le formateur) |
+| `POST /api/v1/training-sessions/{id}/enrollments` | Inscrit une personne connue (`participant_id`) ou une nouvelle fiche (`participant`, avec `phone_country`) ; session terminée : administrateur ; réinscrire un retiré : administrateur (secrétaire, coordonnateur, chef de service, administrateur) |
+| `POST /api/v1/enrollments/{id}/withdraw` | Retire un absent, avec un motif (mêmes rôles) |
+| `POST /api/v1/participants/lookup` | Retrouve une personne par `nif` ou `cin`, envoyé dans le corps, jamais dans l'adresse (mêmes rôles) |
+| `GET /api/v1/participants/search?q=` | Jusqu'à 10 personnes dont le nom ou le prénom contient `q` (2 lettres au moins, sans accents ni majuscules) (mêmes rôles) |
 | `GET /docs` | Documentation interactive de l'API |
 
 Sans cookie de session, les routes protégées répondent `401 Vous n'êtes pas connecté.` ; avec une session expirée ou fermée, `401 Votre session a expiré, reconnectez-vous.`
