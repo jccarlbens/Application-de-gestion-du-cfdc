@@ -1,9 +1,9 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-11-30T15:22:47Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# backend — API de l'application CFDC
+# backend — API de l'application CUFDC
 
 API FastAPI en couches `entities / dal / bll / api` (`project-docs/_ARCHITECTURE_EXPLAINED.md`, partie 1), sur PostgreSQL. Le produit est décrit dans `project-docs/PRD.md`, l'architecture dans `project-docs/SOLUTION_DESIGN.md` ; les règles pour les agents sont dans le `CLAUDE.md` et l'`AGENTS.md` de la racine.
 
@@ -35,7 +35,7 @@ Copiez `.env.example` en `.env`.
 | `SMTP_HOST`, `SMTP_PORT` | Serveur d'email | `localhost`, `1025` (Mailpit) |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Identifiants SMTP (vides pour Mailpit). **Secret** | vides |
 | `SMTP_STARTTLS` | Chiffrer la connexion (`true` pour Brevo) | `false` |
-| `EMAIL_SENDER` | Expéditeur des emails | `CFDC <no-reply@cfdc.local>` |
+| `EMAIL_SENDER` | Expéditeur des emails | `CUFDC <no-reply@cfdc.local>` |
 | `PASSWORD_LINK_HOURS` | Validité du lien pour choisir son mot de passe | `48` |
 | `SESSION_IDLE_MINUTES` | Fermeture de la session après ce temps sans activité | `15` |
 | `MAX_FAILED_LOGINS` | Échecs de connexion consécutifs avant blocage du compte | `5` |
@@ -110,7 +110,7 @@ uv run python -m app.cli create-user --badge B07-42 --first-name Marie --last-na
 **Sur le serveur de test**, le plan gratuit de Render n'a pas de terminal : lancez la commande **depuis votre poste**, avec l'adresse de la base Neon et les réglages Brevo, pour que l'email parte vraiment et que le lien mène au serveur de test :
 
 ```bash
-DATABASE_URL='postgresql://…neon.tech/…' APP_BASE_URL=https://cfdc-frontend.onrender.com SMTP_HOST=smtp-relay.brevo.com SMTP_PORT=587 SMTP_STARTTLS=true SMTP_USERNAME='…' SMTP_PASSWORD='…' EMAIL_SENDER='CFDC <adresse vérifiée>' uv run python -m app.cli create-admin --badge A01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
+DATABASE_URL='postgresql://…neon.tech/…' APP_BASE_URL=https://cfdc-frontend.onrender.com SMTP_HOST=smtp-relay.brevo.com SMTP_PORT=587 SMTP_STARTTLS=true SMTP_USERNAME='…' SMTP_PASSWORD='…' EMAIL_SENDER='CUFDC <adresse vérifiée>' uv run python -m app.cli create-admin --badge A01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
 ```
 
 Le serveur de test ne reçoit **que des données fictives** ; utilisez des adresses email que vous lisez vous-même.

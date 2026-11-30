@@ -1,13 +1,13 @@
-// Les six rôles du personnel du CFDC, et leur nom à l'écran (US-007, décision 5).
+// Les six rôles du personnel du CUFDC, et leur nom à l'écran (US-007, décision 5).
 export type Role = 'secretary' | 'coordinator' | 'service_head' | 'trainer' | 'it_admin' | 'direction'
 
 export const ROLE_LABELS: Record<Role, string> = {
   secretary: 'Secrétaire',
   coordinator: 'Coordonnateur',
-  service_head: 'Chef de service du CFDC',
+  service_head: 'Chef de service du CUFDC',
   trainer: 'Formateur',
   it_admin: 'Administrateur informatique',
-  direction: 'Direction du CFDC',
+  direction: 'Direction du CUFDC',
 }
 
 const ORDER: Role[] = ['secretary', 'coordinator', 'service_head', 'trainer', 'it_admin', 'direction']

@@ -1,9 +1,9 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-19T17:12:37Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# NFR.md — CFDC
+# NFR.md — CUFDC
 
 **Répond à :** quel niveau de qualité ce produit doit-il atteindre ?
 **Dépend de :** `PRD.md` (document compagnon, et non un sous-ensemble de celui-ci).
@@ -44,7 +44,7 @@ updated: 2026-11-19T17:12:37Z
 > 2. Quelle ressource s'épuise la première ?
 > 3. La montée en charge est-elle ici un risque réel à court terme, ou une hypothèse pour la V1 ?
 
-**Pas de montée en charge prévue.** L'application sert le personnel du CFDC, une dizaine de personnes, et aucune extension à d'autres directions ou aéroports de l'AAN n'est envisagée. La montée en charge n'est pas un risque pour la V1.
+**Pas de montée en charge prévue.** L'application sert le personnel du CUFDC, une dizaine de personnes, et aucune extension à d'autres directions ou aéroports de l'AAN n'est envisagée. La montée en charge n'est pas un risque pour la V1.
 
 ## Sécurité
 
@@ -54,7 +54,7 @@ updated: 2026-11-19T17:12:37Z
 
 **Ce que le système détient de plus sensible :** les données personnelles des participants (NIF, CIN, téléphone) et leurs évaluations.
 
-**Qui ne doit jamais y accéder :** toute personne extérieure au CFDC, y compris un chef de service d'un autre service de l'AAN. Au sein du CFDC, les données personnelles ne sont visibles que du coordonnateur et de l'administrateur informatique, une fois saisies (`PRD.md` §7).
+**Qui ne doit jamais y accéder :** toute personne extérieure au CUFDC, y compris un chef de service d'un autre service de l'AAN. Au sein du CUFDC, les données personnelles ne sont visibles que du coordonnateur et de l'administrateur informatique, une fois saisies (`PRD.md` §7).
 
 **Le pire scénario :** une fuite de données personnelles. C'est un motif de retrait de l'application (`PRD.md` §12).
 
@@ -85,7 +85,7 @@ updated: 2026-11-19T17:12:37Z
 > 2. Y a-t-il un environnement explicitement non pris en charge ?
 > 3. Faut-il interopérer avec un système existant ?
 
-- **Appareils :** les **ordinateurs Windows** du CFDC, des postes **pas très récents**. L'application est un site web, utilisable aussi sur téléphone (`PRD.md` §13), mais l'ordinateur est l'usage principal.
+- **Appareils :** les **ordinateurs Windows** du CUFDC, des postes **pas très récents**. L'application est un site web, utilisable aussi sur téléphone (`PRD.md` §13), mais l'ordinateur est l'usage principal.
 - **Système et navigateurs :** **Windows 10**, avec **Google Chrome** et **Microsoft Edge**. Les autres navigateurs ne sont pas pris en charge.
 - **Interopérabilité :** aucune. L'application n'est reliée à aucun autre système de l'AAN (`PRD.md` §13).
 
@@ -97,7 +97,7 @@ updated: 2026-11-19T17:12:37Z
 
 - **Réglementation :** aucune loi ni règle particulière de l'AAN ou de l'aviation civile ne s'applique aux données ou à la conservation des dossiers de formation, à la connaissance de l'équipe.
 - **Information des participants :** les participants sont **informés** que leurs données personnelles (NIF, CIN, téléphone) sont enregistrées ; ils en sont informés **oralement**.
-- **Responsable des données :** la **coordination du CFDC**.
+- **Responsable des données :** la **coordination du CUFDC**.
 
 ## Maintenabilité
 
@@ -125,7 +125,7 @@ L'application doit pouvoir **changer de serveur sans réécriture** : vers un au
 Repris de `PRD.md` §10, qui reste la source.
 - **Alertes immédiates, pour l'administrateur informatique :** plusieurs connexions échouées sur un même badge, application hors service, codes de double authentification qui ne partent plus, nombreuses suppressions en peu de temps.
 - **Journalisé :** chaque connexion (réussie ou échouée), chaque modification et chaque suppression, avec qui, quoi et quand (`PRD.md` §7).
-- **Qui surveille :** l'administrateur informatique chaque semaine ; le coordonnateur et la direction du CFDC chaque mois, pour l'usage.
+- **Qui surveille :** l'administrateur informatique chaque semaine ; le coordonnateur et la direction du CUFDC chaque mois, pour l'usage.
 
 ## Reprise après sinistre et sauvegardes
 

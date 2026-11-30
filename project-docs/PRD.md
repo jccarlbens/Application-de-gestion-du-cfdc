@@ -1,16 +1,16 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-23T17:24:21Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# PRD.md — CFDC
+# PRD.md — CUFDC
 
 **Répond à :** que construisons-nous, pour qui, pourquoi ?
 **Dépend de :** rien — **c'est le premier document à remplir.** Le vocabulaire (`GLOSSARY.md`) se construit à partir de ce qui est décidé ici, et non l'inverse.
 
 > **Statut : V1 du PRD, remplie avec l'utilisateur section par section (2026-11-10).** Toute modification ultérieure se note avec sa date et sa raison, sans effacer l'ancienne version.
 
-**En une ligne :** l'application CFDC retrace les formations que dispense l'Autorité Aéroportuaire Nationale (AAN) et aide à planifier leur calendrier.
+**En une ligne :** l'application CUFDC retrace les formations que dispense l'Autorité Aéroportuaire Nationale (AAN) et aide à planifier leur calendrier.
 
 ---
 
@@ -20,7 +20,7 @@ updated: 2026-11-23T17:24:21Z
 > 2. Quel problème réel résout-il ? En résout-il plus d'un, distinct, pour plus d'un public distinct ?
 > 3. Pourquoi a-t-il besoin d'exister maintenant, pour cette personne, plutôt que d'être résolu autrement ?
 
-**Ce que fait le produit.** L'application CFDC retrace les formations que dispense l'Autorité Aéroportuaire Nationale (AAN), à travers son Centre de Formation et de Développement des Compétences (CFDC). Pour chaque formation, elle conserve :
+**Ce que fait le produit.** L'application CUFDC retrace les formations que dispense l'Autorité Aéroportuaire Nationale (AAN), à travers sa Coordination de l'Unité de Formation et de Développement des Compétences (CUFDC). Pour chaque formation, elle conserve :
 - la **présence** de chaque participant ;
 - son **évaluation** ;
 - son **attestation** : la preuve de sa participation, qui sert surtout au centre lui-même.
@@ -33,14 +33,14 @@ L'application joue deux rôles :
 - une **base de données** des formations, à disposition des formateurs, des coordonnateurs et des chefs de service ;
 - un **outil de planification** : programmer les sessions de formation et noter les formations demandées, afin d'affiner le calendrier.
 
-**Pour qui.** Le personnel du CFDC : les formateurs, les coordonnateurs et les chefs de service du CFDC. Les participants, qu'ils soient internes à l'AAN ou externes (concessionnaires, etc.), n'utilisent pas l'application pour l'instant : ils sont enregistrés à la main par le personnel du CFDC.
+**Pour qui.** Le personnel du CUFDC : les formateurs, les coordonnateurs et les chefs de service du CUFDC. Les participants, qu'ils soient internes à l'AAN ou externes (concessionnaires, etc.), n'utilisent pas l'application pour l'instant : ils sont enregistrés à la main par le personnel du CUFDC.
 
 **Le problème résolu.** Aujourd'hui, tout est géré sur papier. Cela pose trois problèmes :
 - **les pertes** : un document égaré efface l'historique de formation ;
 - **la fiabilité** : les informations sur papier sont difficiles à vérifier et peuvent être erronées ;
 - **la dépendance envers une personne** : le suivi repose sur une seule personne ; sans elle, l'information n'est plus accessible.
 
-**Pourquoi maintenant.** Le projet répond à une demande de la direction du CFDC, adjointe à la direction des ressources humaines de l'AAN.
+**Pourquoi maintenant.** Le projet répond à une demande de la direction du CUFDC, adjointe à la direction des ressources humaines de l'AAN.
 
 ## 2. Public
 
@@ -51,10 +51,10 @@ L'application joue deux rôles :
 **Les publics.** L'application connaît ces rôles :
 - la **secrétaire** (plusieurs personnes peuvent avoir ce rôle), qui enregistre les informations : formations, sessions, participants, présences, évaluations ;
 - le **coordonnateur**, qui supervise et planifie les sessions de formation, et qui voit tout ;
-- les **chefs de service du CFDC**, qui voient tout. Un chef de service extérieur au CFDC, par exemple celui du service qui demande une formation, **n'a pas accès** à l'application ;
+- les **chefs de service du CUFDC**, qui voient tout. Un chef de service extérieur au CUFDC, par exemple celui du service qui demande une formation, **n'a pas accès** à l'application ;
 - les **formateurs**, qui voient leurs modules et les noms de leurs participants, et consultent les documents de cours (fichiers PDF, PowerPoint ou Word déposés par l'administrateur informatique) ;
 - l'**administrateur informatique**, qui crée les comptes et effectue les modifications et les suppressions ;
-- la **direction du CFDC**, qui consulte les informations.
+- la **direction du CUFDC**, qui consulte les informations.
 
 Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : ils sont enregistrés par la secrétaire (§1).
 
@@ -73,9 +73,9 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 > 3. À quel endroit de ce parcours l'expérience se briserait-elle aujourd'hui si rien de plus n'était construit ?
 
 **Parcours d'une formation, de la demande à l'évaluation**
-1. **La demande.** Le service concerné envoie une requête administrative écrite à la coordination du CFDC. Le coordonnateur la reçoit, la **valide** et la fait enregistrer dans l'application, où la secrétaire et le coordonnateur peuvent l'ajuster.
-2. **La planification.** Le coordonnateur fixe la date et la période de la session.
-3. **L'horaire.** Les chefs de service du CFDC arrangent l'horaire.
+1. **La demande.** Le service concerné envoie une requête administrative écrite à la coordination du CUFDC. Elle est **enregistrée dès sa réception**, « en attente » ; le coordonnateur la **valide** ou la **refuse**. La secrétaire et le coordonnateur peuvent l'ajuster.
+2. **La planification.** Le coordonnateur fixe les dates de début et de fin de la session.
+3. **L'horaire.** Les chefs de service du CUFDC arrangent l'horaire.
 4. **Les participants.** Le service demandeur fournit la liste de ses participants ; la secrétaire les enregistre.
 5. **La présence.** Le jour de la formation, la présence est relevée par écrit, puis enregistrée dans l'application.
 6. **L'évaluation.** Les participants sont évalués, généralement par un examen ou des questions. Le résultat est enregistré sous forme d'une **note**, accompagnée de **commentaires**. La note est **sur 100** ; la réussite demande au moins **la moyenne, soit 50/100**.
@@ -94,7 +94,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 |---|---|---|
 | Secrétaire | Tenir à jour les formations à venir et leurs participants | Sur papier |
 | Coordonnateur | Avoir une vue d'ensemble de l'unité : le calendrier des sessions, les demandes en attente, le nombre de personnes formées par période, les taux de réussite | Sur papier |
-| Chef de service du CFDC | Suivre les formations, superviser les cours et les formateurs, organiser les horaires | Sur papier |
+| Chef de service du CUFDC | Suivre les formations, superviser les cours et les formateurs, organiser les horaires | Sur papier |
 | Formateur | Voir ses modules et accéder à leurs documents de cours | Sur papier |
 | Administrateur informatique | Jouer le rôle de **sentinelle** : gérer les comptes, valider les demandes de modification et de suppression, déposer les documents de cours | — |
 
@@ -108,12 +108,14 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 
 **La section s'applique** : l'application connaît six rôles (§2), avec des droits différents.
 
-| Action | Secrétaire | Coordonnateur | Chef de service du CFDC | Formateur | Admin informatique | Direction du CFDC |
+| Action | Secrétaire | Coordonnateur | Chef de service du CUFDC | Formateur | Admin informatique | Direction du CUFDC |
 |---|---|---|---|---|---|---|
 | Enregistrer formations, participants, présences | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Saisir les notes et les commentaires d'évaluation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Enregistrer ou ajuster une demande de formation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Planifier une session (date, période), la reporter ou l'annuler | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Enregistrer une demande de formation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Ajuster une demande de formation | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Valider ou refuser une demande de formation | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Planifier une session (dates de début et de fin), la reporter ou l'annuler | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
 | Organiser les horaires | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Tout consulter, sauf les données personnelles des participants | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 | Voir les données personnelles des participants (NIF, CIN, téléphone) une fois saisies | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
@@ -126,7 +128,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 
 **La saisie revient d'abord à la secrétaire.** Le coordonnateur, les chefs de service et l'administrateur informatique peuvent aussi saisir, mais c'est le rôle de la secrétaire.
 
-**La « personne autorisée »** du §2 est la **direction du CFDC**, qui consulte.
+**La « personne autorisée »** du §2 est la **direction du CUFDC**, qui consulte.
 
 **Nature des frontières.** Elles relèvent de la **confiance** : seul l'administrateur informatique, la sentinelle, modifie ou supprime une information déjà enregistrée.
 
@@ -160,10 +162,13 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Enregistrer une demande de formation | Un service a envoyé une requête écrite à la coordination, et le coordonnateur l'a validée | La demande est enregistrée |
+| Enregistrer une demande de formation | Un service a envoyé une requête écrite à la coordination | La demande est enregistrée dès sa réception, « en attente » |
+| Valider ou refuser une demande | Le coordonnateur décide ; un refus porte un motif | La demande est « validée » ou « refusée » ; seul l'administrateur corrige une décision |
 | Ajuster une demande | La secrétaire ou le coordonnateur la modifie | La demande mise à jour |
-| Planifier une session | Le coordonnateur fixe la date et la période d'une formation, en réponse à une demande ou non | Une session apparaît au calendrier |
-| Organiser les horaires | Un chef de service du CFDC ou le coordonnateur arrange les horaires d'une session | Les horaires de la session |
+| Planifier une session | Le coordonnateur fixe les dates de début et de fin d'une formation, en réponse à une demande validée ou non | Une session apparaît au calendrier |
+| Reporter ou annuler une session | Le coordonnateur change ses dates, ou l'annule avec un motif | La session reportée (ses horaires suivent) ou « annulée », jamais supprimée |
+| Organiser les horaires | Un chef de service du CUFDC ou le coordonnateur arrange les horaires d'une session | Les créneaux de la session ; un avertissement si un formateur est déjà pris |
+| Consulter le calendrier | Tout rôle sauf le formateur ouvre « Sessions et calendrier » | Les sessions du mois, filtrées par domaine et par statut ; le formateur voit ses prochains créneaux dans « Mes modules » |
 
 **Participants, présences et évaluations**
 
@@ -227,7 +232,7 @@ L'application ne doit **jamais** :
 > 2. Qu'est-ce qui est stocké sur qui a l'accès, et qui peut le révoquer ?
 > 3. Y a-t-il une différence entre « connecté » et « assez de confiance pour tout voir » ?
 
-**Obtenir l'accès.** Il n'y a pas d'inscription libre. L'administrateur informatique ou le coordonnateur crée le compte d'un membre du personnel du CFDC (§2).
+**Obtenir l'accès.** Il n'y a pas d'inscription libre. L'administrateur informatique ou le coordonnateur crée le compte d'un membre du personnel du CUFDC (§2).
 
 **Se connecter.** L'utilisateur se connecte avec :
 - son numéro de badge AAN (format `A00-00`) ;
@@ -238,7 +243,7 @@ L'application ne doit **jamais** :
 
 **Les rôles.** Une même personne peut avoir **plusieurs rôles**, par exemple chef de service et formateur. Seul l'**administrateur informatique** change les rôles.
 
-**Retirer l'accès.** Quand une personne quitte le CFDC ou change de poste, l'administrateur informatique **désactive** son compte. Le compte n'est pas supprimé : son historique reste.
+**Retirer l'accès.** Quand une personne quitte le CUFDC ou change de poste, l'administrateur informatique **désactive** son compte. Le compte n'est pas supprimé : son historique reste.
 
 **Déconnexion automatique.** Après **15 minutes** d'inactivité, l'utilisateur est déconnecté.
 
@@ -260,7 +265,7 @@ L'application ne doit **jamais** :
 - les codes de double authentification, par email ou par SMS, qui ne partent plus ;
 - de nombreuses suppressions en peu de temps.
 
-**Qui regarde, et quand.** L'administrateur informatique consulte ces informations **chaque semaine**. Le coordonnateur et la direction du CFDC les consultent **chaque mois**.
+**Qui regarde, et quand.** L'administrateur informatique consulte ces informations **chaque semaine**. Le coordonnateur et la direction du CUFDC les consultent **chaque mois**.
 
 ## 11. Critères de succès
 
@@ -272,7 +277,7 @@ L'application ne doit **jamais** :
 1. **75 % des formations données pendant les 3 premiers mois** de service y sont enregistrées (par exemple, au moins 3 sessions sur 4) ;
 2. l'historique et les informations d'une formation se retrouvent en **2 minutes au plus**.
 
-**Qui juge.** La **direction du CFDC** et les **utilisateurs**.
+**Qui juge.** La **direction du CUFDC** et les **utilisateurs**.
 
 **Pas de version réduite.** Il n'y a pas de MVP : la V1 est une application **complète, viable et testable**, qui couvre toutes les capacités du §6.
 
@@ -289,7 +294,7 @@ L'application ne doit **jamais** :
 - les données personnelles des participants sont protégées comme le prévoit le §7 ;
 - les utilisateurs ont été formés à l'application ;
 - une sauvegarde des données est en place ;
-- la direction du CFDC a validé l'application.
+- la direction du CUFDC a validé l'application.
 
 **Ce qui ferait retirer l'application après son lancement :**
 - une **fuite de données** ;

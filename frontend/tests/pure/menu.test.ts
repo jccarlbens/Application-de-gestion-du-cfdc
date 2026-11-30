@@ -47,7 +47,7 @@ describe('rolesLabel et toViewer', () => {
   it('écrit les rôles en français, dans un ordre fixe', () => {
     expect(rolesLabel(['trainer', 'secretary'])).toBe('Secrétaire, Formateur')
     expect(rolesLabel(['it_admin', 'service_head', 'direction', 'coordinator'])).toBe(
-      'Coordonnateur, Chef de service du CFDC, Administrateur informatique, Direction du CFDC',
+      'Coordonnateur, Chef de service du CUFDC, Administrateur informatique, Direction du CUFDC',
     )
   })
 

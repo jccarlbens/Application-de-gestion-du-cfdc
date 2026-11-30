@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     smtp_starttls: bool = False
-    email_sender: str = "CFDC <no-reply@cfdc.local>"
+    email_sender: str = "CUFDC <no-reply@cfdc.local>"
 
     # Durée de validité du lien pour choisir son mot de passe (US-002, décision 11).
     password_link_hours: int = 48

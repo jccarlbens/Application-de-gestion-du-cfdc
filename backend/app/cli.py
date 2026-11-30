@@ -25,7 +25,7 @@ EXIT_FAILED = 1
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m app.cli", description="Comptes du CFDC (US-002).")
+    parser = argparse.ArgumentParser(prog="python -m app.cli", description="Comptes du CUFDC (US-002).")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
         ("create-admin", "Crée le premier administrateur informatique (une seule fois)."),

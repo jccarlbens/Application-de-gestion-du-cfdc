@@ -1,9 +1,9 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:22:47Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# EPIC_EXECUTION.md — CFDC
+# EPIC_EXECUTION.md — CUFDC
 
 **Répond à :** quel est le statut de chaque user story, à l'instant ?
 **Dépend de :** `PLAN.md` pour les noms des Epics.
@@ -23,7 +23,7 @@ updated: 2026-11-30T15:22:47Z
 **Milestone GitHub :** « Epic 1 — Mise en place et accès »
 **Statut :** ✅ Terminé — clos le 2026-11-17, voir [epic-001-closeout.md](epic-001-setup-and-access/epic-001-closeout.md). US-005, US-006 et US-008 sont passées à l'Epic 7.
 
-Le socle technique (code de départ, Docker Compose, GitHub Actions, serveur de test) et l'accès sécurisé du personnel du CFDC : comptes, rôles, connexion par badge, double authentification, blocage, déconnexion automatique, mot de passe oublié, et le journal des modifications.
+Le socle technique (code de départ, Docker Compose, GitHub Actions, serveur de test) et l'accès sécurisé du personnel du CUFDC : comptes, rôles, connexion par badge, double authentification, blocage, déconnexion automatique, mot de passe oublié, et le journal des modifications.
 
 **Affinage :** [epic-001-refinement.md](epic-001-setup-and-access/epic-001-refinement.md) — clos ; ses règles ont rejoint `functional-specs/ws-func-01-accounts-and-access.md`, `technical-specs/ws-tech-01-accounts-and-access.md` et la paire WS-05 (journal).
 
@@ -51,7 +51,7 @@ Le socle technique (code de départ, Docker Compose, GitHub Actions, serveur de 
 **Milestone GitHub :** « Epic 2 — Formations et modules »
 **Statut :** ✅ Terminé — clos le 2026-11-23, voir [epic-002-closeout.md](epic-002-trainings-and-modules/epic-002-closeout.md)
 
-Le catalogue des formations, leurs modules et leurs formateurs, et les documents de cours (`PRD.md` §6 « Formations, modules et documents »). **Objectif :** le CFDC a son catalogue de formations dans l'application, et chaque formateur y retrouve ses modules et ses documents. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-02-*.md` et `technical-specs/ws-tech-02-*.md`.
+Le catalogue des formations, leurs modules et leurs formateurs, et les documents de cours (`PRD.md` §6 « Formations, modules et documents »). **Objectif :** le CUFDC a son catalogue de formations dans l'application, et chaque formateur y retrouve ses modules et ses documents. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-02-*.md` et `technical-specs/ws-tech-02-*.md`.
 
 **Ordre de construction :** US-010 d'abord ; puis US-011 ; ensuite US-012 et US-013 en parallèle (US-013 affiche les documents dès que US-012 est fusionnée).
 
@@ -71,20 +71,20 @@ Le catalogue des formations, leurs modules et leurs formateurs, et les documents
 **Dossier :** `epic-003-requests-and-sessions/`
 **Workstream :** WS-03 Demandes et planification
 **Milestone GitHub :** « Epic 3 — Demandes et planification »
-**Statut :** 🟡 En cours — affinage confirmé le 2026-11-23 ; 4 user stories à faire
+**Statut :** ✅ Terminé — clos le 2026-11-30, voir [epic-003-closeout.md](epic-003-requests-and-sessions/epic-003-closeout.md)
 
-Les demandes de formation, la planification des sessions, les horaires et le calendrier (`PRD.md` §6 « Demandes et planification »). **Objectif :** le coordonnateur enregistre les demandes validées et planifie les sessions dans l'application plutôt que sur papier. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-03-*.md` et `technical-specs/ws-tech-03-*.md`.
+Les demandes de formation, la planification des sessions, les horaires et le calendrier (`PRD.md` §6 « Demandes et planification »). **Objectif :** le coordonnateur enregistre les demandes validées et planifie les sessions dans l'application plutôt que sur papier. Comportement et implémentation : `functional-specs/ws-func-03-requests-and-planning.md` et `technical-specs/ws-tech-03-requests-and-planning.md`.
 
 **Ordre de construction :** US-014 et US-015 en parallèle (le lien entre une session et une demande se branche en dernier) ; puis US-016 ; puis US-017.
 
-**Affinage :** [epic-003-refinement.md](epic-003-requests-and-sessions/epic-003-refinement.md) — en cours ; les questions ouvertes, les règles de l'Epic tant qu'il est ouvert, et le lot de user stories dans l'ordre de construction.
+**Affinage :** [epic-003-refinement.md](epic-003-requests-and-sessions/epic-003-refinement.md) — clos ; ses règles ont rejoint `functional-specs/ws-func-03-requests-and-planning.md`, `technical-specs/ws-tech-03-requests-and-planning.md`, la paire WS-05, `PRD.md`, `GLOSSARY.md`, `SOLUTION_DESIGN.md` et `AGENTS.md`.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-014 | Demandes de formation | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-014.md](epic-003-requests-and-sessions/US-014.md) |
-| US-015 | Sessions | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-015.md](epic-003-requests-and-sessions/US-015.md) |
-| US-016 | Horaires des sessions | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-016.md](epic-003-requests-and-sessions/US-016.md) |
-| US-017 | Calendrier des sessions | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-017.md](epic-003-requests-and-sessions/US-017.md) |
+| US-014 | Demandes de formation | ✅ Terminé | [US-014.md](epic-003-requests-and-sessions/US-014.md) |
+| US-015 | Sessions | ✅ Terminé | [US-015.md](epic-003-requests-and-sessions/US-015.md) |
+| US-016 | Horaires des sessions | ✅ Terminé | [US-016.md](epic-003-requests-and-sessions/US-016.md) |
+| US-017 | Calendrier des sessions | ✅ Terminé | [US-017.md](epic-003-requests-and-sessions/US-017.md) |
 
 ---
 

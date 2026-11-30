@@ -1,11 +1,11 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-11-17T17:29:48Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # WS-01 — Comptes et accès : comportement
 
-**Répond à :** que vit un membre du personnel du CFDC, de la création de son compte à sa déconnexion ?
+**Répond à :** que vit un membre du personnel du CUFDC, de la création de son compte à sa déconnexion ?
 **Construit par :** Epic 1 (US-002, US-004, US-007, US-009), clos le 2026-11-17. **Pas encore construit :** la double authentification par email ou SMS et le mot de passe oublié (Epic 7, US-005, US-006, US-008). Tant que l'Epic 7 n'est pas livré, la session s'ouvre directement après le mot de passe.
 **Implémentation :** `technical-specs/ws-tech-01-accounts-and-access.md`. **Journal des actions sur les comptes :** `ws-func-05-traceability.md`.
 
@@ -20,7 +20,7 @@ updated: 2026-11-17T17:29:48Z
   - **prénom et nom**, séparés ;
   - **email**, obligatoire et unique ;
   - **téléphone**, facultatif ;
-  - **un ou plusieurs rôles** parmi les six : Secrétaire, Coordonnateur, Chef de service du CFDC, Formateur, Administrateur informatique, Direction du CFDC.
+  - **un ou plusieurs rôles** parmi les six : Secrétaire, Coordonnateur, Chef de service du CUFDC, Formateur, Administrateur informatique, Direction du CUFDC.
 - **Le premier mot de passe.** Le compte est créé **sans mot de passe**. La personne reçoit par email un **lien** valable **48 heures**, à usage unique. Il ouvre la page « Choisir mon mot de passe », qui ne demande pas d'être connecté.
   - Un lien expiré ou déjà utilisé affiche « Ce lien n'est plus valable : il a expiré ou a déjà servi. ».
   - Si l'email ne part pas, **le compte n'est pas créé** : une erreur s'affiche et on recommence. Un compte sans mot de passe et sans lien ne pourrait plus servir, puisque rien ne se supprime.

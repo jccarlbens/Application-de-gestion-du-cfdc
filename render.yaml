@@ -1,4 +1,4 @@
-# Serveur de TEST du CFDC sur Render, plan gratuit (affinage de US-001).
+# Serveur de TEST du CUFDC sur Render, plan gratuit (affinage de US-001).
 # DONNÉES FICTIVES SEULEMENT : aucun vrai participant, NIF ou CIN n'y entre.
 # La base PostgreSQL est sur Neon (la base gratuite de Render expire après 30 jours).
 # Les mêmes Dockerfile servent à Docker Compose et aux serveurs de l'AAN (ADR 3).
@@ -36,7 +36,7 @@ services:
       - key: SMTP_PASSWORD
         sync: false # secret : la clé SMTP de Brevo
       - key: EMAIL_SENDER
-        sync: false # une adresse d'expéditeur vérifiée dans Brevo, par exemple « CFDC <adresse@…> »
+        sync: false # une adresse d'expéditeur vérifiée dans Brevo, par exemple « CUFDC <adresse@…> »
       # Documents de cours (US-012). Le plan gratuit n'a pas de disque permanent :
       # ce dossier se vide à chaque redémarrage (affinage de l'Epic 2, Q8, accepté).
       - key: DOCUMENTS_DIR

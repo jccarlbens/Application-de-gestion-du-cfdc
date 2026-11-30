@@ -121,10 +121,10 @@ class BllUser:
             link = f"{settings.app_base_url}/mot-de-passe?jeton={token}"
             self._email.send(
                 to=user.email,
-                subject="CFDC — Choisissez votre mot de passe",
+                subject="CUFDC — Choisissez votre mot de passe",
                 body=(
                     f"Bonjour {user.first_name},\n\n"
-                    "Un compte a été créé pour vous dans l'application de gestion des formations du CFDC.\n"
+                    "Un compte a été créé pour vous dans l'application de gestion des formations du CUFDC.\n"
                     f"Votre numéro de badge : {user.badge}\n\n"
                     f"Choisissez votre mot de passe en ouvrant ce lien, valable {settings.password_link_hours} heures :\n"
                     f"{link}\n\n"

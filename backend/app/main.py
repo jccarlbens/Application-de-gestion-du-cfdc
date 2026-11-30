@@ -8,7 +8,7 @@ from app.core.middleware import HTTPRequestContextMiddleware
 
 configure_logging(settings.log_level, settings.environment)
 
-app = FastAPI(title="CFDC — API")
+app = FastAPI(title="CUFDC — API")
 app.add_middleware(HTTPRequestContextMiddleware)
 register_exception_handlers(app)
 

@@ -1,9 +1,9 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-11-12T15:52:22Z
+updated: 2026-11-30T15:58:03Z
 ---
 
-# frontend — interface de l'application CFDC
+# frontend — interface de l'application CUFDC
 
 React + TypeScript + Vite, organisé en **Feature-Sliced Design** (`project-docs/_ARCHITECTURE_EXPLAINED.md`, partie 3). Interface en français, bleu et blanc.
 

@@ -1,13 +1,13 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-11-23T16:29:06Z
+updated: 2026-11-30T15:49:33Z
 ---
 
 # WS-05 — Corrections et traçabilité : comportement
 
 **Répond à :** que garde l'application de chaque modification, et qui peut la relire ?
 
-> **Où commence cette spécification.** Elle ne couvre que **le journal des modifications**, construit par l'Epic 1 (US-003, et le panneau « Historique » de US-009) et étendu par l'Epic 2 (formations, modules, documents). **Les demandes de correction** et leur validation par l'administrateur, le reste de WS-05, n'existent pas encore : elles arrivent avec l'Epic 5 et compléteront ce fichier.
+> **Où commence cette spécification.** Elle ne couvre que **le journal des modifications**, construit par l'Epic 1 (US-003, et le panneau « Historique » de US-009) et étendu par l'Epic 2 (formations, modules, documents) et l'Epic 3 (demandes, sessions, créneaux). **Les demandes de correction** et leur validation par l'administrateur, le reste de WS-05, n'existent pas encore : elles arrivent avec l'Epic 5 et compléteront ce fichier.
 
 **Implémentation :** `technical-specs/ws-tech-05-traceability.md`.
 
@@ -36,8 +36,9 @@ updated: 2026-11-23T16:29:06Z
 
 - **L'historique d'une fiche** se voit dans l'ordre chronologique, par les rôles qui voient cette fiche :
   - un **compte** : l'administrateur et le coordonnateur ;
-  - une **formation**, un **domaine**, un **sous-domaine** : tous les rôles sauf le formateur.
+  - une **formation**, un **domaine**, un **sous-domaine**, une **demande de formation**, une **session** : tous les rôles sauf le formateur.
 - **Une formation raconte aussi ses modules et ses documents** : « Module ajouté », « Formateur désigné », « Document déposé », « Document remplacé ».
+- **Une session raconte aussi ses créneaux** : « Créneau ajouté », « Créneau décalé au … » (quand la session est reportée), « Créneau retiré ». Un créneau retiré par l'administrateur disparaît de la fiche, mais l'historique garde son contenu (`ws-func-03-requests-and-planning.md`).
 - **Les données personnelles** (NIF, CIN, téléphone…) restent en entier dans le journal, mais sont **masquées à la lecture** pour tout autre rôle que le coordonnateur et l'administrateur. Le mécanisme est prêt ; les champs concernés arrivent avec les participants (Epic 4).
 - **Le panneau « Historique »** écrit chaque entrée en phrase : date, auteur, ce qui a changé.
   - Exemples : « Compte créé (X09-09) », « Rôle ajouté : Formateur », « Intitulé modifié : « … » », « Sous-domaine renommé : « Civilité » devient « … » », « Formateur désigné pour « Vitesses » : Paul Michel (C03-15) », « Document déposé : « Cours.pdf » (module « Vitesses ») ».

@@ -1,13 +1,13 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-11-23T16:29:06Z
+updated: 2026-11-30T15:58:03Z
 ---
 
 # Clôture de l'Epic 002 — Formations et modules
 
 **Workstream :** WS-02 Formations et modules ; contributions à WS-05 (le journal) et WS-01 (droits)
 **Statut :** ✅ Terminé — clos le 2026-11-23
-**Objectif :** le CFDC a son catalogue de formations dans l'application, et chaque formateur y retrouve ses modules et ses documents.
+**Objectif :** le CUFDC a son catalogue de formations dans l'application, et chaque formateur y retrouve ses modules et ses documents.
 
 Ce document fige ce que l'Epic a livré.
 - **Le détail, user story par user story,** vit dans `project-docs/execution/EPIC_EXECUTION.md` et dans le fichier de chacune.
@@ -33,7 +33,7 @@ Les 4 user stories sont ✅ Terminé ; vérifiées sur le serveur de test et val
 
 ### Livré
 
-**Le catalogue du CFDC est dans l'application.** Les formations sont rangées par domaine et sous-domaine (Sûreté-Sécurité, Accueil).
+**Le catalogue du CUFDC est dans l'application.** Les formations sont rangées par domaine et sous-domaine (Sûreté-Sécurité, Accueil).
 - La secrétaire, le coordonnateur et le chef de service enregistrent les formations et leurs modules, et désignent les formateurs.
 - L'administrateur corrige ce qui est enregistré, gère les domaines et dépose les documents de cours (PDF, Word, PowerPoint).
 - Chaque formateur trouve, dans « Mes modules », les modules qui lui sont confiés et leurs documents.
@@ -54,7 +54,7 @@ Les issues n'avaient pas de personne assignée.
 
 | Décision | Pourquoi |
 |---|---|
-| **Domaines et sous-domaines**, sur deux niveaux (Q1) | Le CFDC range ses formations ainsi : Sûreté-Sécurité › Conduite sur la rampe |
+| **Domaines et sous-domaines**, sur deux niveaux (Q1) | Le CUFDC range ses formations ainsi : Sûreté-Sécurité › Conduite sur la rampe |
 | **La « formation importante » est retirée du produit** (Q3) | Le certificat est remis sur demande ; la notion ne servait à rien d'autre. `PRD.md`, `GLOSSARY.md`, `SOLUTION_DESIGN.md` et `NFR.md` sont corrigés |
 | **L'administrateur corrige directement**, en attendant l'Epic 5 (Q4) | Sans cela, une faute de frappe serait restée sans remède jusqu'aux demandes de correction |
 | **Désigner un formateur « à désigner » est un complément** ; le changer est une modification (US-011) | La secrétaire complète le catalogue au fil de l'eau ; seul l'administrateur revient sur un choix |
