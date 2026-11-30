@@ -24,6 +24,26 @@ afterEach(() => {
 })
 
 describe('MyModulesPage', () => {
+  it('montre les prochains créneaux de chaque module (US-017)', async () => {
+    renderApp(<MyModulesPage />, {
+      at: '/mes-modules', path: '/mes-modules',
+      responses: {
+        '/auth/me': () => json(me(['trainer'])),
+        '/me/modules': () => json(MINE),
+        '/me/slots': () => json([
+          { id: 'sl-1', module_id: 'm-1', training_title: 'Rampe', session_label: 'Groupe A', day: '2026-12-09', starts_at: '08:00:00', ends_at: '12:00:00' },
+          { id: 'sl-2', module_id: 'm-1', training_title: 'Rampe', session_label: null, day: '2026-12-10', starts_at: '13:30:00', ends_at: '16:00:00' },
+        ]),
+      },
+    })
+    const slots = await screen.findByRole('list', { name: 'Prochains créneaux de « Vitesses »' })
+    expect(within(slots).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'mercredi 9 décembre 2026, 8 h 00 – 12 h 00 · Groupe A',
+      'jeudi 10 décembre 2026, 13 h 30 – 16 h 00',
+    ])
+    expect(screen.getAllByText('Aucun créneau dans les 30 prochains jours.')).toHaveLength(2)
+  })
+
   it('montre les formations du formateur, leurs modules et leurs documents', async () => {
     renderApp(<MyModulesPage />, {
       at: '/mes-modules', path: '/mes-modules',

@@ -13,6 +13,8 @@ type Dto = {
   status: SessionStatus
   cancel_reason: string | null
   planned_by_name: string
+  domain_id?: string | null
+  domain_name?: string | null
 }
 
 const toSession = (d: Dto): TrainingSession => ({
@@ -27,6 +29,8 @@ const toSession = (d: Dto): TrainingSession => ({
   status: d.status,
   cancelReason: d.cancel_reason,
   plannedByName: d.planned_by_name,
+  domainId: d.domain_id ?? null,
+  domainName: d.domain_name ?? null,
 })
 
 export type SessionScope = { trainingId?: string; requestId?: string }
@@ -68,4 +72,12 @@ export async function cancelTrainingSession(id: string, reason: string): Promise
 
 export async function restoreTrainingSession(id: string): Promise<TrainingSession> {
   return toSession(await apiPostAction<Dto>(`/training-sessions/${id}/restore`))
+}
+
+/** Les sessions d'une période, pour le calendrier (US-017). */
+export async function fetchCalendarSessions(from: string, to: string, domainId: string, statuses: SessionStatus[]): Promise<TrainingSession[]> {
+  const query = new URLSearchParams({ from, to })
+  if (domainId) query.set('domain_id', domainId)
+  for (const status of statuses) query.append('status', status)
+  return (await apiGet<Dto[]>(`/training-sessions?${query.toString()}`)).map(toSession)
 }

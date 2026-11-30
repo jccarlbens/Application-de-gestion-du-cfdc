@@ -1,12 +1,35 @@
 import { useQuery } from '@tanstack/react-query'
 import { downloadUrl, formatDay, formatSize } from '../../../entities/document'
 import { fetchMyModules, type MyTraining } from '../../../entities/training'
+import { fetchMySlots, formatDayLong, formatTime, type TrainerSlot } from '../../../entities/training-session'
 import { isTrainer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
-function TrainingCard({ training }: { training: MyTraining }) {
+/** Les prochains créneaux d'un module, sur 30 jours (US-017, Q9). */
+function UpcomingSlots({ title, slots }: { title: string; slots: TrainerSlot[] | undefined }) {
+  if (!slots) return null
+  return (
+    <div className="mt-2">
+      <h4 className="text-sm font-medium text-brand-900">Prochains créneaux</h4>
+      {slots.length === 0 ? (
+        <p className="text-sm text-brand-700">Aucun créneau dans les 30 prochains jours.</p>
+      ) : (
+        <ul className="space-y-0.5" aria-label={`Prochains créneaux de « ${title} »`}>
+          {slots.map((slot) => (
+            <li key={slot.id} className="text-sm text-brand-900 first-letter:uppercase">
+              {formatDayLong(slot.day)}, {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
+              {slot.sessionLabel && <span className="text-brand-700"> · {slot.sessionLabel}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function TrainingCard({ training, slots }: { training: MyTraining; slots: TrainerSlot[] | undefined }) {
   return (
     <section aria-labelledby={`formation-${training.id}`} className="mb-8 rounded-md border border-brand-100 p-4">
       <h2 id={`formation-${training.id}`} className="text-base font-semibold text-brand-900">
@@ -37,6 +60,7 @@ function TrainingCard({ training }: { training: MyTraining }) {
                 ))}
               </ul>
             )}
+            <UpcomingSlots title={module.title} slots={slots?.filter((slot) => slot.moduleId === module.id)} />
           </li>
         ))}
       </ol>
@@ -46,6 +70,7 @@ function TrainingCard({ training }: { training: MyTraining }) {
 
 function MyModules() {
   const trainings = useQuery({ queryKey: ['my-modules'], queryFn: fetchMyModules })
+  const slots = useQuery({ queryKey: ['my-slots'], queryFn: fetchMySlots })
   if (trainings.isPending) return <p className="text-brand-900">Chargement de vos modules…</p>
   if (trainings.isError) {
     return (
@@ -58,13 +83,14 @@ function MyModules() {
   return (
     <>
       {trainings.data.map((training) => (
-        <TrainingCard key={training.id} training={training} />
+        <TrainingCard key={training.id} training={training} slots={slots.data} />
       ))}
     </>
   )
 }
 
-/** « Mes modules » (US-013) : les modules du formateur et leurs documents. */
+/** « Mes modules » (US-013) : les modules du formateur, leurs documents et,
+ *  depuis US-017, leurs prochains créneaux. */
 export function MyModulesPage() {
   return (
     <AppShell>

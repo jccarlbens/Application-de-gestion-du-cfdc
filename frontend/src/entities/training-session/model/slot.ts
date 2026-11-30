@@ -51,3 +51,14 @@ export const QUARTER_HOURS: string[] = Array.from({ length: 16 * 4 + 1 }, (_, i)
   const minutes = 6 * 60 + i * 15
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 })
+
+/** Un prochain créneau du formateur, pour « Mes modules » (US-017). */
+export type TrainerSlot = {
+  id: string
+  moduleId: string
+  trainingTitle: string
+  sessionLabel: string | null
+  day: string
+  startsAt: string
+  endsAt: string
+}

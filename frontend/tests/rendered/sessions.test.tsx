@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SessionPage } from '../../src/pages/session'
 import { NewSessionPage } from '../../src/pages/session-new'
@@ -21,17 +21,74 @@ function calls(fetchMock: ReturnType<typeof renderApp>) {
   return fetchMock.mock.calls as unknown as [string, RequestInit | undefined][]
 }
 
-describe('SessionsPage', () => {
-  it('liste les sessions et ne propose pas de planifier à la secrétaire', async () => {
-    renderApp(<SessionsPage />, {
-      at: '/sessions', path: '/sessions',
-      responses: { '/auth/me': () => json(me(['secretary'])), '/training-sessions': () => json([session(), session({ id: 's-2', status: 'finished', label: null })]) },
+const DECEMBER = '/training-sessions?from=2026-11-30&to=2027-01-03'
+const DOMAINS = [{ id: 'dom-1', name: 'Sûreté-Sécurité', subdomains: [] }, { id: 'dom-2', name: 'Accueil', subdomains: [] }]
+
+describe('SessionsPage, le calendrier (US-017)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-03T15:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  function page(roles: string[], at = '/sessions', sessions = [session(), session({ id: 's-2', status: 'finished', label: null, starts_on: '2026-12-01', ends_on: '2026-12-01' })]) {
+    return renderApp(<SessionsPage />, {
+      at, path: '/sessions',
+      responses: {
+        '/auth/me': () => json(me(roles)),
+        '/domains': () => json(DOMAINS),
+        [`${DECEMBER}&status=planned&status=finished`]: () => json(sessions),
+        [`${DECEMBER}&domain_id=dom-2&status=planned&status=finished`]: () => json([]),
+        [`${DECEMBER}&status=cancelled`]: () => json([session({ id: 's-3', status: 'cancelled', training_title: 'Protocole' })]),
+        '/training-sessions?from=2026-12-28&to=2027-01-31&status=planned&status=finished': () => json([]),
+      },
     })
-    expect(await screen.findAllByText('Conduite sur la rampe')).toHaveLength(2)
-    expect(screen.getAllByText('du 2 au 5 décembre 2026')).toHaveLength(2)
-    expect(screen.getByText('Groupe A')).toBeInTheDocument()
-    expect(screen.getByText('Terminée')).toBeInTheDocument()
+  }
+
+  it('ouvre le mois courant, sans les annulées, et marque aujourd’hui', async () => {
+    const fetchMock = page(['secretary'])
+    const grid = await screen.findByRole('table', { name: 'Calendrier de décembre 2026' })
+    // Une session de quatre jours paraît chaque jour, et chaque fois mène à sa fiche.
+    expect(within(grid).getAllByRole('link', { name: 'Conduite sur la rampe' })).toHaveLength(5)
+    expect(within(grid).getAllByRole('link', { name: 'Conduite sur la rampe' })[0]).toHaveAttribute('href', '/sessions/s-2')
+    expect(grid.querySelector('[aria-current="date"]')).toHaveTextContent('3')
     expect(screen.queryByRole('link', { name: 'Planifier une session' })).not.toBeInTheDocument()
+    const urls = calls(fetchMock).map(([url]) => url)
+    expect(urls).toContain(`/api/v1${DECEMBER}&status=planned&status=finished`)
+  })
+
+  it('liste les sessions d’un jour cliqué', async () => {
+    page(['coordinator'])
+    await userEvent.click(await screen.findByRole('button', { name: 'vendredi 4 décembre 2026' }))
+    const day = screen.getByRole('region', { name: 'vendredi 4 décembre 2026' })
+    expect(within(day).getByText('Groupe A')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Planifier une session' })).toBeInTheDocument()
+  })
+
+  it('n’affiche que 3 sessions par jour, puis « +N autres »', async () => {
+    const many = ['a', 'b', 'c', 'd', 'e'].map((id) => session({ id, training_title: `Formation ${id}`, starts_on: '2026-12-10', ends_on: '2026-12-10' }))
+    page(['secretary'], '/sessions', many)
+    await userEvent.click(await screen.findByRole('button', { name: '+2 autres' }))
+    expect(screen.getByRole('region', { name: 'jeudi 10 décembre 2026' })).toHaveTextContent('Formation e')
+  })
+
+  it('filtre par domaine et par statut', async () => {
+    page(['secretary'])
+    await screen.findByRole('table')
+    await userEvent.selectOptions(screen.getByLabelText('Domaine'), 'Accueil')
+    expect(await screen.findAllByText('Aucune session ce mois-ci.')).toHaveLength(1)
+    await userEvent.selectOptions(screen.getByLabelText('Domaine'), '')
+    await userEvent.selectOptions(screen.getByLabelText('Statut'), 'Annulées')
+    expect(await screen.findAllByRole('link', { name: 'Protocole' })).not.toHaveLength(0)
+  })
+
+  it('suit le mois de l’adresse et passe au mois suivant', async () => {
+    page(['secretary'], '/sessions?mois=2026-12')
+    await screen.findByRole('table', { name: 'Calendrier de décembre 2026' })
+    await userEvent.click(screen.getByRole('button', { name: 'Mois suivant ›' }))
+    expect(await screen.findByRole('table', { name: 'Calendrier de janvier 2027' })).toBeInTheDocument()
   })
 
   it('refuse le formateur', async () => {

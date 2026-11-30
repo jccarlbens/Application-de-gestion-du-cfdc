@@ -1,5 +1,6 @@
 export {
   cancelTrainingSession,
+  fetchCalendarSessions,
   fetchTrainingSession,
   fetchTrainingSessions,
   planTrainingSession,
@@ -19,6 +20,7 @@ export { SessionList } from './ui/SessionList'
 export { SessionStatusBadge } from './ui/SessionStatusBadge'
 export {
   addSessionSlots,
+  fetchMySlots,
   fetchSessionSlots,
   removeSessionSlot,
   updateSessionSlot,
@@ -31,4 +33,19 @@ export {
   slotsByDay,
   type SessionSlot,
   type SlotWarning,
+  type TrainerSlot,
 } from './model/slot'
+export {
+  MAX_PER_DAY,
+  STATUS_FILTERS,
+  monthBounds,
+  monthGrid,
+  monthLabel,
+  monthOf,
+  parseMonth,
+  sessionsOn,
+  shiftMonth,
+  statusesFor,
+  type MonthKey,
+  type StatusFilter,
+} from './model/calendar'

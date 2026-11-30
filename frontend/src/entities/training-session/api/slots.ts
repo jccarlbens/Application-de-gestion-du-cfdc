@@ -1,5 +1,5 @@
 import { apiDelete, apiGet, apiPostJson, apiPut } from '../../../shared/api'
-import type { SessionSlot, SlotWarning } from '../model/slot'
+import type { SessionSlot, SlotWarning, TrainerSlot } from '../model/slot'
 
 type SlotDto = {
   id: string
@@ -64,4 +64,22 @@ export async function updateSessionSlot(slotId: string, input: Omit<SlotInput, '
 
 export async function removeSessionSlot(slotId: string): Promise<void> {
   await apiDelete(`/session-slots/${slotId}`)
+}
+
+type TrainerSlotDto = {
+  id: string
+  module_id: string
+  training_title: string
+  session_label: string | null
+  day: string
+  starts_at: string
+  ends_at: string
+}
+
+/** Les créneaux des 30 prochains jours du formateur connecté (US-017). */
+export async function fetchMySlots(): Promise<TrainerSlot[]> {
+  return (await apiGet<TrainerSlotDto[]>('/me/slots')).map((d) => ({
+    id: d.id, moduleId: d.module_id, trainingTitle: d.training_title, sessionLabel: d.session_label,
+    day: d.day, startsAt: d.starts_at, endsAt: d.ends_at,
+  }))
 }

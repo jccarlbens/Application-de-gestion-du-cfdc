@@ -20,6 +20,8 @@ export type TrainingSession = {
   status: SessionStatus
   cancelReason: string | null
   plannedByName: string
+  domainId: string | null
+  domainName: string | null
 }
 
 export const LABEL_MAX = 100
