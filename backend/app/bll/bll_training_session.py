@@ -23,6 +23,7 @@ from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
+from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training_session import DalTrainingSession
 from app.entities.ent_training_request import RequestStatus
 from app.entities.ent_training_session import EntTrainingSession, SessionStatus
@@ -42,8 +43,10 @@ class BllTrainingSession:
         trainings: DalTraining | None = None,
         requests: DalTrainingRequest | None = None,
         today: Callable[[], date] = local_today,
+        slots: DalSessionSlot | None = None,
     ) -> None:
         self._dal = dal or DalTrainingSession()
+        self._slots = slots or DalSessionSlot()
         self._trainings = trainings or DalTraining()
         self._requests = requests or DalTrainingRequest()
         self._today = today
@@ -97,8 +100,18 @@ class BllTrainingSession:
         if current.is_finished(self._today()) and not admin:
             raise ForbiddenError("Cette session est terminée : seul l'administrateur informatique peut changer ses dates.")
         starts_on, ends_on = self._dates(starts_on, ends_on)
+        # Les créneaux se décalent comme le début (US-016, décision 1A) ; aucun
+        # ne doit tomber après la nouvelle fin.
+        shift = starts_on - current.starts_on
+        for slot in self._slots.list(session_id):
+            if slot.day + shift > ends_on:
+                raise InvalidInputError(
+                    f"Le créneau du {slot.day.strftime('%d/%m/%Y')}, décalé au {(slot.day + shift).strftime('%d/%m/%Y')}, "
+                    "tomberait après la nouvelle date de fin : "
+                    "raccourcissez moins la session, ou demandez à l'administrateur de retirer ce créneau."
+                )
         with acting_as(audit_actor(actor)):
-            return self._dal.update(session_id, starts_on=starts_on, ends_on=ends_on)
+            return self._dal.reschedule(session_id, starts_on, ends_on)
 
     def cancel(self, actor: EntActor, session_id: UUID, reason: str | None) -> EntTrainingSession:
         self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique annulent une session.")

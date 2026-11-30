@@ -60,6 +60,9 @@ class FakeDal:
         self.rows[row.id] = row
         return row
 
+    def reschedule(self, session_id, starts_on, ends_on):
+        return self.update(session_id, starts_on=starts_on, ends_on=ends_on)
+
     def update(self, session_id, **changes):
         if "status" in changes:
             changes["status"] = SessionStatus(changes["status"])
@@ -72,9 +75,22 @@ def requests():
     return FakeRequests()
 
 
+class FakeSlots:
+    def __init__(self) -> None:
+        self.by_session: dict = {}
+
+    def list(self, session_id):
+        return self.by_session.get(session_id, [])
+
+
 @pytest.fixture
-def bll(requests):
-    return BllTrainingSession(FakeDal(), FakeTrainings(), requests, today=lambda: TODAY)
+def slots():
+    return FakeSlots()
+
+
+@pytest.fixture
+def bll(requests, slots):
+    return BllTrainingSession(FakeDal(), FakeTrainings(), requests, today=lambda: TODAY, slots=slots)
 
 
 def _plan(bll, who=Role.COORDINATOR, start=date(2026, 12, 2), end=date(2026, 12, 5), **kw):
@@ -167,7 +183,7 @@ def test_listing_puts_coming_sessions_first_and_trainers_do_not_see(bll) -> None
 
 
 def test_routes_show_the_deduced_status() -> None:
-    bll = BllTrainingSession(FakeDal(), FakeTrainings(), FakeRequests(), today=lambda: TODAY)
+    bll = BllTrainingSession(FakeDal(), FakeTrainings(), FakeRequests(), today=lambda: TODAY, slots=FakeSlots())
     app.dependency_overrides[get_bll_training_session] = lambda: bll
     app.dependency_overrides[get_current_actor] = lambda: actor(Role.COORDINATOR)
     try:
@@ -180,3 +196,13 @@ def test_routes_show_the_deduced_status() -> None:
         assert client.post(f"/api/v1/training-sessions/{created.json()['id']}/restore").status_code == 403
     finally:
         app.dependency_overrides.clear()
+
+
+def test_rescheduling_refuses_when_a_slot_would_fall_after_the_new_end(bll, slots) -> None:
+    session = _plan(bll, start=date(2026, 12, 2), end=date(2026, 12, 5))
+    slots.by_session[session.id] = [type("S", (), {"day": date(2026, 12, 5)})()]
+    # Décalé de 7 jours, le créneau du 5 tomberait le 12, après la nouvelle fin (le 11).
+    with pytest.raises(InvalidInputError, match="05/12/2026, décalé au 12/12/2026, tomberait après"):
+        bll.reschedule(actor(Role.COORDINATOR), session.id, date(2026, 12, 9), date(2026, 12, 11))
+    # Jusqu'au 12, il tient.
+    assert bll.reschedule(actor(Role.COORDINATOR), session.id, date(2026, 12, 9), date(2026, 12, 12)).starts_on == date(2026, 12, 9)

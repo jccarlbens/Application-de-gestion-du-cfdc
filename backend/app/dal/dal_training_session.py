@@ -2,9 +2,9 @@
 évite l'homonyme avec les sessions de connexion (`auth_sessions`)."""
 
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Date, DateTime, ForeignKey, String, func, select
+from sqlalchemy import Date, DateTime, ForeignKey, String, Time, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column, sessionmaker
 
 from app.core.exceptions import RecordNotFoundError
@@ -30,6 +30,25 @@ class TrainingSessionModel(Base):
     status: Mapped[str] = mapped_column(String(10), default=SessionStatus.PLANNED.value)
     cancel_reason: Mapped[str | None] = mapped_column(String(2000))
     planned_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
+
+
+class SessionSlotModel(Base):
+    """Un créneau d'une session (US-016), journalisé **sous sa session**. Défini
+    ici pour que le report d'une session décale ses créneaux dans la même
+    transaction (US-016, décision 1A)."""
+
+    __tablename__ = "session_slots"
+    __audit__ = AuditPolicy(subject=lambda slot: ("training_sessions", slot.session_id))
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("training_sessions.id"), index=True)
+    # Date et heures du calendrier de l'AAN, sans fuseau (SOLUTION_DESIGN.md §6).
+    day: Mapped[date] = mapped_column(Date, index=True)
+    starts_at: Mapped[time] = mapped_column(Time)
+    ends_at: Mapped[time] = mapped_column(Time)
+    module_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("modules.id"), index=True)
+    added_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
 
 
@@ -103,5 +122,21 @@ class DalTrainingSession:
                 raise RecordNotFoundError("Cette session de formation n'existe pas.")
             for key, value in changes.items():
                 setattr(model, key, value)
+            session.commit()
+        return self.get(session_id)
+
+    def reschedule(self, session_id: uuid.UUID, starts_on: date, ends_on: date) -> EntTrainingSession:
+        """Change les dates et décale les créneaux du même nombre de jours que le
+        début, dans une seule transaction (US-016, décision 1A). La BLL a
+        vérifié qu'aucun créneau ne déborde."""
+        with self._sessions() as session:
+            model = session.get(TrainingSessionModel, session_id)
+            if model is None:
+                raise RecordNotFoundError("Cette session de formation n'existe pas.")
+            shift = timedelta(days=(starts_on - model.starts_on).days)
+            model.starts_on, model.ends_on = starts_on, ends_on
+            if shift:
+                for slot in session.scalars(select(SessionSlotModel).where(SessionSlotModel.session_id == session_id)):
+                    slot.day = slot.day + shift
             session.commit()
         return self.get(session_id)
