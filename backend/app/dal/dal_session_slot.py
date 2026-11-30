@@ -61,11 +61,14 @@ class DalSessionSlot:
     def add_many(self, session_id: uuid.UUID, slots: list[tuple[date, time, time, uuid.UUID | None]], added_by: uuid.UUID) -> list[uuid.UUID]:
         """Tous les créneaux d'une répétition, ou aucun (une seule transaction)."""
         with self._sessions() as session:
-            models = [
-                SessionSlotModel(session_id=session_id, day=d, starts_at=s, ends_at=e, module_id=m, added_by=added_by)
-                for d, s, e, m in slots
-            ]
-            session.add_all(models)
+            models = []
+            # Un par un, dans l'ordre des dates : le journal les raconte dans cet
+            # ordre (dans un seul enregistrement, il trierait par identifiant).
+            for d, s, e, m in sorted(slots, key=lambda slot: (slot[0], slot[1])):
+                model = SessionSlotModel(session_id=session_id, day=d, starts_at=s, ends_at=e, module_id=m, added_by=added_by)
+                session.add(model)
+                session.flush()
+                models.append(model)
             session.commit()
             return [m.id for m in models]
 

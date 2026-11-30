@@ -244,7 +244,7 @@ export function HoursSection({ session, viewer }: { session: TrainingSession; vi
         <ol className="mt-3 space-y-3">
           {slotsByDay(slots.data).map((group) => (
             <li key={group.day}>
-              <h3 className="text-sm font-semibold capitalize text-brand-700">{formatDayLong(group.day)}</h3>
+              <h3 className="text-sm font-semibold text-brand-700 first-letter:uppercase">{formatDayLong(group.day)}</h3>
               <ul className="mt-1 space-y-1 border-l-2 border-brand-50 pl-3">
                 {group.slots.map((slot) => (
                   <SlotLine key={slot.id} slot={slot} admin={admin} modules={modules.data ?? []} onWarnings={setWarnings} />

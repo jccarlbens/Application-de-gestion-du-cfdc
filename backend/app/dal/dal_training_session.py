@@ -135,8 +135,12 @@ class DalTrainingSession:
                 raise RecordNotFoundError("Cette session de formation n'existe pas.")
             shift = timedelta(days=(starts_on - model.starts_on).days)
             model.starts_on, model.ends_on = starts_on, ends_on
+            session.flush()
             if shift:
-                for slot in session.scalars(select(SessionSlotModel).where(SessionSlotModel.session_id == session_id)):
+                query = select(SessionSlotModel).where(SessionSlotModel.session_id == session_id)
+                for slot in session.scalars(query.order_by(SessionSlotModel.day, SessionSlotModel.starts_at)).all():
+                    # Un par un, dans l'ordre des dates, pour un historique lisible.
                     slot.day = slot.day + shift
+                    session.flush()
             session.commit()
         return self.get(session_id)

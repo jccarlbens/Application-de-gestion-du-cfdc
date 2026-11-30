@@ -72,3 +72,7 @@ def test_slots_overlap_shift_and_removal(session_factory) -> None:
     assert deletes and deletes[0].before["day"] == removed.day.isoformat()
     shifted = [e for e in entries if e.table_name == "session_slots" and e.action.value == "update"]
     assert len(shifted) == 5  # les cinq créneaux décalés au report
+    # L'historique raconte les créneaux dans l'ordre des dates, à l'ajout comme au report.
+    created = [e.after["day"] for e in entries if e.table_name == "session_slots" and e.action.value == "create"]
+    assert created[:4] == ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]
+    assert [e.after["day"] for e in shifted] == sorted(e.after["day"] for e in shifted)
