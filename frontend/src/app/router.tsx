@@ -4,7 +4,8 @@ import { NewAccountPage } from '../pages/account-new'
 import { AccountsPage } from '../pages/accounts'
 import { DocumentsPage } from '../pages/documents'
 import { DomainsPage } from '../pages/domains'
-import { HomePage } from '../pages/home'
+import { MyCorrectionsPage } from '../pages/corrections'
+import { HomePage, SectionPage } from '../pages/home'
 import { LoginPage } from '../pages/login'
 import { RequestPage } from '../pages/request'
 import { ParticipantPage, ParticipantsPage } from '../pages/participants'
@@ -13,7 +14,6 @@ import { RequestsPage } from '../pages/requests'
 import { SessionPage } from '../pages/session'
 import { NewSessionPage } from '../pages/session-new'
 import { SessionsPage } from '../pages/sessions'
-import { SectionPage } from '../pages/section'
 import { SetPasswordPage } from '../pages/set-password'
 import { MyModulesPage, MySessionsPage } from '../pages/trainer-space'
 import { TrainingPage } from '../pages/training'
@@ -22,7 +22,7 @@ import { TrainingsPage } from '../pages/trainings'
 import { MENU } from '../widgets/app-shell'
 
 // Les menus dont l'écran existe déjà ; les autres mènent à « Bientôt disponible ».
-const BUILT = new Set(['comptes', 'formations', 'documents', 'mes-modules', 'demandes', 'sessions', 'participants', 'mes-sessions'])
+const BUILT = new Set(['comptes', 'formations', 'documents', 'mes-modules', 'demandes', 'sessions', 'participants', 'mes-sessions', 'mes-corrections'])
 
 export const router = createBrowserRouter([
   // Pages réservées aux personnes connectées : sans session, retour à /connexion.
@@ -44,6 +44,7 @@ export const router = createBrowserRouter([
   { path: '/sessions/nouvelle', element: <NewSessionPage /> },
   { path: '/sessions/:id', element: <SessionPage /> },
   { path: '/participants', element: <ParticipantsPage /> },
+  { path: '/mes-demandes-de-correction', element: <MyCorrectionsPage /> },
   { path: '/participants/:id', element: <ParticipantPage /> },
   ...MENU.filter((item) => !BUILT.has(item.key)).map((item) => ({
     path: item.path,

@@ -23,6 +23,7 @@ describe('HomePage', () => {
       'Demandes de formation',
       'Sessions et calendrier',
       'Participants',
+      'Mes demandes de correction',
     ])
     expect(await screen.findByText('Le serveur et la base de données répondent.')).toBeInTheDocument()
   })
@@ -30,7 +31,7 @@ describe('HomePage', () => {
   it("le menu d'un formateur ne montre que ses deux pages", async () => {
     renderApp(<HomePage />, { responses: { '/auth/me': () => json(me(['trainer'])), '/health': HEALTH } })
     const nav = await screen.findByRole('navigation', { name: 'Menu principal' })
-    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Accueil', 'Mes modules', 'Mes sessions'])
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Accueil', 'Mes modules', 'Mes sessions', 'Mes demandes de correction'])
   })
 
   it("renvoie vers la connexion quand personne n'est connecté", async () => {

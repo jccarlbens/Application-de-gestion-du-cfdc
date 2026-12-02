@@ -9,6 +9,7 @@ export {
   canManageAccounts,
   canPlanSession,
   canRecordTraining,
+  canRequestCorrection,
   canSeeCatalogue,
   grantableRoles,
   isAdmin,

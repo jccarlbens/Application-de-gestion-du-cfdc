@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { CorrectionButton, type CorrectionOption } from '../../../entities/correction'
 import {
   SessionStatusBadge,
   fetchMySessions,
@@ -15,6 +16,15 @@ import { AppShell } from '../../../widgets/app-shell'
 function SessionCard({ item }: { item: MySession }) {
   const { session: s, slots, participants } = item
   const count = participants.length
+  // Ce que le formateur peut viser : sa session, ses créneaux, ses inscrits (US-021, décision 3).
+  const options: CorrectionOption[] = [
+    { type: 'training_session', id: s.id, label: 'La session' },
+    ...slots.map((slot) => ({
+      type: 'session_slot' as const, id: slot.id,
+      label: `Mon créneau du ${formatDayLong(slot.day)}, ${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`,
+    })),
+    ...participants.map((p) => ({ type: 'enrollment' as const, id: p.enrollmentId, label: `L'inscription de ${p.lastName} ${p.firstName}` })),
+  ]
   return (
     <section aria-labelledby={`session-${s.id}`} className="mb-6 rounded-md border border-brand-100 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -45,6 +55,7 @@ function SessionCard({ item }: { item: MySession }) {
           ))}
         </ul>
       )}
+      <CorrectionButton compact options={options} subject={{ type: 'training_sessions', id: s.id }} />
     </section>
   )
 }

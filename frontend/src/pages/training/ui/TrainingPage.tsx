@@ -1,16 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { CorrectionButton, type CorrectionOption } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import {
   TrainingFields,
   fetchDomains,
+  fetchModules,
   fetchTraining,
   updateTraining,
   type Training,
   type TrainingInput,
 } from '../../../entities/training'
-import { canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
+import { canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
@@ -76,6 +78,16 @@ function EditForm({ training, onDone }: { training: Training; onDone: () => void
   )
 }
 
+/** « Demander une correction » : la formation, ou l'un de ses modules (US-021). */
+function TrainingCorrection({ trainingId, title }: { trainingId: string; title: string }) {
+  const modules = useQuery({ queryKey: ['modules', trainingId], queryFn: () => fetchModules(trainingId) })
+  const options: CorrectionOption[] = [
+    { type: 'training', id: trainingId, label: `La formation « ${title} »` },
+    ...(modules.data ?? []).map((m) => ({ type: 'module' as const, id: m.id, label: `Le module « ${m.title} »` })),
+  ]
+  return <CorrectionButton options={options} subject={{ type: 'trainings', id: trainingId }} />
+}
+
 function TrainingDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const location = useLocation()
   const [editing, setEditing] = useState(false)
@@ -127,6 +139,7 @@ function TrainingDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       )}
       <ModulesSection trainingId={t.id} viewer={viewer} />
       <TrainingSessions trainingId={t.id} viewer={viewer} />
+      {canRequestCorrection(viewer.roles) && <TrainingCorrection trainingId={t.id} title={t.title} />}
       <HistoryPanel subjectType="trainings" subjectId={t.id} emptyText="Aucune entrée au journal." names={names} />
     </>
   )
