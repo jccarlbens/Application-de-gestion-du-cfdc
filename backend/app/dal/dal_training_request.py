@@ -11,11 +11,11 @@ from app.core.exceptions import RecordNotFoundError
 from app.dal.dal_audit import AuditPolicy
 from app.dal.dal_training import TrainingModel
 from app.dal.dal_user import UserModel
-from app.dal.database import Base, SessionLocal
+from app.dal.database import Base, SessionLocal, SoftDeleted
 from app.entities.ent_training_request import EntTrainingRequest, EntTrainingRequestInput, RequestStatus
 
 
-class TrainingRequestModel(Base):
+class TrainingRequestModel(SoftDeleted, Base):
     __tablename__ = "training_requests"
     __audit__ = AuditPolicy(subject=lambda r: ("training_requests", r.id))
 
@@ -75,6 +75,8 @@ def _entity(model: TrainingRequestModel, training_title: str, decider: str | Non
         decision_reason=model.decision_reason,
         recorded_by_name=recorder,
         created_at=model.created_at,
+        deleted_at=model.deleted_at,
+        deletion_reason=model.deletion_reason,
     )
 
 
@@ -85,7 +87,11 @@ class DalTrainingRequest:
     def list(self, status: RequestStatus | None = None) -> list[EntTrainingRequest]:
         """De la plus récente à la plus ancienne (US-014, décision 5)."""
         with self._sessions() as session:
-            query = _select().order_by(TrainingRequestModel.received_on.desc(), TrainingRequestModel.created_at.desc())
+            query = (
+                _select()
+                .where(TrainingRequestModel.deleted_at.is_(None))
+                .order_by(TrainingRequestModel.received_on.desc(), TrainingRequestModel.created_at.desc())
+            )
             if status is not None:
                 query = query.where(TrainingRequestModel.status == status.value)
             return [_entity(*row) for row in session.execute(query)]

@@ -8,6 +8,7 @@ from app.api.v1.dto.dto_correction import (
     CorrectionResponse,
     PendingCountResponse,
 )
+from app.api.v1.dto.dto_deletion import ReasonRequest
 from app.api.v1.security import require_roles
 from app.bll.bll_correction import ALL_READERS, DECIDERS, REQUESTERS, BllCorrection
 from app.entities.ent_user import EntActor
@@ -46,6 +47,16 @@ def decide_correction(
     bll: BllCorrection = Depends(get_bll_correction),
 ):
     return CorrectionResponse.from_entity(bll.decide(actor, request_id, body.status, body.reason, body.note))
+
+
+@router.post("/correction-requests/{request_id}/delete-and-validate", response_model=CorrectionResponse)
+def delete_and_validate(
+    request_id: UUID,
+    body: ReasonRequest,
+    actor: EntActor = Depends(require_roles(*DECIDERS)),
+    bll: BllCorrection = Depends(get_bll_correction),
+):
+    return CorrectionResponse.from_entity(bll.delete_and_validate(actor, request_id, body.reason, body.note))
 
 
 @router.post("/correction-requests", response_model=CorrectionResponse, status_code=201)

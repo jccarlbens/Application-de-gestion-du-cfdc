@@ -33,6 +33,9 @@ class EntParticipant:
     cin: str | None
     phone: str | None
     created_at: datetime
+    # Une fiche supprimée par l'administrateur (US-023) : masquée, jamais effacée.
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None
 
     def without_personal_data(self) -> "EntParticipant":
         return replace(self, nif=None, cin=None, phone=None)

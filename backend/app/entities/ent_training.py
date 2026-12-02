@@ -33,6 +33,9 @@ class EntTraining:
     domain_id: UUID
     domain_name: str
     created_at: datetime
+    # Une fiche supprimée par l'administrateur (US-023) : masquée, jamais effacée.
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -69,6 +72,9 @@ class EntModule:
     description: str | None
     trainer: EntTrainer | None
     created_at: datetime
+    # Une fiche supprimée par l'administrateur (US-023) : masquée, jamais effacée.
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None
 
 
 @dataclass(frozen=True)

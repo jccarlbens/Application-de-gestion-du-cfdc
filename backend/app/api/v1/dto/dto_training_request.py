@@ -39,6 +39,9 @@ class TrainingRequestResponse(BaseModel):
     decision_reason: str | None
     recorded_by_name: str
     created_at: datetime
+    # Une fiche supprimée (US-023) : seul l'administrateur la reçoit.
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None
 
     @classmethod
     def from_entity(cls, r: EntTrainingRequest) -> "TrainingRequestResponse":

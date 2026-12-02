@@ -15,11 +15,13 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 from uuid import UUID
 
+from app.bll.bll_deletion import DELETABLE, BllDeletion, check_reason
 from app.bll.bll_training import clean
 from app.bll.bll_user import audit_actor
 from app.core.exceptions import ForbiddenError, InvalidInputError, RecordNotFoundError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_correction import DalCorrection
+from app.dal.dal_deletion import DalDeletion
 from app.dal.dal_participant import DalParticipant
 from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training import DalTraining
@@ -62,6 +64,7 @@ class _Dals:
 
     def __init__(self, factory: Callable | None = None) -> None:
         args = (factory,) if factory else ()
+        self.factory = args
         self.trainings = DalTraining(*args)
         self.requests = DalTrainingRequest(*args)
         self.sessions = DalTrainingSession(*args)
@@ -75,10 +78,12 @@ class BllCorrection:
         dal: DalCorrection | None = None,
         targets: _Dals | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        deletions: DalDeletion | None = None,
     ) -> None:
         self._dal = dal or DalCorrection()
         self._targets = targets or _Dals()
         self._clock = clock
+        self._deletions = deletions or DalDeletion(*self._targets.factory)
 
     @staticmethod
     def targets_for(session_factory) -> _Dals:
@@ -147,7 +152,12 @@ class BllCorrection:
         if request.status is not CorrectionStatus.PENDING:
             raise InvalidInputError("Cette demande n'est plus en attente : sa décision est définitive.")
         if decision is CorrectionStatus.CORRECTED and request.kind is CorrectionKind.DELETION:
-            raise InvalidInputError("La suppression arrive bientôt : une demande de suppression ne se valide pas encore.")
+            # Un créneau ou un inscrit se retirent avec le geste existant, puis la
+            # demande se valide ; une des cinq fiches se supprime et se valide d'un
+            # coup (« Supprimer la fiche et valider »), sauf si c'est déjà fait (US-023).
+            deletable = request.target_type.value in DELETABLE
+            if deletable and not self._deletions.is_deleted(request.target_type.value, request.target_id):
+                raise InvalidInputError("Utilisez « Supprimer la fiche et valider » pour cette demande de suppression.")
         reason = (reason or "").strip() or None
         note = (note or "").strip() or None
         if decision is CorrectionStatus.REFUSED and reason is None:
@@ -161,6 +171,22 @@ class BllCorrection:
             note = None
         with acting_as(audit_actor(actor)):
             return self._dal.decide(request_id, decision, actor.user_id, self._clock(), reason, note)
+
+    def delete_and_validate(self, actor: EntActor, request_id: UUID, reason: str | None, note: str | None) -> EntCorrectionRequest:
+        """Supprimer la fiche visée et valider la demande, dans la même transaction (US-023)."""
+        self._require(actor, DECIDERS, "Seul l'administrateur informatique traite les demandes de correction.")
+        request = self._dal.get(request_id)
+        if request.status is not CorrectionStatus.PENDING:
+            raise InvalidInputError("Cette demande n'est plus en attente : sa décision est définitive.")
+        if request.kind is not CorrectionKind.DELETION or request.target_type.value not in DELETABLE:
+            raise InvalidInputError("Cette demande ne vise pas une fiche à supprimer.")
+        text = check_reason(reason, "Une suppression")
+        note = (note or "").strip() or None
+        BllDeletion(self._deletions).check_deletable(request.target_type.value, request.target_id)
+        with acting_as(audit_actor(actor)):
+            self._deletions.mark(request.target_type.value, request.target_id, actor.user_id, self._clock(), text,
+                                 validates=request.id, note=note)
+        return self._dal.get(request_id)
 
     # --- La fiche visée -------------------------------------------------------
 

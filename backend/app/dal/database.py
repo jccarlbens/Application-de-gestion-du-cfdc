@@ -1,5 +1,8 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+import uuid
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String, create_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from app.core.config import settings
 
@@ -23,6 +26,17 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 class Base(DeclarativeBase):
     pass
+
+
+class SoftDeleted:
+    """Une fiche que l'administrateur peut supprimer sans l'effacer (US-023) :
+    elle disparaît des lectures, garde qui l'a supprimée, quand et pourquoi, et
+    se restaure. Les tables : formations, modules, demandes de formation,
+    sessions, participants."""
+
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    deleted_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), default=None)
+    deletion_reason: Mapped[str | None] = mapped_column(String(2000), default=None)
 
 
 def get_db():

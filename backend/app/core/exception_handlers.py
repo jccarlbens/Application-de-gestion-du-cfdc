@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from app.core.exceptions import (
     AccountUnavailableError,
     AppError,
+    DeletedRecordError,
     DuplicateBadgeError,
     DuplicateEmailError,
     DuplicateNameError,
@@ -31,6 +32,7 @@ _STATUS = {
     ForbiddenError: 403,
     UserNotFoundError: 404,
     RecordNotFoundError: 404,
+    DeletedRecordError: 410,
     DuplicateBadgeError: 409,
     DuplicateEmailError: 409,
     DuplicateNameError: 409,

@@ -141,14 +141,14 @@ def test_the_admin_decides_and_the_coordinator_reads(session_factory) -> None:
     pending = [r.id for r in bll.all(coordinator, "pending")]
     assert pending.index(first.id) < pending.index(second.id) < pending.index(deletion.id)  # les plus anciennes d'abord
 
-    # Valider avec un mot ; refuser avec un motif ; la suppression attend US-023 ; la décision est définitive.
+    # Valider avec un mot ; refuser avec un motif ; une suppression se valide par « Supprimer la fiche et valider » (US-023) ; la décision est définitive.
     done = bll.decide(admin, first.id, "corrected", "ignoré", "  Intitulé corrigé.  ")
     assert (done.status.value, done.decision_note, done.decision_reason, done.decided_by_name) == (
         "corrected", "Intitulé corrigé.", None, "Prénom R21-21 (R21-21)")
     with pytest.raises(InvalidInputError, match="motif"):
         bll.decide(admin, second.id, "refused", " ", None)
     assert bll.decide(admin, second.id, "refused", "La description est voulue.", None).decision_reason == "La description est voulue."
-    with pytest.raises(InvalidInputError, match="La suppression arrive bientôt"):
+    with pytest.raises(InvalidInputError, match="Supprimer la fiche et valider"):
         bll.decide(admin, deletion.id, "corrected", None, None)
     with pytest.raises(InvalidInputError, match="définitive"):
         bll.decide(admin, first.id, "refused", "Changement d'avis", None)

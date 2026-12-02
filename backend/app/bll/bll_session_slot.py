@@ -19,6 +19,7 @@ from uuid import UUID
 from app.bll.bll_training import CATALOGUE_READERS
 from app.bll.bll_training_request import local_today
 from app.bll.bll_user import audit_actor
+from app.bll.bll_visibility import not_deleted
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_session_slot import DalSessionSlot
@@ -84,7 +85,7 @@ class BllSessionSlot:
     ) -> SlotsResult:
         """Un créneau, ou le même chaque jour de `day` à `until` (US-016, décision 6A)."""
         self._require(actor, ARRANGERS, "Votre rôle ne permet pas d'organiser les horaires.")
-        session = self._sessions.get(session_id)
+        session = not_deleted(self._sessions.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
         if session.status is SessionStatus.CANCELLED:
             raise InvalidInputError("Cette session est annulée : elle ne reçoit plus de créneau.")
         starts_at, ends_at = _check_hours(starts_at, ends_at)

@@ -53,6 +53,9 @@ class TrainingResponse(BaseModel):
     domain_id: UUID
     domain_name: str
     created_at: datetime
+    # Une fiche supprimée (US-023) : seul l'administrateur la reçoit.
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None
 
     @classmethod
     def from_entity(cls, training: EntTraining) -> "TrainingResponse":
@@ -91,6 +94,9 @@ class ModuleResponse(BaseModel):
     description: str | None
     trainer: TrainerResponse | None
     created_at: datetime
+    # Une fiche supprimée (US-023) : seul l'administrateur la reçoit.
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None
 
     @classmethod
     def from_entity(cls, module: EntModule) -> "ModuleResponse":
@@ -101,6 +107,8 @@ class ModuleResponse(BaseModel):
             description=module.description,
             trainer=TrainerResponse.from_entity(module.trainer) if module.trainer else None,
             created_at=module.created_at,
+            deleted_at=module.deleted_at,
+            deletion_reason=module.deletion_reason,
         )
 
 

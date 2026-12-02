@@ -15,6 +15,7 @@ import re
 from uuid import UUID
 
 from app.bll.bll_user import audit_actor
+from app.bll.bll_visibility import not_deleted, visible
 from app.core.exceptions import DuplicateNameError, ForbiddenError, InvalidInputError, RecordNotFoundError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_document import DalDocument
@@ -111,7 +112,7 @@ class BllTraining:
 
     def get_training(self, actor: EntActor, training_id: UUID) -> EntTraining:
         self._require(actor, CATALOGUE_READERS, "Votre rôle ne permet pas de voir le catalogue.")
-        return self._dal.get_training(training_id)
+        return visible(actor, self._dal.get_training(training_id))
 
     def create_training(
         self, actor: EntActor, title: str, description: str | None, subdomain_id: UUID
@@ -151,7 +152,7 @@ class BllTraining:
         self, actor: EntActor, training_id: UUID, title: str, description: str | None, trainer_id: UUID | None
     ) -> EntModule:
         self._require(actor, TRAINING_WRITERS, "Votre rôle ne permet pas d'ajouter un module.")
-        self._dal.get_training(training_id)
+        not_deleted(self._dal.get_training(training_id), "Cette formation est supprimée : restaurez-la d'abord.")
         module = self._validate_module(title, description, trainer_id)
         with acting_as(audit_actor(actor)):
             return self._dal.add_module(training_id, module)
