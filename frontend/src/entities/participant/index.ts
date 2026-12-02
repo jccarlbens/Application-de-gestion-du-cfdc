@@ -1,7 +1,10 @@
 export {
+  correctParticipant,
   enrollKnown,
   enrollNew,
   fetchEnrollments,
+  fetchParticipant,
+  fetchParticipants,
   lookupParticipant,
   searchParticipants,
   withdrawEnrollment,
@@ -17,8 +20,14 @@ export {
   formatNif,
   formatPhone,
   fullName,
+  toInput,
   type CountryOption,
   type Enrollment,
   type Participant,
   type ParticipantInput,
+  type ParticipantPage,
+  type ParticipantRecord,
+  type ParticipantRow,
+  type ParticipantSession,
 } from './model/participant'
+export { ParticipantFields } from './ui/ParticipantFields'

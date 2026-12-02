@@ -1,5 +1,5 @@
-import { apiGet, apiPostJson } from '../../../shared/api'
-import type { Enrollment, Participant, ParticipantInput } from '../model/participant'
+import { apiGet, apiPostJson, apiPut } from '../../../shared/api'
+import type { Enrollment, Participant, ParticipantInput, ParticipantPage, ParticipantRecord } from '../model/participant'
 
 type ParticipantDto = {
   id: string
@@ -44,14 +44,15 @@ export async function enrollKnown(sessionId: string, participantId: string): Pro
   return toEnrollment(await apiPostJson<EnrollmentDto>(`/training-sessions/${sessionId}/enrollments`, { participant_id: participantId }))
 }
 
+const toDto = (input: ParticipantInput) => ({
+  last_name: input.lastName, first_name: input.firstName, job_title: input.jobTitle, organization: input.organization,
+  is_external: input.isExternal, nif: input.nif || null, cin: input.cin || null, phone: input.phone || null,
+  phone_country: input.phoneCountry,
+})
+
 /** Enregistre une nouvelle personne et l'inscrit. */
 export async function enrollNew(sessionId: string, input: ParticipantInput): Promise<Enrollment> {
-  const participant = {
-    last_name: input.lastName, first_name: input.firstName, job_title: input.jobTitle, organization: input.organization,
-    is_external: input.isExternal, nif: input.nif || null, cin: input.cin || null, phone: input.phone || null,
-    phone_country: input.phoneCountry,
-  }
-  return toEnrollment(await apiPostJson<EnrollmentDto>(`/training-sessions/${sessionId}/enrollments`, { participant }))
+  return toEnrollment(await apiPostJson<EnrollmentDto>(`/training-sessions/${sessionId}/enrollments`, { participant: toDto(input) }))
 }
 
 export async function withdrawEnrollment(enrollmentId: string, reason: string): Promise<Enrollment> {
@@ -66,4 +67,37 @@ export async function lookupParticipant(kind: 'nif' | 'cin', value: string): Pro
 
 export async function searchParticipants(query: string): Promise<Participant[]> {
   return (await apiGet<ParticipantDto[]>(`/participants/search?q=${encodeURIComponent(query)}`)).map(toParticipant)
+}
+
+type RowDto = ParticipantDto & { session_count: number }
+
+type RecordDto = ParticipantDto & {
+  created_by_name: string
+  created_at: string
+  sessions: { id: string; training_title: string; label: string | null; starts_on: string; ends_on: string; status: 'planned' | 'finished' | 'cancelled' }[]
+}
+
+/** 50 participants par nom, filtrés par un nom ou un numéro (US-019). */
+export async function fetchParticipants(query: string, offset: number): Promise<ParticipantPage> {
+  const params = new URLSearchParams({ offset: String(offset) })
+  if (query.trim()) params.set('q', query.trim())
+  const page = await apiGet<{ items: RowDto[]; has_more: boolean }>(`/participants?${params.toString()}`)
+  return { items: page.items.map((d) => ({ ...toParticipant(d), sessionCount: d.session_count })), hasMore: page.has_more }
+}
+
+export async function fetchParticipant(id: string): Promise<ParticipantRecord> {
+  const d = await apiGet<RecordDto>(`/participants/${id}`)
+  return {
+    participant: toParticipant(d),
+    createdByName: d.created_by_name,
+    createdAt: d.created_at,
+    sessions: d.sessions.map((s) => ({
+      id: s.id, trainingTitle: s.training_title, label: s.label, startsOn: s.starts_on, endsOn: s.ends_on, status: s.status,
+    })),
+  }
+}
+
+/** La correction d'une fiche par l'administrateur (US-019). */
+export async function correctParticipant(id: string, input: ParticipantInput): Promise<Participant> {
+  return toParticipant(await apiPut<ParticipantDto>(`/participants/${id}`, toDto(input)))
 }

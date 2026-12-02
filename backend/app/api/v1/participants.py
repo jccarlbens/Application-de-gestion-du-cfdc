@@ -14,6 +14,7 @@ from app.api.v1.dto.dto_participant import (
     ParticipantRowResponse,
     WithdrawRequest,
 )
+from app.api.v1.dto.dto_training_session import TrainingSessionResponse
 from app.api.v1.security import require_roles
 from app.bll.bll_participant import ENROLLERS, READERS, BllParticipant
 from app.bll.bll_training_request import local_today
