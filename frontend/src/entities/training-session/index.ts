@@ -1,11 +1,13 @@
 export {
   cancelTrainingSession,
   fetchCalendarSessions,
+  fetchMySessions,
   fetchTrainingSession,
   fetchTrainingSessions,
   planTrainingSession,
   rescheduleTrainingSession,
   restoreTrainingSession,
+  type MySession,
   type SessionPlan,
   type SessionScope,
 } from './api/trainingSessions'

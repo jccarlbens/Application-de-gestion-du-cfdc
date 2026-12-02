@@ -1,6 +1,6 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-11-23T16:29:06Z
+updated: 2026-12-02T15:24:08Z
 ---
 
 # WS-02 — Formations et modules : implémentation
@@ -91,7 +91,7 @@ Le téléchargement est un `FileResponse` sous le nom d'origine, encodé selon l
   - `entities/document` : appels, `formatSize`, `downloadUrl` ;
   - `entities/history` : panneau commun ;
   - `entities/viewer` : `canSeeCatalogue`, `canRecordTraining`, `isTrainer`.
-- **Pages :** `trainings`, `training-new`, `training` (avec `ModulesSection`, `ModuleDocuments`), `domains`, `documents`, `my-modules`.
+- **Pages :** `trainings`, `training-new`, `training` (avec `ModulesSection`, `ModuleDocuments`), `domains`, `documents`, `my-modules` (devenu `trainer-space` à US-020).
 - **`shared/api.apiPostForm`** envoie un fichier ; le navigateur fixe lui-même l'en-tête `Content-Type`.
 
 ## Tests

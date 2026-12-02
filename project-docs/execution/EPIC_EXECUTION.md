@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T15:15:41Z
+updated: 2026-12-02T15:24:08Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -105,7 +105,7 @@ Les participants (internes à l'AAN ou externes) et leurs inscriptions dans une 
 |---|---|---|---|
 | US-018 | Inscrire des participants | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
-| US-020 | Participants du formateur | 🔲 À faire | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
+| US-020 | Participants du formateur | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
 
 ---
 

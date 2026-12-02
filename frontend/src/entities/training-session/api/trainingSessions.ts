@@ -83,3 +83,25 @@ export async function fetchCalendarSessions(from: string, to: string, domainId: 
   for (const status of statuses) query.append('status', status)
   return (await apiGet<Dto[]>(`/training-sessions?${query.toString()}`)).map(toSession)
 }
+
+/** Une session du formateur connecté, ses créneaux à lui et les seuls noms
+ *  des inscrits (US-020). */
+export type MySession = {
+  session: TrainingSession
+  slots: { day: string; startsAt: string; endsAt: string; moduleTitle: string }[]
+  participants: { firstName: string; lastName: string }[]
+}
+
+type MySessionDto = {
+  session: Dto
+  slots: { day: string; starts_at: string; ends_at: string; module_title: string }[]
+  participants: { first_name: string; last_name: string }[]
+}
+
+export async function fetchMySessions(): Promise<MySession[]> {
+  return (await apiGet<MySessionDto[]>('/me/sessions')).map((d) => ({
+    session: toSession(d.session),
+    slots: d.slots.map((s) => ({ day: s.day, startsAt: s.starts_at, endsAt: s.ends_at, moduleTitle: s.module_title })),
+    participants: d.participants.map((n) => ({ firstName: n.first_name, lastName: n.last_name })),
+  }))
+}

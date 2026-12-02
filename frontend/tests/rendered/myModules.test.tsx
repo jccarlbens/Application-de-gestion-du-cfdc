@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { MyModulesPage } from '../../src/pages/my-modules'
+import { MyModulesPage } from '../../src/pages/trainer-space'
 import { json, me, renderApp } from './renderApp'
 
 const MINE = [
