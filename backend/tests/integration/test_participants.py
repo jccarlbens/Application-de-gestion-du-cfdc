@@ -3,12 +3,13 @@ une seule inscription active, numéros uniques, recherche sans accents,
 retrait journalisé sous la session, données personnelles au journal."""
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 
 import pytest
 
 from app.bll.bll_history import BllHistory
 from app.bll.bll_participant import BllParticipant
+from app.bll.bll_session_slot import BllSessionSlot
 from app.bll.bll_training import BllTraining
 from app.bll.bll_training_request import BllTrainingRequest
 from app.bll.bll_training_session import BllTrainingSession
@@ -16,6 +17,7 @@ from app.bll.bll_user import AccountInput, BllUser, audit_actor
 from app.core.exceptions import DuplicateNameError, InvalidInputError
 from app.dal.dal_audit import DalAudit, acting_as
 from app.dal.dal_participant import DalParticipant
+from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
@@ -128,3 +130,53 @@ def test_list_record_and_correction(session_factory) -> None:
     history = BllHistory(DalAudit(session_factory)).history(direction, "participants", str(me.id))
     assert [e.action.value for e in history] == ["create", "update"]
     assert history[1].after["job_title"] == "Cheffe d'équipe" and history[1].after["nif"] == "[masqué]"
+
+
+def test_my_sessions_for_the_current_trainer_only(session_factory) -> None:
+    users = BllUser(dal=DalUser(session_factory), email=FakeEmail(), clock=lambda: datetime(2026, 12, 3, tzinfo=UTC))
+
+    def account(badge, role):
+        user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
+        return user, EntActor(user_id=user.id, roles=frozenset({Role(role)}))
+
+    _, admin = account("Q91-91", "it_admin")
+    paul, paul_actor = account("Q92-92", "trainer")
+    rose, rose_actor = account("Q93-93", "trainer")
+    trainings = BllTraining(DalTraining(session_factory))
+    training = trainings.create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
+    mine = trainings.add_module(admin, training.id, "Vitesses", None, paul.id)
+    hers = trainings.add_module(admin, training.id, "Balisage", None, rose.id)
+    dal_sessions, dal_slots = DalTrainingSession(session_factory), DalSessionSlot(session_factory)
+    sessions = BllTrainingSession(dal_sessions, DalTraining(session_factory), DalTrainingRequest(session_factory),
+                                  today=lambda: TODAY, slots=dal_slots)
+    hours = BllSessionSlot(dal_slots, dal_sessions, today=lambda: TODAY)
+
+    def planned(start, end, module, label):
+        s = sessions.plan(admin, training.id, None, label, start, end)
+        if module is not False:
+            hours.add(admin, s.id, start, None, False, time(8), time(12), module.id if module else None)
+        return s
+
+    later = planned(date(2027, 2, 1), date(2027, 2, 2), mine, "Février")
+    now = planned(date(2026, 12, 1), date(2026, 12, 8), mine, "En cours")
+    recent = planned(date(2026, 11, 10), date(2026, 11, 12), mine, "Récente")
+    planned(date(2026, 10, 1), date(2026, 10, 2), mine, "Trop ancienne")
+    cancelled = planned(date(2026, 12, 20), date(2026, 12, 21), mine, "Annulée")
+    sessions.cancel(admin, cancelled.id, "Salle indisponible")
+    planned(date(2026, 12, 22), date(2026, 12, 22), hers, "À Rose")
+    planned(date(2026, 12, 23), date(2026, 12, 23), None, "Sans module")
+
+    bll = BllParticipant(DalParticipant(session_factory), dal_sessions, today=lambda: TODAY)
+    tag = uuid.uuid4().hex[:6]
+    a = bll.enroll(admin, now.id, participant={"last_name": f"B{tag}", "first_name": "Anne", "job_title": "A", "organization": "S", "nif": _digits(), "phone": "3700 1234"})
+    bll.enroll(admin, now.id, participant={"last_name": f"A{tag}", "first_name": "Marc", "job_title": "A", "organization": "S", "cin": _digits()})
+    gone = bll.enroll(admin, now.id, participant={"last_name": f"C{tag}", "first_name": "Lise", "job_title": "A", "organization": "S", "cin": _digits()})
+    bll.withdraw(admin, gone.id, "Absente")
+
+    result = bll.my_sessions(paul_actor)
+    assert [s.label for s, _, _ in result] == ["En cours", "Février", "Récente"]
+    session, slots, names = result[0]
+    assert [(x.day, x.module_title) for x in slots] == [(date(2026, 12, 1), "Vitesses")]
+    assert [(n.last_name, n.first_name) for n in names] == [(f"A{tag}", "Marc"), (f"B{tag}", "Anne")]
+    assert [s.label for s, _, _ in bll.my_sessions(rose_actor)] == ["À Rose"]
+    assert a.participant.id  # l'inscription a bien eu lieu

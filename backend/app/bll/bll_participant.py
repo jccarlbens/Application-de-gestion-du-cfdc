@@ -16,7 +16,7 @@ import re
 import unicodedata
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 import phonenumbers
@@ -29,7 +29,9 @@ from app.dal.dal_audit import acting_as
 from app.dal.dal_participant import DalParticipant
 from app.dal.dal_training_session import DalTrainingSession
 from app.entities.ent_participant import (
+    EntEnrolledName,
     EntEnrollment,
+    EntMySlot,
     EntParticipant,
     EntParticipantInput,
     EntParticipantRecord,
@@ -44,6 +46,7 @@ REASON_MAX = 2000
 SEARCH_MIN = 2
 SEARCH_LIMIT = 10
 PAGE_SIZE = 50
+RECENT_DAYS = 30
 DEFAULT_COUNTRY = "HT"
 
 READERS = CATALOGUE_READERS
@@ -151,6 +154,28 @@ class BllParticipant:
                 raise InvalidInputError(f"Ce {label} est déjà celui d'une autre personne enregistrée.")
         with acting_as(audit_actor(actor)):
             return self._dal.update(participant_id, checked, search_key(checked.last_name, checked.first_name))
+
+    # --- « Mes sessions » du formateur (US-020) --------------------------------
+
+    def my_sessions(
+        self, actor: EntActor
+    ) -> list[tuple[EntTrainingSession, list[EntMySlot], list[EntEnrolledName]]]:
+        """Les sessions du formateur connecté : à venir ou en cours, de la plus
+        proche à la plus lointaine ; puis terminées depuis 30 jours au plus, de
+        la plus récente à la plus ancienne. L'identifiant vient de la session de
+        connexion, jamais de l'écran ; des inscrits, seuls le prénom et le nom."""
+        self._require(actor, {Role.TRAINER}, "Cette page est réservée aux formateurs.")
+        today = self._today()
+        ids = self._dal.trainer_session_ids(actor.user_id, today - timedelta(days=RECENT_DAYS))
+        sessions = self._sessions.list_by_ids(ids)
+        current = sorted((s for s in sessions if s.ends_on >= today), key=lambda s: (s.starts_on, s.ends_on))
+        past = sorted((s for s in sessions if s.ends_on < today), key=lambda s: (s.ends_on, s.starts_on), reverse=True)
+        slots = self._dal.trainer_slots(actor.user_id, ids)
+        names = self._dal.enrolled_names(ids)
+        return [
+            (s, [x for x in slots if x.session_id == s.id], [n for n in names if n.session_id == s.id])
+            for s in current + past
+        ]
 
     # --- Inscriptions ---------------------------------------------------------
 

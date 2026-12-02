@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime, time
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -100,3 +100,23 @@ class ParticipantRecordResponse(ParticipantResponse):
     created_by_name: str
     created_at: datetime
     sessions: list[TrainingSessionResponse]
+
+
+class MySlotResponse(BaseModel):
+    day: date
+    starts_at: time
+    ends_at: time
+    module_title: str
+
+
+class EnrolledNameResponse(BaseModel):
+    """Le prénom et le nom d'un inscrit : rien d'autre ne va au formateur (PRD.md §7)."""
+
+    first_name: str
+    last_name: str
+
+
+class MySessionResponse(BaseModel):
+    session: TrainingSessionResponse
+    slots: list[MySlotResponse]
+    participants: list[EnrolledNameResponse]
