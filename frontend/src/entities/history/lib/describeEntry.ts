@@ -201,6 +201,21 @@ function describeEnrollment(entry: HistoryEntry, names: Readonly<Record<string, 
   return null
 }
 
+const PARTICIPANT_FIELDS: Record<string, string> = {
+  last_name: 'nom', first_name: 'prénom', job_title: 'fonction', organization: 'service ou entreprise',
+  is_external: 'interne ou externe', nif: 'NIF', cin: 'CIN', phone: 'téléphone',
+}
+
+/** La fiche d'un participant (US-019) : enregistrée, puis corrigée par
+ *  l'administrateur. Les numéros arrivent masqués pour les autres rôles. */
+function describeParticipant(entry: HistoryEntry): EntryDescription | null {
+  const name = `${String(entry.after?.last_name ?? '')} ${String(entry.after?.first_name ?? '')}`.trim()
+  if (entry.action === 'create') return { text: `Participant enregistré : ${name}`, needsDetails: false }
+  if (entry.action !== 'update') return null
+  const fields = changedKeys(entry).filter((key) => key !== 'search_key').map((key) => PARTICIPANT_FIELDS[key] ?? key)
+  return fields.length ? { text: `Fiche corrigée : ${fields.join(', ')}`, needsDetails: true } : null
+}
+
 function describeNamed(entry: HistoryEntry, kind: 'Domaine' | 'Sous-domaine'): EntryDescription | null {
   const name = String(entry.after?.name ?? '')
   if (entry.action === 'create') return { text: `${kind} créé : « ${name} »`, needsDetails: false }
@@ -225,6 +240,7 @@ export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string
   else if (entry.tableName === 'training_sessions') description = describeSession(entry)
   else if (entry.tableName === 'session_slots') description = describeSlot(entry, names)
   else if (entry.tableName === 'enrollments') description = describeEnrollment(entry, names)
+  else if (entry.tableName === 'participants') description = describeParticipant(entry)
   else if (entry.tableName === 'domains') description = describeNamed(entry, 'Domaine')
   else if (entry.tableName === 'subdomains') description = describeNamed(entry, 'Sous-domaine')
   if (description) return description

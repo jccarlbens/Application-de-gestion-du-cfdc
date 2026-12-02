@@ -80,3 +80,37 @@ export function countryOptions(): CountryOption[] {
 export function activeEnrollments(rows: readonly Enrollment[]): Enrollment[] {
   return rows.filter((e) => e.withdrawnAt === null)
 }
+
+/** Une ligne de la liste des participants (US-019). */
+export type ParticipantRow = Participant & { sessionCount: number }
+
+export type ParticipantPage = { items: ParticipantRow[]; hasMore: boolean }
+
+/** Une session de la fiche d'un participant. */
+export type ParticipantSession = {
+  id: string
+  trainingTitle: string
+  label: string | null
+  startsOn: string
+  endsOn: string
+  status: 'planned' | 'finished' | 'cancelled'
+}
+
+export type ParticipantRecord = {
+  participant: Participant
+  createdByName: string
+  createdAt: string
+  sessions: ParticipantSession[]
+}
+
+/** Le formulaire rempli avec une fiche existante : le pays et le numéro du
+ *  téléphone sont retrouvés à partir du format international (US-019). */
+export function toInput(p: Participant): ParticipantInput {
+  const parsed = p.phone ? parsePhoneNumberFromString(p.phone) : undefined
+  return {
+    lastName: p.lastName, firstName: p.firstName, jobTitle: p.jobTitle, organization: p.organization,
+    isExternal: p.isExternal, nif: p.nif ? formatNif(p.nif) : '', cin: p.cin ?? '',
+    phone: parsed ? parsed.formatNational() : (p.phone ?? ''),
+    phoneCountry: parsed?.country ?? DEFAULT_COUNTRY,
+  }
+}

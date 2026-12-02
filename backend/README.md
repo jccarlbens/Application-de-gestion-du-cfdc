@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-11-30T16:56:24Z
+updated: 2026-12-02T15:15:41Z
 ---
 
 # backend — API de l'application CUFDC
@@ -91,6 +91,9 @@ Copiez `.env.example` en `.env`.
 | `POST /api/v1/training-sessions/{id}/enrollments` | Inscrit une personne connue (`participant_id`) ou une nouvelle fiche (`participant`, avec `phone_country`) ; session terminée : administrateur ; réinscrire un retiré : administrateur (secrétaire, coordonnateur, chef de service, administrateur) |
 | `POST /api/v1/enrollments/{id}/withdraw` | Retire un absent, avec un motif (mêmes rôles) |
 | `POST /api/v1/participants/lookup` | Retrouve une personne par `nif` ou `cin`, envoyé dans le corps, jamais dans l'adresse (mêmes rôles) |
+| `GET /api/v1/participants?q=&offset=` | 50 participants par nom, avec leur nombre de sessions, et `has_more` ; `q` filtre le nom (2 lettres au moins) ou, s'il compte 10 chiffres, cherche un NIF ou un CIN ; numéros masqués selon le rôle (tous sauf le formateur) |
+| `GET /api/v1/participants/{id}` | La fiche, qui l'a enregistrée, et ses sessions (inscriptions actives), les plus récentes d'abord (tous sauf le formateur) |
+| `PUT /api/v1/participants/{id}` | Corrige la fiche, avec les règles de l'inscription (administrateur) |
 | `GET /api/v1/participants/search?q=` | Jusqu'à 10 personnes dont le nom ou le prénom contient `q` (2 lettres au moins, sans accents ni majuscules) (mêmes rôles) |
 | `GET /docs` | Documentation interactive de l'API |
 

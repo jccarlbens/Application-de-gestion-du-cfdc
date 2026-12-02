@@ -18,6 +18,9 @@ _READERS = {
     "training_requests": _CATALOGUE,
     # Les sessions de formation (US-015).
     "training_sessions": _CATALOGUE,
+    # Les participants (US-019) : leurs numéros et leur téléphone sont masqués
+    # pour les rôles qui ne voient pas les données personnelles.
+    "participants": _CATALOGUE,
 }
 
 # Les genres de fiches qui ont un historique, et qui peut lire au moins l'un

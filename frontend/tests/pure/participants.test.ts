@@ -1,5 +1,5 @@
 import { describeEntry } from '../../src/entities/history'
-import { activeEnrollments, countryOptions, formatNif, formatPhone, fullName, type Enrollment } from '../../src/entities/participant'
+import { activeEnrollments, countryOptions, formatNif, formatPhone, fullName, toInput, type Enrollment } from '../../src/entities/participant'
 
 describe('les participants (US-018)', () => {
   it('affiche le NIF avec ses tirets et le téléphone à la manière de son pays', () => {
@@ -31,5 +31,28 @@ describe('les participants (US-018)', () => {
     }, names).text).toBe('Participant retiré : Joseph Marie — Absent')
     expect(describeEntry({ ...base, action: 'create', before: null, after: { participant_id: 'p-9' } }, names))
       .toEqual({ text: 'Participant inscrit : un participant', needsDetails: true })
+  })
+})
+
+describe('la fiche d’un participant (US-019)', () => {
+  it('remplit le formulaire de correction, pays du téléphone compris', () => {
+    const p = { id: 'p', lastName: 'Joseph', firstName: 'Marie', jobTitle: 'Agente', organization: 'Digicel', isExternal: true,
+      nif: '0012345678', cin: null, phone: '+12125550123' }
+    expect(toInput(p)).toEqual({
+      lastName: 'Joseph', firstName: 'Marie', jobTitle: 'Agente', organization: 'Digicel', isExternal: true,
+      nif: '001-234-567-8', cin: '', phone: '(212) 555-0123', phoneCountry: 'US',
+    })
+    expect(toInput({ ...p, phone: null, nif: null }).phoneCountry).toBe('HT')
+  })
+
+  it('raconte la fiche dans son historique', () => {
+    const base = { occurredAt: '2026-12-03T10:00:00Z', actorUserId: null, actorName: 'X', actorLabel: 'X', tableName: 'participants' }
+    expect(describeEntry({ ...base, action: 'create', before: null, after: { last_name: 'Joseph', first_name: 'Marie', nif: '[masqué]' } }).text)
+      .toBe('Participant enregistré : Joseph Marie')
+    expect(describeEntry({
+      ...base, action: 'update',
+      before: { last_name: 'Joseph', job_title: 'Agente', nif: '[masqué]', search_key: 'a' },
+      after: { last_name: 'Joseph', job_title: 'Cheffe', nif: '[masqué]', search_key: 'b' },
+    }).text).toBe('Fiche corrigée : fonction')
   })
 })

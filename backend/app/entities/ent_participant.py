@@ -55,3 +55,19 @@ class EntEnrollment:
     @property
     def is_withdrawn(self) -> bool:
         return self.withdrawn_at is not None
+
+
+@dataclass(frozen=True)
+class EntParticipantRow:
+    """Une ligne de la liste des participants (US-019)."""
+
+    participant: EntParticipant
+    session_count: int
+
+
+@dataclass(frozen=True)
+class EntParticipantRecord:
+    """La fiche d'un participant : qui l'a enregistré (US-019)."""
+
+    participant: EntParticipant
+    created_by_name: str

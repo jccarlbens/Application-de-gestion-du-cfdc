@@ -8,7 +8,7 @@ import pytest
 
 from app.bll.bll_participant import BllParticipant, number_digits, phone_number, search_key
 from app.core.exceptions import ForbiddenError, InvalidInputError
-from app.entities.ent_participant import EntEnrollment, EntParticipant
+from app.entities.ent_participant import EntEnrollment, EntParticipant, EntParticipantRecord, EntParticipantRow
 from app.entities.ent_training_session import EntTrainingSession, SessionStatus
 from app.entities.ent_user import Role
 from tests.unit.fakes import actor
@@ -27,6 +27,9 @@ class FakeSessions:
 
     def get(self, session_id):
         return self.rows[session_id]
+
+    def list_by_ids(self, ids):
+        return sorted((self.rows[i] for i in ids), key=lambda s: s.starts_on, reverse=True)
 
 
 class FakeParticipants:
@@ -59,6 +62,26 @@ class FakeParticipants:
         row = EntEnrollment(uuid.uuid4(), session_id, self.people[participant_id], "Rose Pierre (E05-55)", NOW)
         self.rows[row.id] = row
         return row
+
+    def page(self, key, number, offset, limit):
+        people = sorted(self.people.values(), key=lambda p: (p.last_name, p.first_name))
+        if number:
+            people = [p for p in people if number in (p.nif, p.cin)]
+        elif key:
+            people = [p for p in people if key in self.keys[p.id]]
+        count = lambda p: sum(1 for e in self.rows.values() if e.participant.id == p.id and not e.is_withdrawn)  # noqa: E731
+        return [EntParticipantRow(p, count(p)) for p in people[offset:offset + limit]]
+
+    def record(self, participant_id):
+        return EntParticipantRecord(self.people[participant_id], "Lucie Paul (S01-01)")
+
+    def active_session_ids(self, participant_id):
+        return [e.session_id for e in self.rows.values() if e.participant.id == participant_id and not e.is_withdrawn]
+
+    def update(self, participant_id, data, search_key):
+        self.people[participant_id] = EntParticipant(participant_id, **data.__dict__, created_at=NOW)
+        self.keys[participant_id] = search_key
+        return self.people[participant_id]
 
     def withdraw(self, enrollment_id, withdrawn_by, reason, now):
         row = replace(self.rows[enrollment_id], withdrawn_at=now, withdrawn_by_name="X", withdrawal_reason=reason)
@@ -186,3 +209,64 @@ def test_an_absent_is_withdrawn_with_a_reason_and_only_the_admin_reenrolls(world
     late = bll.enroll(actor(Role.IT_ADMIN), finished.id, participant_id=person)
     with pytest.raises(ForbiddenError, match="retirer"):
         bll.withdraw(actor(Role.SECRETARY), late.id, "Absent")
+
+
+# --- L'écran « Participants » (US-019) ---------------------------------------
+
+
+def _people(bll, session, n):
+    for i in range(n):
+        bll.enroll(actor(Role.IT_ADMIN), session.id, participant={**PERSON, "last_name": f"Nom{i:03d}", "nif": f"{i:010d}"})
+
+
+def test_the_list_comes_50_at_a_time_by_name_for_every_reader_but_the_trainer(world) -> None:
+    bll, _, planned, _, _ = world
+    _people(bll, planned, 51)
+    rows, more = bll.page(actor(Role.DIRECTION), None)
+    assert len(rows) == 50 and more and rows[0].participant.last_name == "Nom000"
+    assert rows[0].session_count == 1 and rows[0].participant.nif is None
+    rest, more = bll.page(actor(Role.DIRECTION), None, offset=50)
+    assert [r.participant.last_name for r in rest] == ["Nom050"] and not more
+    with pytest.raises(ForbiddenError):
+        bll.page(actor(Role.TRAINER), None)
+
+
+def test_the_list_searches_a_name_or_a_number(world) -> None:
+    bll, _, planned, _, _ = world
+    _people(bll, planned, 3)
+    rows, _ = bll.page(actor(Role.SECRETARY), "nom001")
+    assert [r.participant.last_name for r in rows] == ["Nom001"]
+    rows, _ = bll.page(actor(Role.SECRETARY), "000-000-000-2")
+    assert [r.participant.last_name for r in rows] == ["Nom002"] and rows[0].participant.nif is None
+    rows, _ = bll.page(actor(Role.COORDINATOR), "0000000002")
+    assert rows[0].participant.nif == "0000000002"
+    assert len(bll.page(actor(Role.SECRETARY), "n")[0]) == 3  # une seule lettre : pas de filtre
+
+
+def test_the_record_lists_active_sessions_recent_first(world) -> None:
+    bll, _, planned, finished, _ = world
+    first = bll.enroll(actor(Role.IT_ADMIN), finished.id, participant=PERSON)
+    person = first.participant.id
+    bll.enroll(actor(Role.IT_ADMIN), planned.id, participant_id=person)
+    record, sessions = bll.record(actor(Role.SECRETARY), person)
+    assert record.created_by_name == "Lucie Paul (S01-01)" and record.participant.nif is None
+    assert {s.id for s in sessions} == {planned.id, finished.id}
+    bll.withdraw(actor(Role.IT_ADMIN), first.id, "Absent")
+    _, sessions = bll.record(actor(Role.COORDINATOR), person)
+    assert [s.id for s in sessions] == [planned.id]
+
+
+def test_only_the_admin_corrects_a_record_with_the_enrollment_rules(world) -> None:
+    bll, dal, planned, _, _ = world
+    me = bll.enroll(actor(Role.SECRETARY), planned.id, participant=PERSON).participant.id
+    other = bll.enroll(actor(Role.SECRETARY), planned.id, participant={**PERSON, "nif": None, "cin": "1234567890"}).participant.id
+    with pytest.raises(ForbiddenError):
+        bll.correct(actor(Role.COORDINATOR), me, PERSON)
+    with pytest.raises(InvalidInputError, match="Ce CIN est déjà celui d'une autre personne"):
+        bll.correct(actor(Role.IT_ADMIN), me, {**PERSON, "cin": "1234567890"})
+    with pytest.raises(InvalidInputError, match="au moins l'un des deux"):
+        bll.correct(actor(Role.IT_ADMIN), me, {**PERSON, "nif": ""})
+    # Garder son propre numéro n'est pas un doublon ; le nouveau nom se cherche.
+    fixed = bll.correct(actor(Role.IT_ADMIN), me, {**PERSON, "last_name": "Josèph-Pierre", "job_title": "Cheffe"})
+    assert fixed.job_title == "Cheffe" and dal.keys[me] == "joseph-pierre marie"
+    assert other != me

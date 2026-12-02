@@ -3,7 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.entities.ent_participant import EntEnrollment, EntParticipant
+from app.api.v1.dto.dto_training_session import TrainingSessionResponse
+from app.entities.ent_participant import EntEnrollment, EntParticipant, EntParticipantRow
 
 
 class ParticipantInput(BaseModel):
@@ -80,3 +81,22 @@ class EnrollmentResponse(BaseModel):
             enrolled_by_name=e.enrolled_by_name, enrolled_at=e.enrolled_at, withdrawn_at=e.withdrawn_at,
             withdrawn_by_name=e.withdrawn_by_name, withdrawal_reason=e.withdrawal_reason,
         )
+
+
+class ParticipantRowResponse(ParticipantResponse):
+    session_count: int
+
+    @classmethod
+    def from_row(cls, r: EntParticipantRow) -> "ParticipantRowResponse":
+        return cls(**ParticipantResponse.from_entity(r.participant).model_dump(), session_count=r.session_count)
+
+
+class ParticipantPageResponse(BaseModel):
+    items: list[ParticipantRowResponse]
+    has_more: bool
+
+
+class ParticipantRecordResponse(ParticipantResponse):
+    created_by_name: str
+    created_at: datetime
+    sessions: list[TrainingSessionResponse]
