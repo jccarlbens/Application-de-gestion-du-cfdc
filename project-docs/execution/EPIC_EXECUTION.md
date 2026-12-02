@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-02T15:46:33Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -109,6 +109,22 @@ Les participants (internes à l'AAN ou externes) et leurs inscriptions dans une 
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
+
+---
+
+## Epic 5 — Demandes de correction
+
+**Dossier :** `epic-005-corrections/`
+**Workstream :** WS-05 Corrections et traçabilité
+**Milestone GitHub :** « Epic 5 — Demandes de correction »
+**Statut :** ⏳ Pas démarré — créé le 2026-12-02 ; affinage à faire
+
+Les demandes de modification ou de suppression d'une information enregistrée, et leur validation par l'administrateur informatique, avec l'historique visible (`PRD.md` §6 « Corrections », §7). **Objectif :** une erreur se corrige sans jamais effacer de trace. Le journal des modifications existe depuis l'Epic 1 (US-003) ; cet Epic ajoute la demande et sa validation. Comportement et implémentation : `functional-specs/ws-func-05-traceability.md` et `technical-specs/ws-tech-05-traceability.md`, à compléter.
+
+**Affinage :** pas encore fait ; il s'écrira dans `epic-005-corrections/epic-005-refinement.md`.
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
 
 ---
 
