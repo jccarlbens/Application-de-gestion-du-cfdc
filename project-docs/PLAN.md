@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T15:46:33Z
+updated: 2026-12-02T15:47:34Z
 ---
 
 # PLAN.md — CUFDC
@@ -29,7 +29,7 @@ updated: 2026-12-02T15:46:33Z
 | 2 | `epic-002-trainings-and-modules` — Epic 2 — Formations et modules | WS-02 | Must | ✅ Terminé — clos le 2026-11-23, voir `execution/EPIC_EXECUTION.md` |
 | 3 | `epic-003-requests-and-sessions` — Epic 3 — Demandes et planification | WS-03 | Must | ✅ Terminé — clos le 2026-11-30, voir `execution/EPIC_EXECUTION.md` |
 | 4 | `epic-004-participants-and-tracking` — Epic 4 — Participants et suivi | WS-04 | Must | ✅ Terminé — clos le 2026-12-02, voir `execution/EPIC_EXECUTION.md` |
-| 5 | `epic-005-corrections` — Epic 5 — Demandes de correction | WS-05 | Must | ⏳ Pas démarré — créé le 2026-12-02, affinage à faire |
+| 5 | `epic-005-corrections` — Epic 5 — Demandes de correction | WS-05 | Must | 🟡 En cours — affinage commencé le 2026-12-02 |
 | 6 | `epic-006-overview-search-export` | WS-06 | Must | ⏳ Pas démarré |
 | 7 | `epic-007-pre-production-security` — Epic 7 — Sécurité avant la mise en service | WS-01 | Must (US-008 : Should) | ⏳ Pas démarré |
 
