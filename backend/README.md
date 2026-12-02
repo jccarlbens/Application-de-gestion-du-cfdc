@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-02T16:03:01Z
+updated: 2026-12-02T16:23:26Z
 ---
 
 # backend — API de l'application CUFDC
@@ -98,6 +98,9 @@ Copiez `.env.example` en `.env`.
 | `POST /api/v1/correction-requests` | Demande une correction : `target_type` (`training`, `module`, `training_request`, `training_session`, `session_slot`, `participant`, `enrollment`), `target_id`, `kind` (`modification`, `deletion`), `text` (2 000) ; le formateur ne vise que ses modules et ses sessions (secrétaire, coordonnateur, chef de service, formateur) |
 | `GET /api/v1/me/correction-requests` | Les demandes de la personne connectée, les plus récentes d'abord (mêmes rôles) |
 | `POST /api/v1/correction-requests/{id}/cancel` | L'auteur annule sa demande en attente (mêmes rôles) |
+| `GET /api/v1/correction-requests?status=` | Toutes les demandes : `pending` (les plus anciennes d'abord), `corrected`, `refused`, `cancelled`, ou toutes (les plus récentes d'abord) (administrateur, coordonnateur) |
+| `POST /api/v1/correction-requests/{id}/decision` | `status` `corrected` (avec `note` facultative) ou `refused` (avec `reason` obligatoire) ; seulement une demande en attente ; une demande de suppression ne se valide pas avant US-023 (administrateur) |
+| `GET /api/v1/correction-requests/pending-count` | Le nombre de demandes en attente, pour l'accueil (administrateur) |
 | `GET /api/v1/participants/search?q=` | Jusqu'à 10 personnes dont le nom ou le prénom contient `q` (2 lettres au moins, sans accents ni majuscules) (mêmes rôles) |
 | `GET /docs` | Documentation interactive de l'API |
 
