@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T16:56:24Z
+updated: 2026-12-02T15:50:26Z
 ---
 
 # SOLUTION_DESIGN.md — CUFDC
@@ -142,7 +142,7 @@ La pile reprend celle de `fds-pay` et la recommandation de `_ARCHITECTURE_EXPLAI
 | **Créneau** (`session_slots`) | session, date, heure de début, heure de fin (sans fuseau ; au quart d'heure, entre 6 h et 22 h), module facultatif de la formation de la session (le formateur est celui, **actuel**, du module), qui l'a ajouté. Journalisé **sous sa session** ; ajouté par le coordonnateur, le chef de service ou l'administrateur, modifié ou retiré par l'administrateur seul ; un chevauchement (même formateur, même session) donne un avertissement, pas un refus (US-016) |
 | **Participant** | nom, prénom, **NIF ou CIN** (au moins l'un des deux, obligatoire, chacun unique ; NIF : 10 chiffres, écrit 000-000-000-0 ; CIN : 10 chiffres ; il sert à reconnaître la même personne d'une session à l'autre), fonction, service ou entreprise, téléphone (facultatif, avec son pays, vérifié par libphonenumber et gardé au format international, +50937001234), interne ou externe. Journalisé sous sa fiche ; NIF, CIN et téléphone sont des champs personnels (US-018) |
 | **Inscription** (un participant dans une session) | inscrit par, quand ; une personne inscrite est **réputée présente**. Un absent est **retiré**, avec un motif : il disparaît de la liste, l'historique garde tout. Ni note, ni attestation, ni certificat dans la V1 (décidé le 2026-11-30) |
-| **Demande de correction** | fiche visée, modification ou suppression, changement proposé, demandeur, décision de l'administrateur |
+| **Demande de correction** (`correction_requests`) | fiche visée (genre et identifiant), modification ou suppression, changement demandé en **texte libre**, demandeur ; statut **en attente → corrigée, refusée (motif) ou annulée** (par le demandeur, tant qu'elle est en attente) ; qui a décidé, quand. L'administrateur corrige avec les écrans existants, puis valide ; rien ne s'applique automatiquement. Journalisée **sous la fiche visée** (affinage de l'Epic 5) |
 | **Journal** (`audit_log`) | heure, auteur (utilisateur ou libellé : « Ligne de commande (administrateur) », « Titulaire du compte (lien de mot de passe) »), fiche visée, table, action, valeurs avant et après en JSON. Écrit automatiquement dans la même transaction que la modification ; la base refuse de le modifier ou de le supprimer (ADR 6). Secrets jamais recopiés ; données personnelles masquées à la lecture (`PRD.md` §7) |
 
 **Les listes de référence.**

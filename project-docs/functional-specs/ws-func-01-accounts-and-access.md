@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-02T15:24:08Z
+updated: 2026-12-02T15:50:26Z
 ---
 
 # WS-01 — Comptes et accès : comportement
@@ -77,11 +77,12 @@ Réservé à l'administrateur et au coordonnateur.
 | Sessions et calendrier | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Participants | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Documents de cours | — | — | — | — | ✅ | — |
+| Mes demandes de correction | ✅ | ✅ | ✅ | ✅ | — | — |
 | Demandes de correction | — | — | — | — | ✅ | — |
 | Comptes | — | ✅ | — | — | ✅ | — |
 | Vue d'ensemble | — | ✅ | ✅ | — | ✅ | ✅ |
 
-*Tableau validé le 2026-11-17 (US-007) ; « Mes sessions » ajouté le 2026-12-02 (US-020). Un Epic qui ajoute un écran le branche sur son menu ; s'il change un droit, il change ce tableau.*
+*Tableau validé le 2026-11-17 (US-007) ; « Mes sessions » ajouté le 2026-12-02 (US-020) ; « Mes demandes de correction » décidé le 2026-12-02 (affinage de l'Epic 5). Un Epic qui ajoute un écran le branche sur son menu ; s'il change un droit, il change ce tableau.*
 
 ## Le serveur de test
 

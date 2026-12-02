@@ -1,11 +1,11 @@
 ---
 created: 2026-12-02T00:00:00Z
-updated: 2026-12-02T15:48:34Z
+updated: 2026-12-02T15:50:26Z
 ---
 
 # Affinage de l'Epic 005 — Demandes de correction
 
-**Statut :** 🟡 Ouvert — réponses reçues le 2026-12-02 ; lot de user stories à confirmer.
+**Statut :** 🟡 Ouvert — affinage confirmé le 2026-12-02 ; user stories US-021 à US-023 créées.
 **Workstream :** WS-05 Corrections et traçabilité.
 **Milestone GitHub :** « Epic 5 — Demandes de correction »
 
@@ -54,7 +54,7 @@ Attention à l'homonyme : une **demande de correction** n'est pas une **demande 
 
 ## Lot de user stories proposé
 
-*À confirmer par l'utilisateur après les réponses.* Les numéros continuent ceux du projet (dernier : US-020).
+*Validé par l'utilisateur le 2026-12-02.* Les numéros continuent ceux du projet (dernier : US-020).
 
 | Ordre | User story | Périmètre en une ligne | Dépend de |
 |---|---|---|---|

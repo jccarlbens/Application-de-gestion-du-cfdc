@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T15:47:34Z
+updated: 2026-12-02T15:50:26Z
 ---
 
 # PLAN.md — CUFDC
@@ -29,7 +29,7 @@ updated: 2026-12-02T15:47:34Z
 | 2 | `epic-002-trainings-and-modules` — Epic 2 — Formations et modules | WS-02 | Must | ✅ Terminé — clos le 2026-11-23, voir `execution/EPIC_EXECUTION.md` |
 | 3 | `epic-003-requests-and-sessions` — Epic 3 — Demandes et planification | WS-03 | Must | ✅ Terminé — clos le 2026-11-30, voir `execution/EPIC_EXECUTION.md` |
 | 4 | `epic-004-participants-and-tracking` — Epic 4 — Participants et suivi | WS-04 | Must | ✅ Terminé — clos le 2026-12-02, voir `execution/EPIC_EXECUTION.md` |
-| 5 | `epic-005-corrections` — Epic 5 — Demandes de correction | WS-05 | Must | 🟡 En cours — affinage commencé le 2026-12-02 |
+| 5 | `epic-005-corrections` — Epic 5 — Demandes de correction | WS-05 | Must | 🟡 En cours — affiné le 2026-12-02, US-021 à US-023 |
 | 6 | `epic-006-overview-search-export` | WS-06 | Must | ⏳ Pas démarré |
 | 7 | `epic-007-pre-production-security` — Epic 7 — Sécurité avant la mise en service | WS-01 | Must (US-008 : Should) | ⏳ Pas démarré |
 
@@ -98,7 +98,7 @@ Livre la double authentification par email (US-005), le mot de passe oublié (US
 
 ## Prochaines étapes immédiates
 
-> 1. Affiner l'Epic 5, demandes de correction (`epic-005-corrections`, WS-05), puis créer ses user stories.
+> 1. Affiner puis construire US-021 (demander une correction), première user story de l'Epic 5.
 2. Poser au service informatique de l'AAN les questions Q1 et Q3 de `SOLUTION_DESIGN.md` §15 (Docker, système des serveurs, sortie vers internet) : leurs réponses conditionnent l'Epic 7 et la mise en service.
 3. Ne pas mettre en service avant la fin de l'Epic 7 (double authentification par email et mot de passe oublié).
 
