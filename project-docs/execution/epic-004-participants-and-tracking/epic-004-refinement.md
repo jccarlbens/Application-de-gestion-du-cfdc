@@ -1,15 +1,15 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-11-30T16:41:24Z
+updated: 2026-12-02T15:41:33Z
 ---
 
 # Affinage de l'Epic 004 — Participants et suivi
 
-**Statut :** 🟡 Ouvert — affinage confirmé le 2026-11-30 ; user stories US-018 à US-020 créées (#32 à #34).
+**Statut :** ✅ Clos le 2026-12-02 avec l'Epic ([epic-004-closeout.md](epic-004-closeout.md)). Ce fichier reste comme l'histoire de l'affinage ; **ses règles ont déménagé** (voir la fin).
 **Workstream :** WS-04 Participants et suivi.
 **Milestone GitHub :** « Epic 4 — Participants et suivi »
 
-> Tant que l'Epic est ouvert, **ses règles vivent ici**. À la clôture, chacune part vers le document qui possède les règles de son genre.
+> Tant que l'Epic était ouvert, ses règles vivaient ici. Depuis la clôture, **ce fichier n'est plus la référence** : voir « Où sont allées les règles ».
 
 ## Périmètre
 
@@ -68,3 +68,26 @@ Hors de cet Epic : les demandes de correction (Epic 5) ; la vue d'ensemble, la r
 | 3 | US-020 Participants du formateur | Page « Mes sessions » : les sessions où le formateur a au moins un créneau (à venir et des 30 derniers jours), avec les seuls prénoms et noms des inscrits | US-018 |
 
 **Ordre de construction à deux :** US-018 d'abord ; puis US-019 et US-020 en parallèle.
+
+## Où sont allées les règles
+
+*Clôture du 2026-12-02.*
+
+| Règle | Document qui la porte désormais |
+|---|---|
+| Notes, évaluations, attestations et certificats hors V1 ; inscrit = présent ; absent retiré avec motif (réponses du 2026-11-30) | `PRD.md` §1, §2, §3, §6 et §13 ; `GLOSSARY.md` (Inscription, Présence, Évaluation, Attestation, Certificat) ; `SOLUTION_DESIGN.md` §6 ; `functional-specs/ws-func-04-participants-and-tracking.md` |
+| Troisième exception voulue : retirer un absent | `PRD.md` §2 ; `AGENTS.md` § Conventions ; `functional-specs/ws-func-04-participants-and-tracking.md` § Qui fait quoi |
+| Q1 — retrouver une personne par numéro sans le réafficher ; par nom | `functional-specs/ws-func-04-participants-and-tracking.md` § Inscrire et retirer |
+| Q2 — NIF et CIN : 10 chiffres, uniques, NIF écrit 000-000-000-0 | `GLOSSARY.md` (NIF / CIN) ; `SOLUTION_DESIGN.md` §6 ; la paire WS-04 |
+| Q3 — quand inscrire : session planifiée ; terminée, l'administrateur ; annulée, personne | `functional-specs/ws-func-04-participants-and-tracking.md` § Qui fait quoi ; `PRD.md` §5 et §7 |
+| Q4, Q5 (remplacées) — rien à compléter ; retrait avec motif ; réinscription par l'administrateur | `functional-specs/ws-func-04-participants-and-tracking.md` § Inscrire et retirer |
+| Q6 — formulaire rapide, pas d'import | `functional-specs/ws-func-04-participants-and-tracking.md` § Inscrire et retirer |
+| Q7 — « Mes sessions » du formateur, noms seulement | `functional-specs/ws-func-04-participants-and-tracking.md` § Le formateur ; `functional-specs/ws-func-01-accounts-and-access.md` (menus) |
+| Q8 — l'écran « Participants » | `functional-specs/ws-func-04-participants-and-tracking.md` § L'écran « Participants » |
+| Q9 — « N inscrits sur M prévus » | `functional-specs/ws-func-04-participants-and-tracking.md` § Inscrire et retirer |
+| Q10 — correction de la fiche par l'administrateur | `functional-specs/ws-func-04-participants-and-tracking.md` § Participants |
+| E4-7 — masquage par le serveur, et dans l'historique | la paire WS-04 ; la paire WS-05 |
+| E4-9 — pas de chiffrement en base dans la V1 | `NFR.md` § Sécurité |
+| E4-10 — `enrollments` contre l'homonyme | `technical-specs/ws-tech-04-participants-and-tracking.md` § Données |
+| Décisions des user stories (US-018 à US-020) | la paire WS-04 ; pour l'historique, la paire WS-05 |
+

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T16:39:22Z
+updated: 2026-12-02T15:41:33Z
 ---
 
 # NFR.md — CUFDC
@@ -65,6 +65,7 @@ updated: 2026-11-30T16:39:22Z
 - **Déconnexion automatique** après 15 minutes d'inactivité.
 - **Traçabilité :** chaque modification et chaque suppression garde qui, quoi et quand.
 - **Hébergement :** sur les **serveurs de l'AAN**, gérés par le **service informatique de l'AAN**.
+- **Données personnelles en base :** le NIF, le CIN et le téléphone **ne sont pas chiffrés** dans la V1. Ils sont protégés par les droits, par le serveur qui les retire de ses réponses pour les autres rôles, par le masquage dans l'historique et par l'hébergement sur le réseau interne de l'AAN. À revoir si l'AAN l'exige (clôture de l'Epic 4, 2026-12-02).
 
 ## Utilisabilité et accessibilité
 
