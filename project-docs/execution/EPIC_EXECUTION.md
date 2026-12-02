@@ -2,8 +2,8 @@
 created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
-| US-020 | Participants du formateur | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-02T15:31:38Z
+| US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
+updated: 2026-12-02T15:41:33Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -96,19 +96,19 @@ Les demandes de formation, la planification des sessions, les horaires et le cal
 **Dossier :** `epic-004-participants-and-tracking/`
 **Workstream :** WS-04 Participants et suivi
 **Milestone GitHub :** « Epic 4 — Participants et suivi »
-**Statut :** 🟡 En cours — affinage confirmé le 2026-11-30 ; 3 user stories à faire
+**Statut :** ✅ Terminé — clos le 2026-12-02, voir [epic-004-closeout.md](epic-004-participants-and-tracking/epic-004-closeout.md)
 
-Les participants (internes à l'AAN ou externes) et leurs inscriptions dans une session : une personne inscrite est réputée présente, un absent est retiré avec un motif (`PRD.md` §6 « Participants et inscriptions »). Les notes, les évaluations, les attestations et les certificats sont hors de la V1 (décidé le 2026-11-30). **Objectif :** pour chaque session, on sait qui y a participé. Comportement et implémentation, une fois livrés : `functional-specs/ws-func-04-*.md` et `technical-specs/ws-tech-04-*.md`.
+Les participants (internes à l'AAN ou externes) et leurs inscriptions dans une session : une personne inscrite est réputée présente, un absent est retiré avec un motif (`PRD.md` §6 « Participants et inscriptions »). Les notes, les évaluations, les attestations et les certificats sont hors de la V1 (décidé le 2026-11-30). **Objectif :** pour chaque session, on sait qui y a participé. Comportement et implémentation : `functional-specs/ws-func-04-participants-and-tracking.md` et `technical-specs/ws-tech-04-participants-and-tracking.md`.
 
 **Ordre de construction :** US-018 d'abord ; puis US-019 et US-020 en parallèle.
 
-**Affinage :** [epic-004-refinement.md](epic-004-participants-and-tracking/epic-004-refinement.md) — confirmé le 2026-11-30 ; les constats, les questions ouvertes, les règles de l'Epic tant qu'il est ouvert, et le lot de user stories dans l'ordre de construction.
+**Affinage :** [epic-004-refinement.md](epic-004-participants-and-tracking/epic-004-refinement.md) — clos ; ses règles ont rejoint la paire WS-04, la paire WS-05, `PRD.md`, `GLOSSARY.md`, `SOLUTION_DESIGN.md`, `NFR.md` et `AGENTS.md`.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
-| US-020 | Participants du formateur | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
+| US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
 
 ---
 

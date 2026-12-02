@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T16:39:22Z
+updated: 2026-12-02T15:41:33Z
 ---
 
 # GLOSSARY.md — CUFDC
@@ -19,7 +19,7 @@ updated: 2026-11-30T16:39:22Z
 | **Secrétaire** | Rôle qui saisit les informations : formations, sessions, participants. Plusieurs personnes peuvent l'avoir |
 | **Coordonnateur** | Rôle qui valide les demandes de formation, planifie les sessions, voit tout, y compris les données personnelles des participants, et peut créer des comptes |
 | **Chef de service du CUFDC** | Rôle qui suit les formations, supervise cours et formateurs et organise les horaires. **Toujours un chef de service du CUFDC** : le chef du service qui demande une formation n'a pas accès à l'application |
-| **Formateur** | Rôle limité : il voit ses modules, leurs documents de cours et les noms de ses participants |
+| **Formateur** | Rôle limité : il voit ses modules, leurs documents de cours, ses sessions (celles où il a un créneau) et les seuls noms de leurs inscrits |
 | **Administrateur informatique** | La « sentinelle » : crée, désactive et débloque les comptes, change les rôles, dépose les documents de cours, valide les demandes de correction, fait les sauvegardes |
 | **Direction du CUFDC** | Rôle qui consulte tout, sauf les données personnelles des participants. C'est la « personne autorisée » des premiers échanges |
 | **Participant** | Personne qui suit une formation. **N'est pas un utilisateur** : il n'a pas de compte et la secrétaire l'enregistre |

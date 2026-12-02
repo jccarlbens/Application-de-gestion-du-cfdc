@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T16:41:24Z
+updated: 2026-12-02T15:41:33Z
 ---
 
 # PLAN.md — CUFDC
@@ -28,7 +28,7 @@ updated: 2026-11-30T16:41:24Z
 | 1 | `epic-001-setup-and-access` — Epic 1 — Mise en place et accès | WS-01, WS-05 (journal) | Must | ✅ Terminé — clos le 2026-11-17, voir `execution/EPIC_EXECUTION.md` |
 | 2 | `epic-002-trainings-and-modules` — Epic 2 — Formations et modules | WS-02 | Must | ✅ Terminé — clos le 2026-11-23, voir `execution/EPIC_EXECUTION.md` |
 | 3 | `epic-003-requests-and-sessions` — Epic 3 — Demandes et planification | WS-03 | Must | ✅ Terminé — clos le 2026-11-30, voir `execution/EPIC_EXECUTION.md` |
-| 4 | `epic-004-participants-and-tracking` — Epic 4 — Participants et suivi | WS-04 | Must | 🟡 En cours — affiné le 2026-11-30, US-018 à US-020 |
+| 4 | `epic-004-participants-and-tracking` — Epic 4 — Participants et suivi | WS-04 | Must | ✅ Terminé — clos le 2026-12-02, voir `execution/EPIC_EXECUTION.md` |
 | 5 | `epic-005-corrections` | WS-05 | Must | ⏳ Pas démarré |
 | 6 | `epic-006-overview-search-export` | WS-06 | Must | ⏳ Pas démarré |
 | 7 | `epic-007-pre-production-security` — Epic 7 — Sécurité avant la mise en service | WS-01 | Must (US-008 : Should) | ⏳ Pas démarré |
@@ -84,21 +84,21 @@ A livré le catalogue (domaines et sous-domaines, formations), les modules et le
 ### `epic-003-requests-and-sessions` — Must — ✅ clos le 2026-11-30
 A livré les demandes de formation (en attente, validées ou refusées), les sessions (planifiées, reportées, annulées), leurs horaires en créneaux, le calendrier par mois et les prochains créneaux du formateur dans « Mes modules ». Bilan : `execution/epic-003-requests-and-sessions/epic-003-closeout.md` ; comportement : `functional-specs/ws-func-03-requests-and-planning.md`.
 
-### `epic-004-participants-and-tracking` — Must — ⏳ créé le 2026-11-30
-Livre les participants et leurs inscriptions aux sessions : une personne inscrite est réputée présente, un absent est retiré avec un motif. Les notes et les attestations sont hors de la V1 (2026-11-30). **Objectif :** pour chaque session, on sait qui y a participé.
+### `epic-004-participants-and-tracking` — Must — ✅ clos le 2026-12-02
+A livré les participants et leurs inscriptions (inscrit = présent ; un absent est retiré avec un motif), l'écran « Participants » et « Mes sessions » du formateur. Les notes et les attestations sont hors de la V1. Bilan : `execution/epic-004-participants-and-tracking/epic-004-closeout.md` ; comportement : `functional-specs/ws-func-04-participants-and-tracking.md`.
 
 ### `epic-005-corrections` — Must
 Livre les demandes de correction et leur validation par l'administrateur, avec l'historique visible. **Objectif :** une erreur se corrige sans jamais effacer de trace.
 
 ### `epic-006-overview-search-export` — Must
-Livre la vue d'ensemble de l'unité, la recherche et l'export Excel et PDF. **Objectif :** retrouver l'historique d'une formation ou d'un participant en moins de 2 minutes, et sortir un bilan pour la direction.
+Livre la vue d'ensemble de l'unité, la recherche (par formation et par période ; un participant se retrouve déjà par son nom ou son numéro depuis l'Epic 4) et l'export Excel et PDF. **Objectif :** retrouver l'historique d'une formation ou d'un participant en moins de 2 minutes, et sortir un bilan pour la direction.
 
 ### `epic-007-pre-production-security` — Must (US-008 : Should)
 Livre la double authentification par email (US-005), le mot de passe oublié (US-006) et, si le budget et les opérateurs le permettent, la double authentification par SMS (US-008). Ces trois user stories viennent de l'Epic 1. **Objectif :** l'accès est assez sûr pour recevoir les vraies données de l'AAN ; rien ne passe en production avant.
 
 ## Prochaines étapes immédiates
 
-> 1. Affiner puis construire US-018 (inscrire des participants), première user story de l'Epic 4.
+> 1. Créer puis affiner l'Epic 5, demandes de correction (`epic-005-corrections`, WS-05).
 2. Poser au service informatique de l'AAN les questions Q1 et Q3 de `SOLUTION_DESIGN.md` §15 (Docker, système des serveurs, sortie vers internet) : leurs réponses conditionnent l'Epic 7 et la mise en service.
 3. Ne pas mettre en service avant la fin de l'Epic 7 (double authentification par email et mot de passe oublié).
 

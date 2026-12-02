@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T16:39:22Z
+updated: 2026-12-02T15:41:33Z
 ---
 
 # PRD.md — CUFDC
@@ -174,7 +174,9 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Enregistrer un participant | Le service demandeur a fourni sa liste ; la secrétaire saisit nom, prénom, NIF et/ou CIN, fonction, service ou entreprise, téléphone | Le participant existe, interne à l'AAN ou externe, et il est inscrit à la session |
+| Enregistrer un participant | Le service demandeur a fourni sa liste ; la secrétaire saisit nom, prénom, NIF et/ou CIN, fonction, service ou entreprise, téléphone (facultatif, avec son pays) | Le participant existe, interne à l'AAN ou externe, et il est inscrit à la session |
+| Retrouver et consulter un participant | Un utilisateur (sauf le formateur) cherche par nom ou par NIF / CIN | La liste des participants, et la fiche d'une personne avec ses sessions ; les numéros pour le coordonnateur et l'administrateur seulement |
+| Voir ses sessions | Le formateur ouvre « Mes sessions » | Les sessions où il a un créneau, et les seuls noms des inscrits |
 | Retirer un inscrit absent | La personne n'est pas venue | Elle est retirée de la session, avec un motif, et ne compte plus parmi les présents ; l'historique garde l'inscription et le retrait |
 
 **Corrections**
@@ -189,7 +191,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
 | Voir la vue d'ensemble de l'unité | Le coordonnateur, un chef de service ou la direction l'ouvre | Le calendrier des sessions, les demandes en attente, le nombre de personnes formées par période |
-| Rechercher | Un utilisateur indique un participant, une formation ou une période | Les résultats correspondants, dont l'historique de formation d'un participant |
+| Rechercher | Un utilisateur indique un participant, une formation ou une période | Les résultats correspondants, dont l'historique de formation d'un participant. Un participant se retrouve déjà par son nom ou son numéro, avec ses sessions (Epic 4) ; la recherche par formation et par période vient avec l'Epic 6 |
 | Exporter | Un utilisateur choisit une liste ou un bilan | Un fichier **Excel** ou **PDF**, au choix |
 
 **Notifications.** L'application n'envoie des emails ou des SMS que pour l'**accès** : le lien pour choisir son premier mot de passe à la création d'un compte, le mot de passe oublié et la double authentification. Il n'y a pas d'autre notification dans la V1 : l'information circule de vive voix, comme aujourd'hui.
