@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { CorrectionButton } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import { fetchTrainings, trainingOptions } from '../../../entities/training'
 import {
@@ -14,7 +15,7 @@ import {
   type TrainingRequest,
   type TrainingRequestInput,
 } from '../../../entities/training-request'
-import { canAdjustRequest, canDecideRequest, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
+import { canAdjustRequest, canDecideRequest, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
@@ -231,6 +232,12 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       {mode === 'decide' && <DecisionForm request={r} onDone={() => setMode('view')} />}
       {mode === 'adjust' && <AdjustForm request={r} onDone={() => setMode('view')} />}
       <RequestSessions request={r} viewer={viewer} />
+      {canRequestCorrection(viewer.roles) && (
+        <CorrectionButton
+          options={[{ type: 'training_request', id: r.id, label: `La demande du service « ${r.requestingService} »` }]}
+          subject={{ type: 'training_requests', id: r.id }}
+        />
+      )}
       <HistoryPanel subjectType="training_requests" subjectId={r.id} emptyText="Aucune entrée au journal." />
     </>
   )

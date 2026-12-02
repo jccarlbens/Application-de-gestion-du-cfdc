@@ -103,6 +103,7 @@ class ParticipantRecordResponse(ParticipantResponse):
 
 
 class MySlotResponse(BaseModel):
+    id: UUID | None = None
     day: date
     starts_at: time
     ends_at: time
@@ -114,6 +115,8 @@ class EnrolledNameResponse(BaseModel):
 
     first_name: str
     last_name: str
+    # L'inscription, pour la viser dans une demande de correction (US-021).
+    enrollment_id: UUID | None = None
 
 
 class MySessionResponse(BaseModel):

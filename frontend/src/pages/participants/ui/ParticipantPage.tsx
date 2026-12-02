@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { CorrectionButton } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import {
   ParticipantFields,
@@ -14,7 +15,7 @@ import {
   type ParticipantRecord,
 } from '../../../entities/participant'
 import { SessionStatusBadge, formatPeriod } from '../../../entities/training-session'
-import { canSeeCatalogue, isAdmin, seesPersonalData, type Viewer } from '../../../entities/viewer'
+import { canRequestCorrection, canSeeCatalogue, isAdmin, seesPersonalData, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
@@ -124,6 +125,9 @@ function Details({ id, viewer }: { id: string; viewer: Viewer }) {
           </ul>
         )}
       </section>
+      {canRequestCorrection(viewer.roles) && (
+        <CorrectionButton options={[{ type: 'participant', id, label: `La fiche de ${fullName(p)}` }]} subject={{ type: 'participants', id }} />
+      )}
       <HistoryPanel subjectType="participants" subjectId={id} emptyText="Aucune entrée au journal." />
     </>
   )

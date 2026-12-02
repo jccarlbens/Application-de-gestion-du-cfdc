@@ -216,7 +216,7 @@ class DalParticipant:
                 .where(ModuleModel.trainer_id == trainer_id, SessionSlotModel.session_id.in_(session_ids))
                 .order_by(SessionSlotModel.day, SessionSlotModel.starts_at)
             )
-            return [EntMySlot(s.session_id, s.day, s.starts_at, s.ends_at, title) for s, title in rows]
+            return [EntMySlot(s.session_id, s.day, s.starts_at, s.ends_at, title, s.id) for s, title in rows]
 
     def enrolled_names(self, session_ids: list[uuid.UUID]) -> list[EntEnrolledName]:
         """Le prénom et le nom des inscrits actifs, par nom ; rien d'autre ne sort."""
@@ -224,12 +224,12 @@ class DalParticipant:
             return []
         with self._sessions() as session:
             rows = session.execute(
-                select(EnrollmentModel.session_id, ParticipantModel.first_name, ParticipantModel.last_name)
+                select(EnrollmentModel.session_id, ParticipantModel.first_name, ParticipantModel.last_name, EnrollmentModel.id)
                 .join(ParticipantModel, ParticipantModel.id == EnrollmentModel.participant_id)
                 .where(EnrollmentModel.session_id.in_(session_ids), EnrollmentModel.withdrawn_at.is_(None))
                 .order_by(ParticipantModel.last_name, ParticipantModel.first_name)
             )
-            return [EntEnrolledName(sid, first, last) for sid, first, last in rows]
+            return [EntEnrolledName(sid, first, last, eid) for sid, first, last, eid in rows]
 
     def update(self, participant_id: uuid.UUID, data: EntParticipantInput, search_key: str) -> EntParticipant:
         """Une correction ordinaire, champ par champ, que le journal voit."""

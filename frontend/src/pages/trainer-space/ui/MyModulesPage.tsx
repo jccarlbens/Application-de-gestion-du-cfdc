@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { CorrectionButton } from '../../../entities/correction'
 import { downloadUrl, formatDay, formatSize } from '../../../entities/document'
 import { fetchMyModules, type MyTraining } from '../../../entities/training'
 import { fetchMySlots, formatDayLong, formatTime, type TrainerSlot } from '../../../entities/training-session'
@@ -61,6 +62,11 @@ function TrainingCard({ training, slots }: { training: MyTraining; slots: Traine
               </ul>
             )}
             <UpcomingSlots title={module.title} slots={slots?.filter((slot) => slot.moduleId === module.id)} />
+            <CorrectionButton
+              compact
+              options={[{ type: 'module', id: module.id, label: `Le module « ${module.title} »` }]}
+              subject={{ type: 'trainings', id: training.id }}
+            />
           </li>
         ))}
       </ol>

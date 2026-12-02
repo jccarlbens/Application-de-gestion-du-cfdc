@@ -86,3 +86,8 @@ export function canEnroll(roles: readonly Role[]): boolean {
 export function seesPersonalData(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'coordinator' || role === 'it_admin')
 }
+
+/** Demander une correction (US-021) ; l'administrateur corrige directement. */
+export function canRequestCorrection(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'secretary' || role === 'coordinator' || role === 'service_head' || role === 'trainer')
+}

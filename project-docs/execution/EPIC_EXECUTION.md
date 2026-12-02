@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-02T16:03:01Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -109,6 +109,27 @@ Les participants (internes à l'AAN ou externes) et leurs inscriptions dans une 
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
+
+---
+
+## Epic 5 — Demandes de correction
+
+**Dossier :** `epic-005-corrections/`
+**Workstream :** WS-05 Corrections et traçabilité
+**Milestone GitHub :** « Epic 5 — Demandes de correction »
+**Statut :** 🟡 En cours — affinage confirmé le 2026-12-02 ; 3 user stories à faire
+
+Les demandes de modification ou de suppression d'une information enregistrée, et leur validation par l'administrateur informatique, avec l'historique visible (`PRD.md` §6 « Corrections », §7). **Objectif :** une erreur se corrige sans jamais effacer de trace. Le journal des modifications existe depuis l'Epic 1 (US-003) ; cet Epic ajoute la demande et sa validation. Comportement et implémentation : `functional-specs/ws-func-05-traceability.md` et `technical-specs/ws-tech-05-traceability.md`, à compléter.
+
+**Ordre de construction :** US-021 d'abord ; puis US-022 et US-023 en parallèle (le lien entre une suppression et une demande se branche en dernier).
+
+**Affinage :** [epic-005-refinement.md](epic-005-corrections/epic-005-refinement.md) — confirmé le 2026-12-02 ; les constats, les questions ouvertes, les règles de l'Epic tant qu'il est ouvert, et le lot de user stories dans l'ordre de construction.
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| US-021 | Demander une correction | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-021.md](epic-005-corrections/US-021.md) |
+| US-022 | Traiter les demandes de correction | 🔲 À faire | [US-022.md](epic-005-corrections/US-022.md) |
+| US-023 | Supprimer une fiche | 🔲 À faire | [US-023.md](epic-005-corrections/US-023.md) |
 
 ---
 

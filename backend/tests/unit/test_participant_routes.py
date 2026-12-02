@@ -17,6 +17,9 @@ from tests.unit.fakes import actor
 from tests.unit.test_bll_participant import PERSON, TODAY, NOW, FakeParticipants, FakeSessions, _session
 
 
+ENROLLMENT, SLOT = uuid.uuid4(), uuid.uuid4()
+
+
 @pytest.fixture
 def client():
     planned = _session()
@@ -48,8 +51,8 @@ def test_my_sessions_sends_only_first_and_last_names() -> None:
 
     class OnlyMySessions:
         def my_sessions(self, actor):
-            return [(session, [EntMySlot(session.id, date(2026, 12, 1), time(8), time(12), "Vitesses")],
-                     [EntEnrolledName(session.id, "Marie", "Joseph")])]
+            return [(session, [EntMySlot(session.id, date(2026, 12, 1), time(8), time(12), "Vitesses", SLOT)],
+                     [EntEnrolledName(session.id, "Marie", "Joseph", ENROLLMENT)])]
 
     app.dependency_overrides[get_bll_participant] = lambda: OnlyMySessions()
     app.dependency_overrides[get_current_actor] = lambda: actor(Role.TRAINER)
@@ -57,6 +60,7 @@ def test_my_sessions_sends_only_first_and_last_names() -> None:
         [item] = TestClient(app).get("/api/v1/me/sessions").json()
     finally:
         app.dependency_overrides.clear()
-    assert item["participants"] == [{"first_name": "Marie", "last_name": "Joseph"}]
-    assert item["slots"] == [{"day": "2026-12-01", "starts_at": "08:00:00", "ends_at": "12:00:00", "module_title": "Vitesses"}]
+    # Le prénom, le nom, et l'identifiant de l'inscription (pour une demande de correction, US-021) : rien d'autre.
+    assert item["participants"] == [{"first_name": "Marie", "last_name": "Joseph", "enrollment_id": str(ENROLLMENT)}]
+    assert item["slots"] == [{"id": str(SLOT), "day": "2026-12-01", "starts_at": "08:00:00", "ends_at": "12:00:00", "module_title": "Vitesses"}]
     assert item["session"]["id"] == str(session.id) and uuid.UUID(item["session"]["id"])

@@ -216,6 +216,23 @@ function describeParticipant(entry: HistoryEntry): EntryDescription | null {
   return fields.length ? { text: `Fiche corrigée : ${fields.join(', ')}`, needsDetails: true } : null
 }
 
+const CORRECTION_STATUS: Record<string, string> = {
+  cancelled: 'annulée', corrected: 'validée (corrigée)', refused: 'refusée',
+}
+
+/** Une demande de correction (US-021), sous la fiche visée : le fait, sans
+ *  le texte, qui n'arrive en clair qu'au coordonnateur et à l'administrateur. */
+function describeCorrection(entry: HistoryEntry): EntryDescription | null {
+  const kind = entry.after?.kind === 'deletion' ? 'Suppression' : 'Correction'
+  const label = String(entry.after?.target_label ?? '')
+  if (entry.action === 'create') return { text: `${kind} demandée : ${label}`, needsDetails: false }
+  const status = String(entry.after?.status ?? '')
+  if (entry.action === 'update' && CORRECTION_STATUS[status]) {
+    return { text: `Demande de ${kind.toLowerCase()} ${CORRECTION_STATUS[status]} : ${label}`, needsDetails: false }
+  }
+  return null
+}
+
 function describeNamed(entry: HistoryEntry, kind: 'Domaine' | 'Sous-domaine'): EntryDescription | null {
   const name = String(entry.after?.name ?? '')
   if (entry.action === 'create') return { text: `${kind} créé : « ${name} »`, needsDetails: false }
@@ -241,6 +258,7 @@ export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string
   else if (entry.tableName === 'session_slots') description = describeSlot(entry, names)
   else if (entry.tableName === 'enrollments') description = describeEnrollment(entry, names)
   else if (entry.tableName === 'participants') description = describeParticipant(entry)
+  else if (entry.tableName === 'correction_requests') description = describeCorrection(entry)
   else if (entry.tableName === 'domains') description = describeNamed(entry, 'Domaine')
   else if (entry.tableName === 'subdomains') description = describeNamed(entry, 'Sous-domaine')
   if (description) return description

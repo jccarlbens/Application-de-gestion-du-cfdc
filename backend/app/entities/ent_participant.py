@@ -82,6 +82,8 @@ class EntMySlot:
     starts_at: time
     ends_at: time
     module_title: str
+    # Pour viser ce créneau dans une demande de correction (US-021).
+    id: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -91,3 +93,5 @@ class EntEnrolledName:
     session_id: UUID
     first_name: str
     last_name: str
+    # Pour viser cette inscription dans une demande de correction (US-021).
+    enrollment_id: UUID | None = None

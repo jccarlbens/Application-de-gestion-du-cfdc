@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-02T15:24:08Z
+updated: 2026-12-02T16:03:01Z
 ---
 
 # backend — API de l'application CUFDC
@@ -95,6 +95,9 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/participants/{id}` | La fiche, qui l'a enregistrée, et ses sessions (inscriptions actives), les plus récentes d'abord (tous sauf le formateur) |
 | `PUT /api/v1/participants/{id}` | Corrige la fiche, avec les règles de l'inscription (administrateur) |
 | `GET /api/v1/me/sessions` | Les sessions non annulées où le formateur connecté a un créneau d'un module dont il est le formateur actuel : à venir ou en cours, puis terminées depuis 30 jours ; ses créneaux, et des inscrits le prénom et le nom seulement (formateur) |
+| `POST /api/v1/correction-requests` | Demande une correction : `target_type` (`training`, `module`, `training_request`, `training_session`, `session_slot`, `participant`, `enrollment`), `target_id`, `kind` (`modification`, `deletion`), `text` (2 000) ; le formateur ne vise que ses modules et ses sessions (secrétaire, coordonnateur, chef de service, formateur) |
+| `GET /api/v1/me/correction-requests` | Les demandes de la personne connectée, les plus récentes d'abord (mêmes rôles) |
+| `POST /api/v1/correction-requests/{id}/cancel` | L'auteur annule sa demande en attente (mêmes rôles) |
 | `GET /api/v1/participants/search?q=` | Jusqu'à 10 personnes dont le nom ou le prénom contient `q` (2 lettres au moins, sans accents ni majuscules) (mêmes rôles) |
 | `GET /docs` | Documentation interactive de l'API |
 

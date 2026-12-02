@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react'
-import { SectionPage } from '../../src/pages/section'
+import { SectionPage } from '../../src/pages/home'
 import { json, me, renderApp } from './renderApp'
 
 afterEach(() => {

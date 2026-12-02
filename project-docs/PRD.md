@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-02T15:50:26Z
 ---
 
 # PRD.md — CUFDC
@@ -60,7 +60,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 
 **Qui obtient l'accès.** Seules les personnes autorisées accèdent à l'application. Ce sont l'administrateur informatique et le coordonnateur qui donnent l'autorisation.
 
-**Qui peut modifier ou supprimer.** Une information déjà enregistrée ne se modifie ou ne se supprime que **par l'intermédiaire de l'administrateur informatique**, y compris quand la demande vient de la secrétaire, du coordonnateur ou d'un chef de service. La personne fait une **demande de modification ou de suppression dans l'application**, et l'administrateur informatique la valide.
+**Qui peut modifier ou supprimer.** Une information déjà enregistrée ne se modifie ou ne se supprime que **par l'intermédiaire de l'administrateur informatique**, y compris quand la demande vient de la secrétaire, du coordonnateur ou d'un chef de service. La personne fait une **demande de modification ou de suppression dans l'application**, et l'administrateur informatique la valide. **L'administrateur, qui valide, corrige aussi directement** ; chacune de ses corrections est journalisée (affinage de l'Epic 5, 2026-12-02).
 
 **Trois exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; le coordonnateur **reporte ou annule une session** (affinage de l'Epic 3, 2026-11-23) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30). Chaque changement reste journalisé et visible dans l'historique.
 
@@ -184,7 +184,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
 | Demander une modification ou une suppression | Un utilisateur repère une erreur dans une information déjà enregistrée | Une demande en attente pour l'admin |
-| Valider ou refuser une demande de correction | L'admin examine la demande | L'information est corrigée ou supprimée, ou la demande est refusée |
+| Valider ou refuser une demande de correction | L'admin examine la demande | L'information est corrigée ou supprimée, ou la demande est refusée avec un motif. **Supprimer** masque la fiche (qui, quand, pourquoi) sans jamais l'effacer, et seulement si rien n'en dépend |
 
 **Consultation**
 

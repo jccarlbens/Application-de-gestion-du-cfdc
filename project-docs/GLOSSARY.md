@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-02T15:50:26Z
 ---
 
 # GLOSSARY.md — CUFDC
@@ -85,6 +85,7 @@ updated: 2026-12-02T15:41:33Z
 | **Attestation** | Preuve de participation, remise aux participants présents. Produite et suivie **hors de l'application** dans la V1 (décidé le 2026-11-30) |
 | **Certificat** | Document remis en plus de l'attestation, **sur demande**. Produit et suivi **hors de l'application** dans la V1 (décidé le 2026-11-30) |
 | **Demande de correction** | Demande, faite dans l'application, de modifier ou de supprimer une information déjà enregistrée. Seul l'administrateur la valide. **À ne pas confondre avec une demande de formation** |
+| **Fiche supprimée** | Une fiche que l'administrateur a supprimée : elle disparaît des listes, mais n'est jamais effacée ; on garde qui l'a supprimée, quand et pourquoi, et l'historique la montre. Seule une fiche dont rien ne dépend se supprime (décidé le 2026-12-02) |
 | **Données personnelles** | Le NIF, le CIN et le téléphone d'un participant. Visibles seulement du coordonnateur et de l'administrateur après saisie |
 | **NIF / CIN** | Numéro d'identification fiscale (10 chiffres, écrit 000-000-000-0) / carte d'identification nationale (10 chiffres, sans tiret). Au moins l'un des deux est obligatoire ; chacun est unique et sert à reconnaître une même personne d'une session à l'autre |
 | **Langage aéroportuaire** | *Termes à ajouter plus tard, fournis par l'utilisateur.* |

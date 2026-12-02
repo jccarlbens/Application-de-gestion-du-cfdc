@@ -128,8 +128,8 @@ def my_sessions(
     return [
         MySessionResponse(
             session=TrainingSessionResponse.from_entity(session, today),
-            slots=[MySlotResponse(day=s.day, starts_at=s.starts_at, ends_at=s.ends_at, module_title=s.module_title) for s in slots],
-            participants=[EnrolledNameResponse(first_name=n.first_name, last_name=n.last_name) for n in names],
+            slots=[MySlotResponse(id=s.id, day=s.day, starts_at=s.starts_at, ends_at=s.ends_at, module_title=s.module_title) for s in slots],
+            participants=[EnrolledNameResponse(first_name=n.first_name, last_name=n.last_name, enrollment_id=n.enrollment_id) for n in names],
         )
         for session, slots, names in bll.my_sessions(actor)
     ]

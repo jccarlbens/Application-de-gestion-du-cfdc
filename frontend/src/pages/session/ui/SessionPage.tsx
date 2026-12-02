@@ -1,19 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { CorrectionButton, type CorrectionOption } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
-import { fetchEnrollments, fullName } from '../../../entities/participant'
+import { activeEnrollments, fetchEnrollments, fullName } from '../../../entities/participant'
 import { fetchModules } from '../../../entities/training'
 import {
   SessionStatusBadge,
   cancelTrainingSession,
+  fetchSessionSlots,
   fetchTrainingSession,
+  formatDayLong,
   formatPeriod,
+  formatTime,
   rescheduleTrainingSession,
   restoreTrainingSession,
   type TrainingSession,
 } from '../../../entities/training-session'
-import { canPlanSession, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
+import { canPlanSession, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
@@ -108,6 +112,23 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** « Demander une correction » : la session, un de ses créneaux ou un inscrit (US-021). */
+function SessionCorrection({ session }: { session: TrainingSession }) {
+  const slots = useQuery({ queryKey: ['session-slots', session.id], queryFn: () => fetchSessionSlots(session.id) })
+  const enrollments = useQuery({ queryKey: ['enrollments', session.id], queryFn: () => fetchEnrollments(session.id) })
+  const options: CorrectionOption[] = [
+    { type: 'training_session', id: session.id, label: 'La session' },
+    ...(slots.data ?? []).map((slot) => ({
+      type: 'session_slot' as const, id: slot.id,
+      label: `Le créneau du ${formatDayLong(slot.day)}, ${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`,
+    })),
+    ...activeEnrollments(enrollments.data ?? []).map((e) => ({
+      type: 'enrollment' as const, id: e.id, label: `L'inscription de ${fullName(e.participant)}`,
+    })),
+  ]
+  return <CorrectionButton options={options} subject={{ type: 'training_sessions', id: session.id }} />
+}
+
 function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const location = useLocation()
   const apply = useApply(id)
@@ -182,6 +203,7 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       {mode === 'cancel' && <CancelForm session={s} onDone={() => setMode('view')} />}
       <HoursSection session={s} viewer={viewer} />
       <ParticipantsSection session={s} viewer={viewer} />
+      {canRequestCorrection(viewer.roles) && <SessionCorrection session={s} />}
       <HistoryPanel subjectType="training_sessions" subjectId={s.id} emptyText="Aucune entrée au journal." names={names} />
     </>
   )
