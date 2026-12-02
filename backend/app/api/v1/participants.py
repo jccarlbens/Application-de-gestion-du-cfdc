@@ -6,7 +6,10 @@ from app.api.v1.dto.dto_participant import (
     EnrollmentResponse,
     EnrollRequest,
     LookupRequest,
+    EnrolledNameResponse,
     LookupResponse,
+    MySessionResponse,
+    MySlotResponse,
     ParticipantInput,
     ParticipantPageResponse,
     ParticipantRecordResponse,
@@ -114,3 +117,19 @@ def correct_participant(
     bll: BllParticipant = Depends(get_bll_participant),
 ):
     return ParticipantResponse.from_entity(bll.correct(actor, participant_id, body.model_dump()))
+
+
+@router.get("/me/sessions", response_model=list[MySessionResponse])
+def my_sessions(
+    actor: EntActor = Depends(require_roles(Role.TRAINER)),
+    bll: BllParticipant = Depends(get_bll_participant),
+):
+    today = local_today()
+    return [
+        MySessionResponse(
+            session=TrainingSessionResponse.from_entity(session, today),
+            slots=[MySlotResponse(day=s.day, starts_at=s.starts_at, ends_at=s.ends_at, module_title=s.module_title) for s in slots],
+            participants=[EnrolledNameResponse(first_name=n.first_name, last_name=n.last_name) for n in names],
+        )
+        for session, slots, names in bll.my_sessions(actor)
+    ]

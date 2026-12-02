@@ -14,6 +14,7 @@ const EVERYONE_BUT_TRAINER: Role[] = ['secretary', 'coordinator', 'service_head'
 export const MENU: readonly MenuItem[] = [
   { key: 'formations', label: 'Formations', path: '/formations', roles: EVERYONE_BUT_TRAINER },
   { key: 'mes-modules', label: 'Mes modules', path: '/mes-modules', roles: ['trainer'] },
+  { key: 'mes-sessions', label: 'Mes sessions', path: '/mes-sessions', roles: ['trainer'] },
   { key: 'demandes', label: 'Demandes de formation', path: '/demandes', roles: EVERYONE_BUT_TRAINER },
   { key: 'sessions', label: 'Sessions et calendrier', path: '/sessions', roles: EVERYONE_BUT_TRAINER },
   { key: 'participants', label: 'Participants', path: '/participants', roles: EVERYONE_BUT_TRAINER },

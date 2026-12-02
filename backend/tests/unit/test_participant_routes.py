@@ -1,5 +1,8 @@
-"""Les routes des participants (US-018, US-019) : les réponses passent par
+"""Les routes des participants (US-018 à US-020) : les réponses passent par
 les DTO, et les données personnelles restent nulles pour la secrétaire."""
+
+import uuid
+from datetime import date, time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7,6 +10,7 @@ from fastapi.testclient import TestClient
 from app.api.v1.participants import get_bll_participant
 from app.api.v1.security import get_current_actor
 from app.bll.bll_participant import BllParticipant
+from app.entities.ent_participant import EntEnrolledName, EntMySlot
 from app.entities.ent_user import Role
 from app.main import app
 from tests.unit.fakes import actor
@@ -37,3 +41,22 @@ def test_the_list_the_record_and_the_correction_answer(client) -> None:
     who["actor"] = actor(Role.IT_ADMIN)
     fixed = http.put(f"/api/v1/participants/{person.id}", json={**PERSON, "job_title": "Cheffe"}).json()
     assert fixed["job_title"] == "Cheffe" and fixed["nif"] == "0012345678"
+
+
+def test_my_sessions_sends_only_first_and_last_names() -> None:
+    session = _session()
+
+    class OnlyMySessions:
+        def my_sessions(self, actor):
+            return [(session, [EntMySlot(session.id, date(2026, 12, 1), time(8), time(12), "Vitesses")],
+                     [EntEnrolledName(session.id, "Marie", "Joseph")])]
+
+    app.dependency_overrides[get_bll_participant] = lambda: OnlyMySessions()
+    app.dependency_overrides[get_current_actor] = lambda: actor(Role.TRAINER)
+    try:
+        [item] = TestClient(app).get("/api/v1/me/sessions").json()
+    finally:
+        app.dependency_overrides.clear()
+    assert item["participants"] == [{"first_name": "Marie", "last_name": "Joseph"}]
+    assert item["slots"] == [{"day": "2026-12-01", "starts_at": "08:00:00", "ends_at": "12:00:00", "module_title": "Vitesses"}]
+    assert item["session"]["id"] == str(session.id) and uuid.UUID(item["session"]["id"])

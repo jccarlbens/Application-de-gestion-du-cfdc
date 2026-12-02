@@ -1,5 +1,5 @@
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import date, datetime, time
 from uuid import UUID
 
 
@@ -71,3 +71,23 @@ class EntParticipantRecord:
 
     participant: EntParticipant
     created_by_name: str
+
+
+@dataclass(frozen=True)
+class EntMySlot:
+    """Un créneau du formateur dans une de ses sessions (US-020)."""
+
+    session_id: UUID
+    day: date
+    starts_at: time
+    ends_at: time
+    module_title: str
+
+
+@dataclass(frozen=True)
+class EntEnrolledName:
+    """Ce que le formateur voit d'un inscrit : son prénom et son nom, rien d'autre (PRD.md §7)."""
+
+    session_id: UUID
+    first_name: str
+    last_name: str

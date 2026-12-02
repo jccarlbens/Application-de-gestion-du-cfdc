@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-11-30T15:49:33Z
+updated: 2026-12-02T15:24:08Z
 ---
 
 # WS-03 — Demandes et planification : implémentation
@@ -94,7 +94,7 @@ updated: 2026-11-30T15:49:33Z
     - créneaux (`model/slot.ts`) : `formatTime`, `formatDayLong`, `slotsByDay`, `QUARTER_HOURS` ;
     - calendrier (`model/calendar.ts`) : `monthGrid` (semaines du lundi au dimanche), `shiftMonth`, `parseMonth`, `sessionsOn`, `statusesFor`, `MAX_PER_DAY` ;
   - `entities/viewer` : `canAdjustRequest`, `canDecideRequest`, `canPlanSession`, `canArrangeHours`.
-- **Pages :** `requests`, `request-new`, `request` (avec ses sessions), `sessions` (le calendrier), `session-new`, `session` (avec `HoursSection`) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` montre les prochains créneaux.
+- **Pages :** `requests`, `request-new`, `request` (avec ses sessions), `sessions` (le calendrier), `session-new`, `session` (avec `HoursSection`) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` (devenu `trainer-space` à US-020) montre les prochains créneaux.
 - **Le calendrier** demande les sessions de **toute la grille**, jours des mois voisins compris, et garde le mois dans l'adresse (`?mois=AAAA-MM`). Sur téléphone, la grille est masquée par CSS (`md:`) au profit de la liste du mois.
 - **`shared/api.apiDelete`** sert au retrait d'un créneau.
 - **Majuscule d'un jour :** `first-letter:uppercase`, pas `capitalize` (qui écrivait « Mercredi 9 Décembre »). Elle ne s'applique qu'à un élément en bloc.

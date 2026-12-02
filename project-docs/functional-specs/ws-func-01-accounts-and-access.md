@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-12-02T15:24:08Z
 ---
 
 # WS-01 — Comptes et accès : comportement
@@ -72,6 +72,7 @@ Réservé à l'administrateur et au coordonnateur.
 |---|---|---|---|---|---|---|
 | Formations | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Mes modules | — | — | — | ✅ | — | — |
+| Mes sessions | — | — | — | ✅ | — | — |
 | Demandes de formation | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Sessions et calendrier | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Participants | ✅ | ✅ | ✅ | — | ✅ | ✅ |
@@ -80,7 +81,7 @@ Réservé à l'administrateur et au coordonnateur.
 | Comptes | — | ✅ | — | — | ✅ | — |
 | Vue d'ensemble | — | ✅ | ✅ | — | ✅ | ✅ |
 
-*Tableau validé le 2026-11-17 (US-007). Un Epic qui ajoute un écran le branche sur son menu ; s'il change un droit, il change ce tableau.*
+*Tableau validé le 2026-11-17 (US-007) ; « Mes sessions » ajouté le 2026-12-02 (US-020). Un Epic qui ajoute un écran le branche sur son menu ; s'il change un droit, il change ce tableau.*
 
 ## Le serveur de test
 

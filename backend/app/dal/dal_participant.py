@@ -7,7 +7,7 @@ session**. Le nom `enrollments` évite l'homonyme avec « session »."""
 
 import uuid
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, String, func, or_, select, text
 from sqlalchemy.exc import IntegrityError
@@ -15,11 +15,14 @@ from sqlalchemy.orm import Mapped, Session, aliased, mapped_column, sessionmaker
 
 from app.core.exceptions import DuplicateNameError, RecordNotFoundError
 from app.dal.dal_audit import AuditPolicy
-from app.dal.dal_training_session import TrainingSessionModel
+from app.dal.dal_training import ModuleModel
+from app.dal.dal_training_session import SessionSlotModel, TrainingSessionModel
 from app.dal.dal_user import UserModel
 from app.dal.database import Base, SessionLocal
 from app.entities.ent_participant import (
+    EntEnrolledName,
     EntEnrollment,
+    EntMySlot,
     EntParticipant,
     EntParticipantInput,
     EntParticipantRecord,
@@ -185,6 +188,48 @@ class DalParticipant:
                 select(EnrollmentModel.session_id)
                 .where(EnrollmentModel.participant_id == participant_id, EnrollmentModel.withdrawn_at.is_(None))
             ))
+
+    # --- « Mes sessions » du formateur (US-020) --------------------------------
+
+    def trainer_session_ids(self, trainer_id: uuid.UUID, ending_from: date) -> list[uuid.UUID]:
+        """Les sessions non annulées, finissant à partir de `ending_from`, où ce
+        compte a un créneau d'un module dont il est le formateur actuel."""
+        with self._sessions() as session:
+            return list(session.scalars(
+                select(SessionSlotModel.session_id).distinct()
+                .join(ModuleModel, ModuleModel.id == SessionSlotModel.module_id)
+                .join(TrainingSessionModel, TrainingSessionModel.id == SessionSlotModel.session_id)
+                .where(
+                    ModuleModel.trainer_id == trainer_id,
+                    TrainingSessionModel.status != "cancelled",
+                    TrainingSessionModel.ends_on >= ending_from,
+                )
+            ))
+
+    def trainer_slots(self, trainer_id: uuid.UUID, session_ids: list[uuid.UUID]) -> list[EntMySlot]:
+        if not session_ids:
+            return []
+        with self._sessions() as session:
+            rows = session.execute(
+                select(SessionSlotModel, ModuleModel.title)
+                .join(ModuleModel, ModuleModel.id == SessionSlotModel.module_id)
+                .where(ModuleModel.trainer_id == trainer_id, SessionSlotModel.session_id.in_(session_ids))
+                .order_by(SessionSlotModel.day, SessionSlotModel.starts_at)
+            )
+            return [EntMySlot(s.session_id, s.day, s.starts_at, s.ends_at, title) for s, title in rows]
+
+    def enrolled_names(self, session_ids: list[uuid.UUID]) -> list[EntEnrolledName]:
+        """Le prénom et le nom des inscrits actifs, par nom ; rien d'autre ne sort."""
+        if not session_ids:
+            return []
+        with self._sessions() as session:
+            rows = session.execute(
+                select(EnrollmentModel.session_id, ParticipantModel.first_name, ParticipantModel.last_name)
+                .join(ParticipantModel, ParticipantModel.id == EnrollmentModel.participant_id)
+                .where(EnrollmentModel.session_id.in_(session_ids), EnrollmentModel.withdrawn_at.is_(None))
+                .order_by(ParticipantModel.last_name, ParticipantModel.first_name)
+            )
+            return [EntEnrolledName(sid, first, last) for sid, first, last in rows]
 
     def update(self, participant_id: uuid.UUID, data: EntParticipantInput, search_key: str) -> EntParticipant:
         """Une correction ordinaire, champ par champ, que le journal voit."""

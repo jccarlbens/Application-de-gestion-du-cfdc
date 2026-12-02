@@ -4,12 +4,12 @@ import { MENU, menuFor } from '../../src/widgets/app-shell'
 const labels = (roles: Parameters<typeof menuFor>[0]) => menuFor(roles).map((item) => item.label)
 
 describe('menuFor', () => {
-  it("donne au formateur seulement « Mes modules »", () => {
-    expect(labels(['trainer'])).toEqual(['Mes modules'])
+  it("donne au formateur seulement « Mes modules » et « Mes sessions »", () => {
+    expect(labels(['trainer'])).toEqual(['Mes modules', 'Mes sessions'])
   })
 
-  it("donne à l'administrateur tout sauf « Mes modules »", () => {
-    expect(labels(['it_admin'])).toEqual(MENU.filter((m) => m.key !== 'mes-modules').map((m) => m.label))
+  it("donne à l'administrateur tout sauf les pages du formateur", () => {
+    expect(labels(['it_admin'])).toEqual(MENU.filter((m) => !['mes-modules', 'mes-sessions'].includes(m.key)).map((m) => m.label))
   })
 
   it('donne à la secrétaire les menus de consultation et de saisie, sans comptes ni vue d’ensemble', () => {
@@ -31,6 +31,7 @@ describe('menuFor', () => {
     expect(labels(['trainer', 'direction'])).toEqual([
       'Formations',
       'Mes modules',
+      'Mes sessions',
       'Demandes de formation',
       'Sessions et calendrier',
       'Participants',

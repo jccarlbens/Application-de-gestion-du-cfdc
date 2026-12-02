@@ -19,6 +19,7 @@ describe('HomePage', () => {
     expect(within(shortcuts).getAllByRole('link').map((l) => l.textContent)).toEqual([
       'Formations',
       'Mes modules',
+      'Mes sessions',
       'Demandes de formation',
       'Sessions et calendrier',
       'Participants',
@@ -26,10 +27,10 @@ describe('HomePage', () => {
     expect(await screen.findByText('Le serveur et la base de données répondent.')).toBeInTheDocument()
   })
 
-  it("le menu d'un formateur ne montre que « Mes modules »", async () => {
+  it("le menu d'un formateur ne montre que ses deux pages", async () => {
     renderApp(<HomePage />, { responses: { '/auth/me': () => json(me(['trainer'])), '/health': HEALTH } })
     const nav = await screen.findByRole('navigation', { name: 'Menu principal' })
-    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Accueil', 'Mes modules'])
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Accueil', 'Mes modules', 'Mes sessions'])
   })
 
   it("renvoie vers la connexion quand personne n'est connecté", async () => {

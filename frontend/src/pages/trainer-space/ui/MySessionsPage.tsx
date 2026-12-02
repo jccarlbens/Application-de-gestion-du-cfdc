@@ -1,0 +1,91 @@
+import { useQuery } from '@tanstack/react-query'
+import {
+  SessionStatusBadge,
+  fetchMySessions,
+  formatDayLong,
+  formatPeriod,
+  formatTime,
+  type MySession,
+} from '../../../entities/training-session'
+import { isTrainer } from '../../../entities/viewer'
+import { ApiError } from '../../../shared/api'
+import { AccessDenied } from '../../../shared/ui'
+import { AppShell } from '../../../widgets/app-shell'
+
+function SessionCard({ item }: { item: MySession }) {
+  const { session: s, slots, participants } = item
+  const count = participants.length
+  return (
+    <section aria-labelledby={`session-${s.id}`} className="mb-6 rounded-md border border-brand-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id={`session-${s.id}`} className="text-base font-semibold text-brand-900">
+          {s.trainingTitle}
+          {s.label && <span className="ml-2 font-normal text-brand-700">— {s.label}</span>}
+        </h2>
+        <SessionStatusBadge status={s.status} />
+      </div>
+      <p className="text-sm text-brand-700">{formatPeriod(s.startsOn, s.endsOn)}</p>
+      <h3 className="mt-3 text-sm font-medium text-brand-900">Mes créneaux</h3>
+      <ul className="space-y-0.5" aria-label={`Mes créneaux, ${s.trainingTitle}${s.label ? ` — ${s.label}` : ''}`}>
+        {slots.map((slot) => (
+          <li key={`${slot.day}-${slot.startsAt}`} className="text-sm text-brand-900 first-letter:uppercase">
+            {formatDayLong(slot.day)}, {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)} · {slot.moduleTitle}
+          </li>
+        ))}
+      </ul>
+      <h3 className="mt-3 text-sm font-medium text-brand-900">
+        {count === 0 ? 'Aucun inscrit pour l\'instant' : `${count} inscrit${count > 1 ? 's' : ''}`}
+      </h3>
+      {count > 0 && (
+        <ul className="mt-1 grid gap-x-4 sm:grid-cols-2" aria-label={`Inscrits, ${s.trainingTitle}${s.label ? ` — ${s.label}` : ''}`}>
+          {participants.map((p, i) => (
+            <li key={i} className="text-sm text-brand-900">
+              {p.lastName} {p.firstName}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function MySessions() {
+  const items = useQuery({ queryKey: ['my-sessions'], queryFn: fetchMySessions })
+  if (items.isPending) return <p className="text-brand-900">Chargement de vos sessions…</p>
+  if (items.isError) {
+    return (
+      <p role="alert" className="font-medium text-red-700">
+        {items.error instanceof ApiError ? items.error.message : 'Le serveur ne répond pas.'}
+      </p>
+    )
+  }
+  if (items.data.length === 0) {
+    return <p className="text-brand-900">Aucune session à venir ni terminée depuis 30 jours où vous avez un créneau.</p>
+  }
+  return (
+    <>
+      {items.data.map((item) => (
+        <SessionCard key={item.session.id} item={item} />
+      ))}
+    </>
+  )
+}
+
+/** « Mes sessions » (US-020) : les sessions où le formateur a un créneau, à
+ *  venir d'abord, puis terminées depuis 30 jours ; des inscrits, les noms seuls. */
+export function MySessionsPage() {
+  return (
+    <AppShell>
+      {(viewer) =>
+        isTrainer(viewer.roles) ? (
+          <div className="max-w-3xl">
+            <h1 className="mb-6 text-lg font-semibold text-brand-900">Mes sessions</h1>
+            <MySessions />
+          </div>
+        ) : (
+          <AccessDenied />
+        )
+      }
+    </AppShell>
+  )
+}

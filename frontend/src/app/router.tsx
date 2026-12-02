@@ -6,7 +6,6 @@ import { DocumentsPage } from '../pages/documents'
 import { DomainsPage } from '../pages/domains'
 import { HomePage } from '../pages/home'
 import { LoginPage } from '../pages/login'
-import { MyModulesPage } from '../pages/my-modules'
 import { RequestPage } from '../pages/request'
 import { ParticipantPage, ParticipantsPage } from '../pages/participants'
 import { NewRequestPage } from '../pages/request-new'
@@ -16,13 +15,14 @@ import { NewSessionPage } from '../pages/session-new'
 import { SessionsPage } from '../pages/sessions'
 import { SectionPage } from '../pages/section'
 import { SetPasswordPage } from '../pages/set-password'
+import { MyModulesPage, MySessionsPage } from '../pages/trainer-space'
 import { TrainingPage } from '../pages/training'
 import { NewTrainingPage } from '../pages/training-new'
 import { TrainingsPage } from '../pages/trainings'
 import { MENU } from '../widgets/app-shell'
 
 // Les menus dont l'écran existe déjà ; les autres mènent à « Bientôt disponible ».
-const BUILT = new Set(['comptes', 'formations', 'documents', 'mes-modules', 'demandes', 'sessions', 'participants'])
+const BUILT = new Set(['comptes', 'formations', 'documents', 'mes-modules', 'demandes', 'sessions', 'participants', 'mes-sessions'])
 
 export const router = createBrowserRouter([
   // Pages réservées aux personnes connectées : sans session, retour à /connexion.
@@ -36,6 +36,7 @@ export const router = createBrowserRouter([
   { path: '/formations/:id', element: <TrainingPage /> },
   { path: '/documents', element: <DocumentsPage /> },
   { path: '/mes-modules', element: <MyModulesPage /> },
+  { path: '/mes-sessions', element: <MySessionsPage /> },
   { path: '/demandes', element: <RequestsPage /> },
   { path: '/demandes/nouvelle', element: <NewRequestPage /> },
   { path: '/demandes/:id', element: <RequestPage /> },
