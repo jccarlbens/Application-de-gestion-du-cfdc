@@ -20,7 +20,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'participants', label: 'Participants', path: '/participants', roles: EVERYONE_BUT_TRAINER },
   { key: 'documents', label: 'Documents de cours', path: '/documents', roles: ['it_admin'] },
   { key: 'mes-corrections', label: 'Mes demandes de correction', path: '/mes-demandes-de-correction', roles: ['secretary', 'coordinator', 'service_head', 'trainer'] },
-  { key: 'corrections', label: 'Demandes de correction', path: '/corrections', roles: ['it_admin'] },
+  { key: 'corrections', label: 'Demandes de correction', path: '/corrections', roles: ['coordinator', 'it_admin'] },
   { key: 'comptes', label: 'Comptes', path: '/comptes', roles: ['coordinator', 'it_admin'] },
   { key: 'vue-ensemble', label: "Vue d'ensemble", path: '/vue-ensemble', roles: ['coordinator', 'service_head', 'it_admin', 'direction'] },
 ]

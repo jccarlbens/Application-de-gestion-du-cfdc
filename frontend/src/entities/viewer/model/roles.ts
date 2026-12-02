@@ -91,3 +91,8 @@ export function seesPersonalData(roles: readonly Role[]): boolean {
 export function canRequestCorrection(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'secretary' || role === 'coordinator' || role === 'service_head' || role === 'trainer')
 }
+
+/** Lire toutes les demandes de correction (US-022) : l'administrateur décide, le coordonnateur lit. */
+export function canReadAllCorrections(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'coordinator' || role === 'it_admin')
+}

@@ -49,6 +49,9 @@ function Item({ request, viewer }: { request: CorrectionRequest; viewer: Viewer 
         {KIND_LABELS[request.kind]} · demandée le {new Intl.DateTimeFormat('fr-FR').format(new Date(request.requestedAt))}
       </p>
       <p className="mt-1 whitespace-pre-line text-sm text-brand-900">{request.text}</p>
+      {request.status === 'corrected' && request.decisionNote && (
+        <p className="mt-1 text-sm text-green-900">Réponse : {request.decisionNote}</p>
+      )}
       {request.status === 'refused' && request.decisionReason && (
         <p className="mt-1 text-sm text-red-800">Motif du refus : {request.decisionReason}</p>
       )}

@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MyCorrectionsPage } from '../../src/pages/corrections'
+import { CorrectionsPage, MyCorrectionsPage } from '../../src/pages/corrections'
+import { HomePage } from '../../src/pages/home'
 import { TrainingPage } from '../../src/pages/training'
 import { json, me, renderApp } from './renderApp'
 
@@ -17,7 +18,7 @@ function request(overrides: Record<string, unknown> = {}) {
     id: 'c-1', target_type: 'module', target_id: 'm-1', target_label: 'Module « Vitesses » de la formation « Rampe »',
     subject_type: 'trainings', subject_id: 't-1', kind: 'modification', text: 'Le titre est « Vitesse ».', status: 'pending',
     requested_by_name: 'Lucie Paul (S01-01)', requested_at: '2026-12-02T15:00:00Z', decided_by_name: null, decided_at: null,
-    decision_reason: null, ...overrides,
+    decision_reason: null, decision_note: null, ...overrides,
   }
 }
 
@@ -101,5 +102,81 @@ describe('MyCorrectionsPage (US-021)', () => {
   it("refuse l'administrateur et la direction", async () => {
     renderApp(<MyCorrectionsPage />, { at: '/x', path: '/x', responses: { '/auth/me': () => json(me(['direction'])) } })
     expect(await screen.findByText("Vous n'avez pas accès à cette page.")).toBeInTheDocument()
+  })
+})
+
+describe('CorrectionsPage (US-022)', () => {
+  function page(roles: string[], extra: Record<string, (init?: RequestInit) => Response> = {}) {
+    return renderApp(<CorrectionsPage />, {
+      at: '/corrections', path: '/corrections',
+      responses: {
+        '/auth/me': () => json(me(roles)),
+        '/correction-requests?status=pending': () => json([request(), request({ id: 'c-3', kind: 'deletion', target_label: 'Formation « Rampe »' })]),
+        '/correction-requests': () => json([request({ status: 'corrected', decision_note: 'Titre corrigé.', decided_by_name: 'Alain Admin (A09-09)', decided_at: '2026-12-02T16:00:00Z' })]),
+        ...extra,
+      },
+    })
+  }
+
+  it("valide une demande avec un mot, l'administrateur seul", async () => {
+    const fetchMock = page(['it_admin'], { '/correction-requests/c-1/decision': () => json(request({ status: 'corrected' })) })
+    const list = await screen.findByRole('list', { name: 'Demandes de correction' })
+    expect(within(list).getAllByRole('button', { name: 'Décider' })).toHaveLength(2)
+    expect(within(list).getByText(/La suppression arrive bientôt/)).toBeInTheDocument()
+    await userEvent.click(within(list).getAllByRole('button', { name: 'Décider' })[0])
+    const form = screen.getByRole('form', { name: /Décider : Module « Vitesses »/ })
+    await userEvent.type(within(form).getByLabelText(/Un mot pour le demandeur/), 'Titre corrigé.')
+    await userEvent.click(within(form).getByRole('button', { name: 'Enregistrer la décision' }))
+    await vi.waitFor(() => {
+      const post = calls(fetchMock).find(([url]) => url.endsWith('/correction-requests/c-1/decision'))
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ status: 'corrected', reason: null, note: 'Titre corrigé.' })
+    })
+  })
+
+  it('ne propose que le refus pour une demande de suppression', async () => {
+    page(['it_admin'])
+    const list = await screen.findByRole('list', { name: 'Demandes de correction' })
+    await userEvent.click(within(list).getAllByRole('button', { name: 'Décider' })[1])
+    const form = screen.getByRole('form', { name: /Décider : Formation « Rampe »/ })
+    expect(within(form).getByLabelText("Valider : c'est corrigé")).toBeDisabled()
+    expect(within(form).getByLabelText('Motif du refus')).toBeInTheDocument()
+  })
+
+  it('laisse le coordonnateur lire, sans décider ; filtre « Toutes »', async () => {
+    page(['coordinator'])
+    await screen.findByRole('list', { name: 'Demandes de correction' })
+    expect(screen.queryByRole('button', { name: 'Décider' })).not.toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText('Statut'), 'Toutes')
+    expect(await screen.findByText(/Décidée par Alain Admin \(A09-09\), le 02\/12\/2026 — Titre corrigé\./)).toBeInTheDocument()
+  })
+
+  it('refuse la secrétaire', async () => {
+    page(['secretary'])
+    expect(await screen.findByText("Vous n'avez pas accès à cette page.")).toBeInTheDocument()
+  })
+})
+
+describe("Le compteur de l'accueil (US-022)", () => {
+  it("montre à l'administrateur les demandes en attente", async () => {
+    renderApp(<HomePage />, {
+      responses: {
+        '/auth/me': () => json(me(['it_admin'])),
+        '/health': () => json({ status: 'ok', database: 'reachable' }),
+        '/correction-requests/pending-count': () => json({ pending: 3 }),
+      },
+    })
+    expect(await screen.findByRole('link', { name: '3 demandes de correction en attente' })).toHaveAttribute('href', '/corrections')
+  })
+
+  it("ne montre rien quand il n'y en a aucune", async () => {
+    renderApp(<HomePage />, {
+      responses: {
+        '/auth/me': () => json(me(['it_admin'])),
+        '/health': () => json({ status: 'ok', database: 'reachable' }),
+        '/correction-requests/pending-count': () => json({ pending: 0 }),
+      },
+    })
+    await screen.findByText('Le serveur et la base de données répondent.')
+    expect(screen.queryByText(/en attente/)).not.toBeInTheDocument()
   })
 })
