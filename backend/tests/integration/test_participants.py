@@ -87,3 +87,44 @@ def test_enroll_find_withdraw_and_reenroll(session_factory) -> None:
     # La fiche du participant a son entrée au journal, avec ses numéros en entier.
     [created] = DalAudit(session_factory).history("participants", str(first.participant.id))
     assert created.after["nif"] == nif and created.after["search_key"] == f"joseph{tag} herold"
+
+
+def test_list_record_and_correction(session_factory) -> None:
+    users = BllUser(dal=DalUser(session_factory), email=FakeEmail(), clock=lambda: datetime(2026, 12, 3, tzinfo=UTC))
+
+    def account(badge, role):
+        user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
+        return EntActor(user_id=user.id, roles=frozenset({Role(role)}))
+
+    admin, direction = account("Q81-81", "it_admin"), account("Q82-82", "direction")
+    training = BllTraining(DalTraining(session_factory)).create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
+    dal_sessions = DalTrainingSession(session_factory)
+    sessions = BllTrainingSession(dal_sessions, DalTraining(session_factory), DalTrainingRequest(session_factory), today=lambda: TODAY)
+    old = sessions.plan(admin, training.id, None, None, date(2026, 10, 1), date(2026, 10, 2))
+    new = sessions.plan(admin, training.id, None, None, date(2026, 12, 1), date(2026, 12, 8))
+    bll = BllParticipant(DalParticipant(session_factory), dal_sessions, today=lambda: TODAY)
+    tag = uuid.uuid4().hex[:8]
+    nif, other_cin = _digits(), _digits()
+    person = {"last_name": f"Zz{tag}", "first_name": "Anne", "job_title": "Agente", "organization": "Sûreté", "nif": nif}
+    me = bll.enroll(admin, old.id, participant=person).participant
+    bll.enroll(admin, new.id, participant_id=me.id)
+    bll.enroll(admin, new.id, participant={**person, "first_name": "Bea", "nif": None, "cin": other_cin})
+
+    # La liste, filtrée par nom, compte les sessions ; un numéro retrouve la personne.
+    rows, more = bll.page(direction, f"ZZ{tag.upper()}")
+    assert [(r.participant.first_name, r.session_count, r.participant.nif) for r in rows] == [("Anne", 2, None), ("Bea", 1, None)]
+    assert not more
+    assert [r.participant.id for r in bll.page(direction, nif)[0]] == [me.id]
+
+    record, listed = bll.record(direction, me.id)
+    assert record.created_by_name == "Prénom Q81-81 (Q81-81)"
+    assert [s.id for s in listed] == [new.id, old.id]
+
+    # Correction : un CIN déjà pris est refusé ; le nouveau nom se cherche ; le journal la garde.
+    with pytest.raises(InvalidInputError, match="Ce CIN est déjà celui d'une autre personne"):
+        bll.correct(admin, me.id, {**person, "cin": other_cin})
+    bll.correct(admin, me.id, {**person, "last_name": f"Yy{tag}", "job_title": "Cheffe d'équipe"})
+    assert [r.participant.job_title for r in bll.page(direction, f"yy{tag}")[0]] == ["Cheffe d'équipe"]
+    history = BllHistory(DalAudit(session_factory)).history(direction, "participants", str(me.id))
+    assert [e.action.value for e in history] == ["create", "update"]
+    assert history[1].after["job_title"] == "Cheffe d'équipe" and history[1].after["nif"] == "[masqué]"

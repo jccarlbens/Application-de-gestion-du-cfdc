@@ -1,6 +1,8 @@
 """Les sessions de formation (US-015), journalisées. Le nom `training_sessions`
 évite l'homonyme avec les sessions de connexion (`auth_sessions`)."""
 
+from __future__ import annotations
+
 import uuid
 from datetime import date, datetime, time, timedelta
 
@@ -113,6 +115,18 @@ class DalTrainingSession:
                 query = query.where(TrainingSessionModel.training_id == training_id)
             if request_id is not None:
                 query = query.where(TrainingSessionModel.request_id == request_id)
+            return [_entity(*row) for row in session.execute(query)]
+
+    def list_by_ids(self, session_ids: list[uuid.UUID]) -> list[EntTrainingSession]:
+        """Les sessions données, de la plus récente à la plus ancienne (US-019)."""
+        if not session_ids:
+            return []
+        with self._sessions() as session:
+            query = (
+                _select()
+                .where(TrainingSessionModel.id.in_(session_ids))
+                .order_by(TrainingSessionModel.starts_on.desc(), TrainingSessionModel.created_at.desc())
+            )
             return [_entity(*row) for row in session.execute(query)]
 
     def get(self, session_id: uuid.UUID) -> EntTrainingSession:

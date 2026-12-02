@@ -9,7 +9,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, String, func, select, text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, String, func, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, aliased, mapped_column, sessionmaker
 
@@ -18,7 +18,13 @@ from app.dal.dal_audit import AuditPolicy
 from app.dal.dal_training_session import TrainingSessionModel
 from app.dal.dal_user import UserModel
 from app.dal.database import Base, SessionLocal
-from app.entities.ent_participant import EntEnrollment, EntParticipant, EntParticipantInput
+from app.entities.ent_participant import (
+    EntEnrollment,
+    EntParticipant,
+    EntParticipantInput,
+    EntParticipantRecord,
+    EntParticipantRow,
+)
 
 
 class ParticipantModel(Base):
@@ -104,6 +110,11 @@ def _enrollment(model: EnrollmentModel, participant: ParticipantModel, enroller:
     )
 
 
+def _contains(key: str) -> str:
+    """Le motif LIKE « contient `key` », caractères spéciaux échappés."""
+    return "%" + key.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
 @contextmanager
 def _clear_duplicates(session: Session):
     """Un numéro déjà pris ou une double inscription devient un message clair."""
@@ -136,13 +147,64 @@ class DalParticipant:
             model = session.scalars(query).one_or_none()
             return _participant(model) if model else None
 
+    def record(self, participant_id: uuid.UUID) -> EntParticipantRecord:
+        """La fiche, avec qui l'a enregistrée (US-019)."""
+        with self._sessions() as session:
+            row = session.execute(
+                select(ParticipantModel, _name(UserModel))
+                .join(UserModel, UserModel.id == ParticipantModel.created_by)
+                .where(ParticipantModel.id == participant_id)
+            ).one_or_none()
+            if row is None:
+                raise RecordNotFoundError("Ce participant n'existe pas.")
+            return EntParticipantRecord(_participant(row[0]), row[1])
+
+    def page(
+        self, key: str | None, number: str | None, offset: int, limit: int
+    ) -> list[EntParticipantRow]:
+        """Une page de la liste, par nom, avec le nombre de sessions suivies
+        (inscriptions actives). `key` filtre le nom ; `number` cherche un NIF ou un CIN."""
+        count = (
+            select(func.count(EnrollmentModel.id))
+            .where(EnrollmentModel.participant_id == ParticipantModel.id, EnrollmentModel.withdrawn_at.is_(None))
+            .scalar_subquery()
+        )
+        query = select(ParticipantModel, count)
+        if number:
+            query = query.where(or_(ParticipantModel.nif == number, ParticipantModel.cin == number))
+        elif key:
+            query = query.where(ParticipantModel.search_key.like(_contains(key), escape="\\"))
+        query = query.order_by(ParticipantModel.last_name, ParticipantModel.first_name, ParticipantModel.created_at, ParticipantModel.id)
+        with self._sessions() as session:
+            rows = session.execute(query.offset(offset).limit(limit))
+            return [EntParticipantRow(_participant(m), n) for m, n in rows]
+
+    def active_session_ids(self, participant_id: uuid.UUID) -> list[uuid.UUID]:
+        with self._sessions() as session:
+            return list(session.scalars(
+                select(EnrollmentModel.session_id)
+                .where(EnrollmentModel.participant_id == participant_id, EnrollmentModel.withdrawn_at.is_(None))
+            ))
+
+    def update(self, participant_id: uuid.UUID, data: EntParticipantInput, search_key: str) -> EntParticipant:
+        """Une correction ordinaire, champ par champ, que le journal voit."""
+        with self._sessions() as session:
+            model = session.get(ParticipantModel, participant_id)
+            if model is None:
+                raise RecordNotFoundError("Ce participant n'existe pas.")
+            with _clear_duplicates(session):
+                for field, value in data.__dict__.items():
+                    setattr(model, field, value)
+                model.search_key = search_key
+                session.commit()
+        return self.get(participant_id)
+
     def search(self, key: str, limit: int) -> list[EntParticipant]:
         """Les participants dont le nom ou le prénom contient `key` (déjà sans accents)."""
-        pattern = "%" + key.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         with self._sessions() as session:
             query = (
                 select(ParticipantModel)
-                .where(ParticipantModel.search_key.like(pattern, escape="\\"))
+                .where(ParticipantModel.search_key.like(_contains(key), escape="\\"))
                 .order_by(ParticipantModel.last_name, ParticipantModel.first_name, ParticipantModel.created_at)
                 .limit(limit)
             )

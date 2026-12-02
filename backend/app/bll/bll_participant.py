@@ -28,7 +28,13 @@ from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_participant import DalParticipant
 from app.dal.dal_training_session import DalTrainingSession
-from app.entities.ent_participant import EntEnrollment, EntParticipant, EntParticipantInput
+from app.entities.ent_participant import (
+    EntEnrollment,
+    EntParticipant,
+    EntParticipantInput,
+    EntParticipantRecord,
+    EntParticipantRow,
+)
 from app.entities.ent_training_session import EntTrainingSession
 from app.entities.ent_user import EntActor, Role
 
@@ -37,6 +43,7 @@ TEXT_MAX = 150
 REASON_MAX = 2000
 SEARCH_MIN = 2
 SEARCH_LIMIT = 10
+PAGE_SIZE = 50
 DEFAULT_COUNTRY = "HT"
 
 READERS = CATALOGUE_READERS
@@ -111,6 +118,39 @@ class BllParticipant:
         if len(key) < SEARCH_MIN:
             return []
         return [self._shown(actor, p) for p in self._dal.search(key, SEARCH_LIMIT)]
+
+    # --- L'écran « Participants » (US-019) ------------------------------------
+
+    def page(self, actor: EntActor, query: str | None, offset: int = 0) -> tuple[list[EntParticipantRow], bool]:
+        """50 participants par nom, et s'il en reste. 10 chiffres tapés cherchent
+        un NIF ou un CIN (décision 2) ; sinon, dès 2 lettres, le nom."""
+        self._require(actor, READERS, "Votre rôle ne permet pas de voir les participants.")
+        raw = (query or "").strip()
+        digits = re.sub(r"[\s-]", "", raw)
+        number = digits if re.fullmatch(r"\d{10}", digits) else None
+        key = search_key(raw) if number is None and len(search_key(raw)) >= SEARCH_MIN else None
+        rows = self._dal.page(key, number, max(offset, 0), PAGE_SIZE + 1)
+        shown = [EntParticipantRow(self._shown(actor, r.participant), r.session_count) for r in rows[:PAGE_SIZE]]
+        return shown, len(rows) > PAGE_SIZE
+
+    def record(self, actor: EntActor, participant_id: UUID) -> tuple[EntParticipantRecord, list[EntTrainingSession]]:
+        """La fiche et ses sessions (inscriptions actives), les plus récentes d'abord."""
+        self._require(actor, READERS, "Votre rôle ne permet pas de voir les participants.")
+        record = self._dal.record(participant_id)
+        sessions = self._sessions.list_by_ids(self._dal.active_session_ids(participant_id))
+        return replace(record, participant=self._shown(actor, record.participant)), sessions
+
+    def correct(self, actor: EntActor, participant_id: UUID, data: dict) -> EntParticipant:
+        """L'administrateur corrige la fiche, avec les règles de l'inscription (décision 4)."""
+        self._require(actor, {Role.IT_ADMIN}, "Seul l'administrateur informatique corrige la fiche d'un participant.")
+        self._dal.get(participant_id)
+        checked = self._validate(data)
+        for number, label in ((checked.nif, "NIF"), (checked.cin, "CIN")):
+            other = self._dal.find_by_number(**{label.lower(): number}) if number else None
+            if other is not None and other.id != participant_id:
+                raise InvalidInputError(f"Ce {label} est déjà celui d'une autre personne enregistrée.")
+        with acting_as(audit_actor(actor)):
+            return self._dal.update(participant_id, checked, search_key(checked.last_name, checked.first_name))
 
     # --- Inscriptions ---------------------------------------------------------
 
