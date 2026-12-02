@@ -4,7 +4,7 @@ import { NewAccountPage } from '../pages/account-new'
 import { AccountsPage } from '../pages/accounts'
 import { DocumentsPage } from '../pages/documents'
 import { DomainsPage } from '../pages/domains'
-import { CorrectionsPage, MyCorrectionsPage } from '../pages/corrections'
+import { CorrectionsPage, DeletedRecordsPage, MyCorrectionsPage } from '../pages/corrections'
 import { HomePage, SectionPage } from '../pages/home'
 import { LoginPage } from '../pages/login'
 import { RequestPage } from '../pages/request'
@@ -46,6 +46,7 @@ export const router = createBrowserRouter([
   { path: '/participants', element: <ParticipantsPage /> },
   { path: '/mes-demandes-de-correction', element: <MyCorrectionsPage /> },
   { path: '/corrections', element: <CorrectionsPage /> },
+  { path: '/fiches-supprimees', element: <DeletedRecordsPage /> },
   { path: '/participants/:id', element: <ParticipantPage /> },
   ...MENU.filter((item) => !BUILT.has(item.key)).map((item) => ({
     path: item.path,

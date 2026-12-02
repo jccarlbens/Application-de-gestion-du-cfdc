@@ -17,3 +17,13 @@ describe('les demandes de correction (US-021)', () => {
       .toBe('Demande de suppression annulée : Module « Vitesses » de la formation « Rampe »')
   })
 })
+
+describe('supprimer une fiche (US-023)', () => {
+  const base = { occurredAt: '2026-12-03T10:00:00Z', actorUserId: null, actorName: 'X', actorLabel: 'X', action: 'update' as const }
+  it("raconte la suppression et la restauration dans l'historique", () => {
+    expect(describeEntry({ ...base, tableName: 'training_sessions', before: { deleted_at: null }, after: { deleted_at: '2026-12-03T10:00:00Z', deletion_reason: 'Doublon' } }).text)
+      .toBe('Session supprimée : Doublon')
+    expect(describeEntry({ ...base, tableName: 'modules', before: { deleted_at: '2026-12-03T10:00:00Z' }, after: { title: 'Vitesses', deleted_at: null, deletion_reason: 'Restaurée : Erreur' } }).text)
+      .toBe('Module « Vitesses » restauré — Erreur')
+  })
+})

@@ -8,6 +8,7 @@ import {
   PENDING_COUNT_KEY,
   STATUS_LABELS,
   TEXT_MAX,
+  deleteAndValidate,
   decideCorrection,
   fetchAllCorrections,
   subjectPath,
@@ -27,6 +28,8 @@ const FILTERS: { value: CorrectionStatus | ''; label: string }[] = [
   { value: '', label: 'Toutes' },
 ]
 
+const DELETABLE = new Set(['training', 'module', 'training_request', 'training_session', 'participant'])
+
 const inputClass = 'mt-1 w-full rounded-md border border-brand-100 px-3 py-2'
 const primary = 'rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60'
 const secondary = 'rounded-md border border-brand-100 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50 disabled:opacity-60'
@@ -42,10 +45,17 @@ function formatDay(iso: string): string {
 /** Valider (mot facultatif) ou refuser (motif obligatoire) : la décision est définitive (US-022). */
 function DecisionForm({ request, onDone }: { request: CorrectionRequest; onDone: () => void }) {
   const queryClient = useQueryClient()
-  const [mode, setMode] = useState<'corrected' | 'refused'>(request.kind === 'deletion' ? 'refused' : 'corrected')
+  // Une demande de suppression d'une des cinq fiches se traite d'un coup ; celle
+  // d'un créneau ou d'un inscrit se valide après le geste existant (US-023).
+  const deletes = request.kind === 'deletion' && DELETABLE.has(request.targetType)
+  const [mode, setMode] = useState<'corrected' | 'refused' | 'delete'>(deletes ? 'delete' : 'corrected')
   const [text, setText] = useState('')
+  const [reason, setReason] = useState(request.text)
   const mutation = useMutation({
-    mutationFn: () => decideCorrection(request.id, mode, mode === 'refused' ? text : '', mode === 'corrected' ? text : ''),
+    mutationFn: async () => {
+      if (mode === 'delete') await deleteAndValidate(request.id, reason, text)
+      else await decideCorrection(request.id, mode, mode === 'refused' ? text : '', mode === 'corrected' ? text : '')
+    },
     onSuccess: () => {
       for (const key of [ALL_CORRECTIONS_KEY, MY_CORRECTIONS_KEY, PENDING_COUNT_KEY]) void queryClient.invalidateQueries({ queryKey: key })
       void queryClient.invalidateQueries({ queryKey: ['history', request.subjectType, request.subjectId] })
@@ -63,16 +73,32 @@ function DecisionForm({ request, onDone }: { request: CorrectionRequest; onDone:
       <fieldset>
         <legend className="text-sm font-medium text-brand-900">Décision</legend>
         <div className="mt-1 flex flex-wrap gap-4 text-sm text-brand-900">
-          <label className="flex items-center gap-2">
-            <input type="radio" name={name} checked={mode === 'corrected'} disabled={request.kind === 'deletion'} onChange={() => setMode('corrected')} />
-            Valider : c'est corrigé
-          </label>
+          {deletes ? (
+            <label className="flex items-center gap-2">
+              <input type="radio" name={name} checked={mode === 'delete'} onChange={() => setMode('delete')} />
+              Supprimer la fiche et valider
+            </label>
+          ) : (
+            <label className="flex items-center gap-2">
+              <input type="radio" name={name} checked={mode === 'corrected'} onChange={() => setMode('corrected')} />
+              Valider : c'est corrigé
+            </label>
+          )}
           <label className="flex items-center gap-2">
             <input type="radio" name={name} checked={mode === 'refused'} onChange={() => setMode('refused')} />
             Refuser
           </label>
         </div>
       </fieldset>
+      {mode === 'delete' && (
+        <label className="block text-sm font-medium text-brand-900">
+          Motif de la suppression
+          <input className={inputClass} maxLength={TEXT_MAX} value={reason} onChange={(e) => { setReason(e.target.value); mutation.reset() }} />
+        </label>
+      )}
+      {request.kind === 'deletion' && !deletes && mode === 'corrected' && (
+        <p className="text-sm text-brand-700">Retirez d'abord le créneau ou l'inscrit depuis la fiche de la session, puis validez.</p>
+      )}
       <label className="block text-sm font-medium text-brand-900">
         {mode === 'refused' ? 'Motif du refus' : 'Un mot pour le demandeur (facultatif)'}
         <textarea className={inputClass} rows={2} maxLength={TEXT_MAX} value={text} onChange={(e) => { setText(e.target.value); mutation.reset() }} />
@@ -111,7 +137,6 @@ function Item({ request, viewer }: { request: CorrectionRequest; viewer: Viewer 
       {request.status === 'pending' && isAdmin(viewer.roles) && !deciding && (
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <button type="button" className={primary} onClick={() => setDeciding(true)}>Décider</button>
-          {request.kind === 'deletion' && <span className="text-sm text-brand-700">La suppression arrive bientôt : cette demande ne peut qu'être refusée pour l'instant.</span>}
         </div>
       )}
       {deciding && <DecisionForm request={request} onDone={() => setDeciding(false)} />}
@@ -153,7 +178,12 @@ export function CorrectionsPage() {
       {(viewer) =>
         canReadAllCorrections(viewer.roles) ? (
           <div className="max-w-3xl">
-            <h1 className="mb-6 text-lg font-semibold text-brand-900">Demandes de correction</h1>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-lg font-semibold text-brand-900">Demandes de correction</h1>
+              {isAdmin(viewer.roles) && (
+                <Link to="/fiches-supprimees" className="text-sm font-medium text-brand-700 underline">Fiches supprimées</Link>
+              )}
+            </div>
             <Corrections viewer={viewer} />
           </div>
         ) : (

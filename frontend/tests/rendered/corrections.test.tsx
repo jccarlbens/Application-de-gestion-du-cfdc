@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { CorrectionsPage, MyCorrectionsPage } from '../../src/pages/corrections'
+import { CorrectionsPage, DeletedRecordsPage, MyCorrectionsPage } from '../../src/pages/corrections'
 import { HomePage } from '../../src/pages/home'
 import { TrainingPage } from '../../src/pages/training'
 import { json, me, renderApp } from './renderApp'
@@ -122,7 +122,6 @@ describe('CorrectionsPage (US-022)', () => {
     const fetchMock = page(['it_admin'], { '/correction-requests/c-1/decision': () => json(request({ status: 'corrected' })) })
     const list = await screen.findByRole('list', { name: 'Demandes de correction' })
     expect(within(list).getAllByRole('button', { name: 'Décider' })).toHaveLength(2)
-    expect(within(list).getByText(/La suppression arrive bientôt/)).toBeInTheDocument()
     await userEvent.click(within(list).getAllByRole('button', { name: 'Décider' })[0])
     const form = screen.getByRole('form', { name: /Décider : Module « Vitesses »/ })
     await userEvent.type(within(form).getByLabelText(/Un mot pour le demandeur/), 'Titre corrigé.')
@@ -133,13 +132,18 @@ describe('CorrectionsPage (US-022)', () => {
     })
   })
 
-  it('ne propose que le refus pour une demande de suppression', async () => {
-    page(['it_admin'])
+  it('supprime la fiche et valide la demande d’un coup (US-023)', async () => {
+    const fetchMock = page(['it_admin'], { '/correction-requests/c-3/delete-and-validate': () => json(request({ id: 'c-3', status: 'corrected' })) })
     const list = await screen.findByRole('list', { name: 'Demandes de correction' })
     await userEvent.click(within(list).getAllByRole('button', { name: 'Décider' })[1])
     const form = screen.getByRole('form', { name: /Décider : Formation « Rampe »/ })
-    expect(within(form).getByLabelText("Valider : c'est corrigé")).toBeDisabled()
-    expect(within(form).getByLabelText('Motif du refus')).toBeInTheDocument()
+    expect(within(form).getByLabelText('Supprimer la fiche et valider')).toBeChecked()
+    expect(within(form).getByLabelText('Motif de la suppression')).toHaveValue('Le titre est « Vitesse ».')
+    await userEvent.click(within(form).getByRole('button', { name: 'Enregistrer la décision' }))
+    await vi.waitFor(() => {
+      const post = calls(fetchMock).find(([url]) => url.endsWith('/correction-requests/c-3/delete-and-validate'))
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ reason: 'Le titre est « Vitesse ».', note: null })
+    })
   })
 
   it('laisse le coordonnateur lire, sans décider ; filtre « Toutes »', async () => {
@@ -178,5 +182,50 @@ describe("Le compteur de l'accueil (US-022)", () => {
     })
     await screen.findByText('Le serveur et la base de données répondent.')
     expect(screen.queryByText(/en attente/)).not.toBeInTheDocument()
+  })
+})
+
+describe('Fiches supprimées (US-023)', () => {
+  it('les liste et en restaure une, avec un motif', async () => {
+    const fetchMock = renderApp(<DeletedRecordsPage />, {
+      at: '/fiches-supprimees', path: '/fiches-supprimees',
+      responses: {
+        '/auth/me': () => json(me(['it_admin'])),
+        '/deleted-records': () => json([{
+          target_type: 'participant', target_id: 'p-1', label: 'Participant Doublon Jean', subject_type: 'participants', subject_id: 'p-1',
+          deleted_at: '2026-12-02T16:00:00Z', deleted_by_name: 'Alain Admin (A09-09)', deletion_reason: 'Inscrit deux fois.',
+        }]),
+        '/deleted-records/participant/p-1/restore': () => new Response(null, { status: 204 }),
+      },
+    })
+    const list = await screen.findByRole('list', { name: 'Fiches supprimées' })
+    expect(within(list).getByRole('link', { name: 'Participant Doublon Jean' })).toHaveAttribute('href', '/participants/p-1')
+    expect(within(list).getByText('Supprimée par Alain Admin (A09-09), le 02/12/2026 : Inscrit deux fois.')).toBeInTheDocument()
+    await userEvent.click(within(list).getByRole('button', { name: 'Restaurer' }))
+    const form = screen.getByRole('form', { name: 'Restaurer' })
+    await userEvent.type(within(form).getByLabelText('Motif'), 'Supprimé par erreur.')
+    await userEvent.click(within(form).getByRole('button', { name: 'Restaurer' }))
+    await vi.waitFor(() => {
+      const post = calls(fetchMock).find(([url]) => url.endsWith('/deleted-records/participant/p-1/restore'))
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ reason: 'Supprimé par erreur.' })
+    })
+  })
+
+  it("montre le bandeau d'une formation supprimée à l'administrateur", async () => {
+    renderApp(<TrainingPage />, {
+      at: '/formations/t-1', path: '/formations/:id',
+      responses: {
+        '/auth/me': () => json(me(['it_admin'])),
+        '/trainings/t-1': () => json({ ...TRAINING, deleted_at: '2026-12-02T16:00:00Z', deletion_reason: 'Formation en double.' }),
+        '/trainings/t-1/modules': () => json([]),
+        '/trainings/t-1/sessions': () => json([]),
+        '/trainings/t-1/documents': () => json([]),
+        '/history/trainings/t-1': () => json([]),
+        '/trainers': () => json([]),
+      },
+    })
+    expect(await screen.findByText('Fiche supprimée le 02/12/2026 : Formation en double.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restaurer' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Supprimer la fiche' })).not.toBeInTheDocument()
   })
 })

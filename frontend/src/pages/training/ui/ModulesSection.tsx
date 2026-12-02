@@ -15,6 +15,7 @@ import {
   type Trainer,
 } from '../../../entities/training'
 import { canRecordTraining, isAdmin, type Viewer } from '../../../entities/viewer'
+import { DeleteRecordButton } from '../../../entities/correction'
 import { ApiError } from '../../../shared/api'
 import { ModuleDocuments } from './ModuleDocuments'
 
@@ -266,6 +267,7 @@ function ModuleItem({
   documents: readonly CourseDocument[]
 }) {
   const [mode, setMode] = useState<'view' | 'assign' | 'edit'>('view')
+  const refresh = useRefresh(module.trainingId)
   const canAssign = !module.trainer && canRecordTraining(viewer.roles)
   const flagged = module.trainer && (!module.trainer.isActive || !module.trainer.isTrainer)
   return (
@@ -291,6 +293,9 @@ function ModuleItem({
             >
               Modifier
             </button>
+          )}
+          {isAdmin(viewer.roles) && (
+            <DeleteRecordButton compact type="module" id={module.id} label={`Supprimer le module « ${module.title} »`} onDone={refresh} />
           )}
         </div>
       )}

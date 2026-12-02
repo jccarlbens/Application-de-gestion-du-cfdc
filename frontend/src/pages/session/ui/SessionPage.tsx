@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { CorrectionButton, type CorrectionOption } from '../../../entities/correction'
+import { CorrectionButton, RecordDeletion, type CorrectionOption } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import { activeEnrollments, fetchEnrollments, fullName } from '../../../entities/participant'
 import { fetchModules } from '../../../entities/training'
@@ -148,6 +148,12 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
     ...Object.fromEntries((enrollments.data ?? []).map((e) => [e.participant.id, fullName(e.participant)])),
   }
   const restore = useMutation({ mutationFn: () => restoreTrainingSession(id), onSuccess: apply })
+  const queryClient = useQueryClient()
+  const reload = () => {
+    void queryClient.invalidateQueries({ queryKey: ['training-session', id] })
+    void queryClient.invalidateQueries({ queryKey: ['training-sessions'] })
+    void queryClient.invalidateQueries({ queryKey: ['history', 'training_sessions', id] })
+  }
 
   if (session.isPending) return <p className="text-brand-900">Chargement…</p>
   if (session.isError) return <p role="alert" className="font-medium text-red-700">{errorText(session.error)}</p>
@@ -201,6 +207,7 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       {restore.error && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{errorText(restore.error)}</p>}
       {mode === 'reschedule' && <RescheduleForm session={s} onDone={() => setMode('view')} />}
       {mode === 'cancel' && <CancelForm session={s} onDone={() => setMode('view')} />}
+      {admin && <RecordDeletion type="training_session" id={s.id} deletedAt={s.deletedAt} reason={s.deletionReason} refresh={reload} />}
       <HoursSection session={s} viewer={viewer} />
       <ParticipantsSection session={s} viewer={viewer} />
       {canRequestCorrection(viewer.roles) && <SessionCorrection session={s} />}

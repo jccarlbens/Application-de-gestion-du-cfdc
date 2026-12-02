@@ -10,6 +10,9 @@ export type Training = {
   subdomainName: string
   domainId: string
   domainName: string
+  /** Une fiche supprimée (US-023) : seul l'administrateur la reçoit. */
+  deletedAt?: string | null
+  deletionReason?: string | null
 }
 
 export type TrainingInput = { title: string; description: string; subdomainId: string }
@@ -34,6 +37,9 @@ export type Module = {
   title: string
   description: string | null
   trainer: Trainer | null
+  /** Une fiche supprimée (US-023) : seul l'administrateur la reçoit. */
+  deletedAt?: string | null
+  deletionReason?: string | null
 }
 
 export type ModuleInput = { title: string; description: string; trainerId: string }

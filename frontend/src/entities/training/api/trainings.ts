@@ -20,6 +20,8 @@ type TrainingDto = {
   subdomain_name: string
   domain_id: string
   domain_name: string
+  deleted_at?: string | null
+  deletion_reason?: string | null
 }
 
 const toSubdomain = (dto: SubdomainDto): Subdomain => ({ id: dto.id, domainId: dto.domain_id, name: dto.name })
@@ -34,6 +36,8 @@ function toTraining(dto: TrainingDto): Training {
     subdomainName: dto.subdomain_name,
     domainId: dto.domain_id,
     domainName: dto.domain_name,
+    deletedAt: dto.deleted_at ?? null,
+    deletionReason: dto.deletion_reason ?? null,
   }
 }
 
@@ -93,6 +97,8 @@ type ModuleDto = {
   title: string
   description: string | null
   trainer: TrainerDto | null
+  deleted_at?: string | null
+  deletion_reason?: string | null
 }
 
 const toTrainer = (dto: TrainerDto): Trainer => ({
@@ -110,6 +116,8 @@ const toModule = (dto: ModuleDto): Module => ({
   title: dto.title,
   description: dto.description,
   trainer: dto.trainer ? toTrainer(dto.trainer) : null,
+  deletedAt: dto.deleted_at ?? null,
+  deletionReason: dto.deletion_reason ?? null,
 })
 
 function toModuleBody(input: ModuleInput) {

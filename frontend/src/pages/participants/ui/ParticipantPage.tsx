@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CorrectionButton } from '../../../entities/correction'
+import { CorrectionButton, RecordDeletion } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import {
   ParticipantFields,
@@ -70,6 +70,12 @@ function CorrectForm({ id, record, onDone }: { id: string; record: ParticipantRe
 function Details({ id, viewer }: { id: string; viewer: Viewer }) {
   const record = useQuery({ queryKey: ['participant', id], queryFn: () => fetchParticipant(id) })
   const [editing, setEditing] = useState(false)
+  const queryClient = useQueryClient()
+  const reload = () => {
+    void queryClient.invalidateQueries({ queryKey: ['participant', id] })
+    void queryClient.invalidateQueries({ queryKey: ['participants'] })
+    void queryClient.invalidateQueries({ queryKey: ['history', 'participants', id] })
+  }
   if (record.isPending) return <p className="text-brand-900">Chargement…</p>
   if (record.isError) return <p role="alert" className="font-medium text-red-700">{errorText(record.error)}</p>
 
@@ -101,6 +107,9 @@ function Details({ id, viewer }: { id: string; viewer: Viewer }) {
         </button>
       )}
       {editing && <CorrectForm id={id} record={record.data} onDone={() => setEditing(false)} />}
+      {isAdmin(viewer.roles) && !editing && (
+        <RecordDeletion type="participant" id={id} deletedAt={record.data.deletedAt} reason={record.data.deletionReason} refresh={reload} />
+      )}
 
       <section aria-labelledby="sessions" className="mt-8">
         <h2 id="sessions" className="mb-2 text-base font-semibold text-brand-900">Sessions</h2>

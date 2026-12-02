@@ -16,6 +16,8 @@ type Dto = {
   decided_at: string | null
   decision_reason: string | null
   recorded_by_name: string
+  deleted_at?: string | null
+  deletion_reason?: string | null
 }
 
 const toRequest = (d: Dto): TrainingRequest => ({
@@ -33,6 +35,8 @@ const toRequest = (d: Dto): TrainingRequest => ({
   decidedAt: d.decided_at,
   decisionReason: d.decision_reason,
   recordedByName: d.recorded_by_name,
+  deletedAt: d.deleted_at ?? null,
+  deletionReason: d.deletion_reason ?? null,
 })
 
 function toBody(input: TrainingRequestInput) {

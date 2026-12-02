@@ -21,3 +21,13 @@ export {
   type CorrectionTarget,
 } from './model/correction'
 export { CorrectionButton } from './ui/CorrectionButton'
+export {
+  DELETED_KEY,
+  deleteAndValidate,
+  deleteRecord,
+  fetchDeletedRecords,
+  restoreRecord,
+  type DeletableType,
+  type DeletedRecord,
+} from './api/deletions'
+export { DeleteRecordButton, DeletedBanner, RecordDeletion, RestoreRecordButton } from './ui/DeleteRecord'

@@ -74,6 +74,8 @@ type RowDto = ParticipantDto & { session_count: number }
 type RecordDto = ParticipantDto & {
   created_by_name: string
   created_at: string
+  deleted_at?: string | null
+  deletion_reason?: string | null
   sessions: { id: string; training_title: string; label: string | null; starts_on: string; ends_on: string; status: 'planned' | 'finished' | 'cancelled' }[]
 }
 
@@ -91,6 +93,8 @@ export async function fetchParticipant(id: string): Promise<ParticipantRecord> {
     participant: toParticipant(d),
     createdByName: d.created_by_name,
     createdAt: d.created_at,
+    deletedAt: d.deleted_at ?? null,
+    deletionReason: d.deletion_reason ?? null,
     sessions: d.sessions.map((s) => ({
       id: s.id, trainingTitle: s.training_title, label: s.label, startsOn: s.starts_on, endsOn: s.ends_on, status: s.status,
     })),

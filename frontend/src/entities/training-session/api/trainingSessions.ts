@@ -16,6 +16,8 @@ type Dto = {
   domain_id?: string | null
   domain_name?: string | null
   request_expected_participants?: number | null
+  deleted_at?: string | null
+  deletion_reason?: string | null
 }
 
 const toSession = (d: Dto): TrainingSession => ({
@@ -33,6 +35,8 @@ const toSession = (d: Dto): TrainingSession => ({
   domainId: d.domain_id ?? null,
   domainName: d.domain_name ?? null,
   requestExpectedParticipants: d.request_expected_participants ?? null,
+  deletedAt: d.deleted_at ?? null,
+  deletionReason: d.deletion_reason ?? null,
 })
 
 export type SessionScope = { trainingId?: string; requestId?: string }

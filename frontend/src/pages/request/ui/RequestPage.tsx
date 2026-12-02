@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { CorrectionButton } from '../../../entities/correction'
+import { CorrectionButton, RecordDeletion } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import { fetchTrainings, trainingOptions } from '../../../entities/training'
 import {
@@ -169,6 +169,12 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const location = useLocation()
   const [mode, setMode] = useState<'view' | 'decide' | 'adjust'>('view')
   const request = useQuery({ queryKey: ['training-request', id], queryFn: () => fetchTrainingRequest(id) })
+  const queryClient = useQueryClient()
+  const reload = () => {
+    void queryClient.invalidateQueries({ queryKey: ['training-request', id] })
+    void queryClient.invalidateQueries({ queryKey: ['training-requests'] })
+    void queryClient.invalidateQueries({ queryKey: ['history', 'training_requests', id] })
+  }
 
   if (request.isPending) return <p className="text-brand-900">Chargement…</p>
   if (request.isError) return <p role="alert" className="font-medium text-red-700">{errorText(request.error)}</p>
@@ -231,6 +237,9 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       )}
       {mode === 'decide' && <DecisionForm request={r} onDone={() => setMode('view')} />}
       {mode === 'adjust' && <AdjustForm request={r} onDone={() => setMode('view')} />}
+      {isAdmin(viewer.roles) && (
+        <RecordDeletion type="training_request" id={r.id} deletedAt={r.deletedAt} reason={r.deletionReason} refresh={reload} />
+      )}
       <RequestSessions request={r} viewer={viewer} />
       {canRequestCorrection(viewer.roles) && (
         <CorrectionButton
