@@ -12,7 +12,7 @@
 """
 
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 from uuid import UUID
 
 from app.bll.bll_training import clean
@@ -39,6 +39,9 @@ TEXT_MAX = 2000
 REQUESTERS = frozenset({Role.SECRETARY, Role.COORDINATOR, Role.SERVICE_HEAD, Role.TRAINER})
 # Ceux qui voient tout le catalogue et visent n'importe quelle fiche.
 _FULL_REQUESTERS = frozenset({Role.SECRETARY, Role.COORDINATOR, Role.SERVICE_HEAD})
+# Lire toutes les demandes (US-022, décision 1) ; décider : l'administrateur seul.
+ALL_READERS = frozenset({Role.IT_ADMIN, Role.COORDINATOR})
+DECIDERS = frozenset({Role.IT_ADMIN})
 
 
 def _day(value: date) -> str:
@@ -67,9 +70,15 @@ class _Dals:
 
 
 class BllCorrection:
-    def __init__(self, dal: DalCorrection | None = None, targets: _Dals | None = None) -> None:
+    def __init__(
+        self,
+        dal: DalCorrection | None = None,
+        targets: _Dals | None = None,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
         self._dal = dal or DalCorrection()
         self._targets = targets or _Dals()
+        self._clock = clock
 
     @staticmethod
     def targets_for(session_factory) -> _Dals:
@@ -110,6 +119,48 @@ class BllCorrection:
             raise InvalidInputError("Cette demande n'est plus en attente : elle ne s'annule plus.")
         with acting_as(audit_actor(actor)):
             return self._dal.cancel(request_id)
+
+    # --- Traiter les demandes (US-022) ----------------------------------------
+
+    def all(self, actor: EntActor, status: str | None) -> list[EntCorrectionRequest]:
+        self._require(actor, ALL_READERS, "Votre rôle ne permet pas de voir toutes les demandes de correction.")
+        wanted = None
+        if status:
+            try:
+                wanted = CorrectionStatus(status)
+            except ValueError as error:
+                raise InvalidInputError("Ce statut n'existe pas.") from error
+        return self._dal.list_all(wanted)
+
+    def pending_count(self, actor: EntActor) -> int:
+        self._require(actor, DECIDERS, "Seul l'administrateur informatique traite les demandes de correction.")
+        return self._dal.count_pending()
+
+    def decide(self, actor: EntActor, request_id: UUID, status: str | None, reason: str | None, note: str | None) -> EntCorrectionRequest:
+        """Valider (« corrigée », mot facultatif) ou refuser (motif obligatoire) une
+        demande en attente ; la décision est définitive (US-022, décision 4)."""
+        self._require(actor, DECIDERS, "Seul l'administrateur informatique traite les demandes de correction.")
+        if status not in (CorrectionStatus.CORRECTED.value, CorrectionStatus.REFUSED.value):
+            raise InvalidInputError("Choisissez « corrigée » ou « refusée ».")
+        decision = CorrectionStatus(status)
+        request = self._dal.get(request_id)
+        if request.status is not CorrectionStatus.PENDING:
+            raise InvalidInputError("Cette demande n'est plus en attente : sa décision est définitive.")
+        if decision is CorrectionStatus.CORRECTED and request.kind is CorrectionKind.DELETION:
+            raise InvalidInputError("La suppression arrive bientôt : une demande de suppression ne se valide pas encore.")
+        reason = (reason or "").strip() or None
+        note = (note or "").strip() or None
+        if decision is CorrectionStatus.REFUSED and reason is None:
+            raise InvalidInputError("Un refus demande un motif.")
+        for value in (reason, note):
+            if value is not None and len(value) > TEXT_MAX:
+                raise InvalidInputError(f"Le texte ne doit pas dépasser {TEXT_MAX} caractères.")
+        if decision is CorrectionStatus.CORRECTED:
+            reason = None
+        else:
+            note = None
+        with acting_as(audit_actor(actor)):
+            return self._dal.decide(request_id, decision, actor.user_id, self._clock(), reason, note)
 
     # --- La fiche visée -------------------------------------------------------
 

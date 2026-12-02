@@ -27,7 +27,7 @@ from app.entities.ent_correction import (
 class CorrectionRequestModel(Base):
     __tablename__ = "correction_requests"
     __audit__ = AuditPolicy(
-        subject=lambda r: (r.subject_type, r.subject_id), personal=frozenset({"text", "decision_reason"})
+        subject=lambda r: (r.subject_type, r.subject_id), personal=frozenset({"text", "decision_reason", "decision_note"})
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -44,6 +44,7 @@ class CorrectionRequestModel(Base):
     decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decision_reason: Mapped[str | None] = mapped_column(String(2000))
+    decision_note: Mapped[str | None] = mapped_column(String(2000))
 
 
 _REQUESTER = aliased(UserModel)
@@ -69,6 +70,7 @@ def _entity(model: CorrectionRequestModel, requester: str, decider: str | None) 
         kind=CorrectionKind(model.kind), text=model.text, status=CorrectionStatus(model.status),
         requested_by=model.requested_by, requested_by_name=requester, requested_at=model.requested_at,
         decided_by_name=decider, decided_at=model.decided_at, decision_reason=model.decision_reason,
+        decision_note=model.decision_note,
     )
 
 
@@ -92,6 +94,41 @@ class DalCorrection:
                 .order_by(CorrectionRequestModel.requested_at.desc())
             )
             return [_entity(*row) for row in session.execute(query)]
+
+    def list_all(self, status: CorrectionStatus | None) -> list[EntCorrectionRequest]:
+        """Toutes les demandes (US-022) : en attente, les plus anciennes d'abord ;
+        sinon les plus récentes d'abord."""
+        with self._sessions() as session:
+            query = _select()
+            if status is CorrectionStatus.PENDING:
+                query = query.where(CorrectionRequestModel.status == status.value).order_by(CorrectionRequestModel.requested_at)
+            else:
+                if status is not None:
+                    query = query.where(CorrectionRequestModel.status == status.value)
+                query = query.order_by(CorrectionRequestModel.requested_at.desc())
+            return [_entity(*row) for row in session.execute(query)]
+
+    def count_pending(self) -> int:
+        with self._sessions() as session:
+            return session.scalar(
+                select(func.count(CorrectionRequestModel.id)).where(CorrectionRequestModel.status == CorrectionStatus.PENDING.value)
+            ) or 0
+
+    def decide(
+        self, request_id: uuid.UUID, status: CorrectionStatus, decided_by: uuid.UUID, now: datetime,
+        reason: str | None, note: str | None,
+    ) -> EntCorrectionRequest:
+        with self._sessions() as session:
+            model = session.get(CorrectionRequestModel, request_id)
+            if model is None:
+                raise RecordNotFoundError("Cette demande de correction n'existe pas.")
+            model.status = status.value
+            model.decided_by = decided_by
+            model.decided_at = now
+            model.decision_reason = reason
+            model.decision_note = note
+            session.commit()
+        return self.get(request_id)
 
     def create(self, data: EntCorrectionInput, requested_by: uuid.UUID) -> EntCorrectionRequest:
         with self._sessions() as session:

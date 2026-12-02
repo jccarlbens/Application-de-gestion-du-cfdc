@@ -63,3 +63,5 @@ class EntCorrectionRequest:
     decided_by_name: str | None = None
     decided_at: datetime | None = None
     decision_reason: str | None = None
+    # Le mot facultatif de l'administrateur en validant (US-022).
+    decision_note: str | None = None

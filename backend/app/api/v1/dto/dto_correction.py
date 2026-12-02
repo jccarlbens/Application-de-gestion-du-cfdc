@@ -30,6 +30,7 @@ class CorrectionResponse(BaseModel):
     decided_by_name: str | None
     decided_at: datetime | None
     decision_reason: str | None
+    decision_note: str | None
 
     @classmethod
     def from_entity(cls, r: EntCorrectionRequest) -> "CorrectionResponse":
@@ -38,4 +39,15 @@ class CorrectionResponse(BaseModel):
             subject_type=r.subject_type, subject_id=r.subject_id, kind=r.kind.value, text=r.text,
             status=r.status.value, requested_by_name=r.requested_by_name, requested_at=r.requested_at,
             decided_by_name=r.decided_by_name, decided_at=r.decided_at, decision_reason=r.decision_reason,
+            decision_note=r.decision_note,
         )
+
+
+class CorrectionDecisionRequest(BaseModel):
+    status: str | None = Field(default=None, max_length=20)
+    reason: str | None = Field(default=None, max_length=10000)
+    note: str | None = Field(default=None, max_length=10000)
+
+
+class PendingCountResponse(BaseModel):
+    pending: int
