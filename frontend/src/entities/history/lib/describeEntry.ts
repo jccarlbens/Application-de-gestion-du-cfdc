@@ -233,6 +233,21 @@ function describeCorrection(entry: HistoryEntry): EntryDescription | null {
   return null
 }
 
+const RECORD_NAMES: Record<string, string> = {
+  trainings: 'Formation', modules: 'Module', training_requests: 'Demande de formation',
+  training_sessions: 'Session', participants: 'Fiche du participant',
+}
+
+/** Supprimer ou restaurer une fiche (US-023), quelle que soit la table. */
+function describeDeletion(entry: HistoryEntry): EntryDescription | null {
+  const kind = RECORD_NAMES[entry.tableName]
+  if (!kind || entry.action !== 'update' || !changedKeys(entry).includes('deleted_at')) return null
+  const module = entry.tableName === 'modules' ? ` « ${String(entry.after?.title ?? '')} »` : ''
+  const reason = String(entry.after?.deletion_reason ?? '')
+  if (entry.after?.deleted_at) return { text: `${kind}${module} supprimé${kind.startsWith('Module') ? '' : 'e'} : ${reason}`, needsDetails: false }
+  return { text: `${kind}${module} restauré${kind.startsWith('Module') ? '' : 'e'} — ${reason.replace(/^Restaurée : /, '')}`, needsDetails: false }
+}
+
 function describeNamed(entry: HistoryEntry, kind: 'Domaine' | 'Sous-domaine'): EntryDescription | null {
   const name = String(entry.after?.name ?? '')
   if (entry.action === 'create') return { text: `${kind} créé : « ${name} »`, needsDetails: false }
@@ -245,7 +260,8 @@ function describeNamed(entry: HistoryEntry, kind: 'Domaine' | 'Sous-domaine'): E
 /** Une entrée du journal, en phrase lisible (US-009 ; étendu aux formations
  *  par US-010, aux modules par US-011). `names` : identifiant → nom affiché. */
 export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string, string>> = {}): EntryDescription {
-  let description: EntryDescription | null = null
+  let description: EntryDescription | null = describeDeletion(entry)
+  if (description) return description
   if (entry.tableName === 'user_roles') {
     if (entry.action === 'create') description = { text: `Rôle ajouté : ${roleLabel(entry.after?.role)}`, needsDetails: false }
     if (entry.action === 'delete') description = { text: `Rôle retiré : ${roleLabel(entry.before?.role)}`, needsDetails: false }

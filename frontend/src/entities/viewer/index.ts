@@ -7,6 +7,7 @@ export {
   canDecideRequest,
   canEnroll,
   canManageAccounts,
+  canReadAllCorrections,
   canPlanSession,
   canRecordTraining,
   canRequestCorrection,

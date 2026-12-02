@@ -99,6 +99,8 @@ class ParticipantPageResponse(BaseModel):
 class ParticipantRecordResponse(ParticipantResponse):
     created_by_name: str
     created_at: datetime
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None
     sessions: list[TrainingSessionResponse]
 
 

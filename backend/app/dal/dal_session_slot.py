@@ -101,6 +101,8 @@ class DalSessionSlot:
                     SessionSlotModel.starts_at < ends_at,
                     SessionSlotModel.ends_at > starts_at,
                     TrainingSessionModel.status != SessionStatus.CANCELLED.value,
+                    # Une session supprimée ne compte plus (US-023).
+                    TrainingSessionModel.deleted_at.is_(None),
                 )
             )
             found = []
@@ -132,6 +134,9 @@ class DalSessionSlot:
                     SessionSlotModel.day >= first,
                     SessionSlotModel.day <= last,
                     TrainingSessionModel.status != SessionStatus.CANCELLED.value,
+                    TrainingSessionModel.deleted_at.is_(None),
+                    ModuleModel.deleted_at.is_(None),
+                    TrainingModel.deleted_at.is_(None),
                 )
                 .order_by(SessionSlotModel.day, SessionSlotModel.starts_at)
             )

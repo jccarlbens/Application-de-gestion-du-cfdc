@@ -45,3 +45,6 @@ class EntTrainingRequest:
     decision_reason: str | None
     recorded_by_name: str
     created_at: datetime
+    # Une fiche supprimée par l'administrateur (US-023) : masquée, jamais effacée.
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None

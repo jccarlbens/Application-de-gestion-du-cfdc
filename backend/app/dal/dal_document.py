@@ -120,7 +120,7 @@ class DalDocument:
         with self._sessions() as session:
             rows = session.execute(
                 _select()
-                .where(ModuleModel.training_id == training_id)
+                .where(ModuleModel.training_id == training_id, ModuleModel.deleted_at.is_(None))
                 .order_by(ModuleModel.created_at, CourseDocumentModel.uploaded_at)
             )
             return [_entity(*row) for row in rows]
@@ -128,7 +128,10 @@ class DalDocument:
     def list_all(self) -> list[EntDocument]:
         with self._sessions() as session:
             rows = session.execute(
-                _select().order_by(TrainingModel.title, ModuleModel.created_at, CourseDocumentModel.uploaded_at)
+                _select()
+                # Les documents d'un module ou d'une formation supprimés disparaissent avec eux (US-023).
+                .where(ModuleModel.deleted_at.is_(None), TrainingModel.deleted_at.is_(None))
+                .order_by(TrainingModel.title, ModuleModel.created_at, CourseDocumentModel.uploaded_at)
             )
             return [_entity(*row) for row in rows]
 
@@ -146,7 +149,8 @@ class DalDocument:
 
     def module_exists(self, module_id: uuid.UUID) -> bool:
         with self._sessions() as session:
-            return session.get(ModuleModel, module_id) is not None
+            model = session.get(ModuleModel, module_id)
+            return model is not None and model.deleted_at is None
 
     def add(self, module_id: uuid.UUID, new: EntNewDocument, uploaded_by: uuid.UUID, replaces: uuid.UUID | None = None):
         """Range le fichier, puis enregistre sa fiche ; `replaces` marque, dans

@@ -22,6 +22,9 @@ export type TrainingRequest = {
   decidedAt: string | null
   decisionReason: string | null
   recordedByName: string
+  /** Une fiche supprimée (US-023) : seul l'administrateur la reçoit. */
+  deletedAt?: string | null
+  deletionReason?: string | null
 }
 
 export type TrainingRequestInput = {

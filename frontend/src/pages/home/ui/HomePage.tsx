@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { rolesLabel } from '../../../entities/viewer'
+import { PENDING_COUNT_KEY, fetchPendingCount } from '../../../entities/correction'
+import { isAdmin, rolesLabel } from '../../../entities/viewer'
 import { AppShell, menuFor } from '../../../widgets/app-shell'
 import { fetchHealth } from '../api/health'
 
@@ -20,6 +21,19 @@ function StatusLine() {
   )
 }
 
+/** Pour l'administrateur : les demandes de correction en attente (US-022). */
+function PendingCorrections() {
+  const count = useQuery({ queryKey: PENDING_COUNT_KEY, queryFn: fetchPendingCount })
+  if (!count.data) return null
+  return (
+    <p className="mb-6 rounded-md bg-amber-50 px-4 py-3 text-amber-900">
+      <Link to="/corrections" className="font-medium underline">
+        {count.data} demande{count.data > 1 ? 's' : ''} de correction en attente
+      </Link>
+    </p>
+  )
+}
+
 export function HomePage() {
   return (
     <AppShell>
@@ -29,6 +43,7 @@ export function HomePage() {
             Connecté : {viewer.fullName} ({viewer.badge})
           </h1>
           <p className="mb-6 text-sm text-brand-900">Rôles : {rolesLabel(viewer.roles)}</p>
+          {isAdmin(viewer.roles) && <PendingCorrections />}
 
           <h2 className="mb-3 font-semibold text-brand-900">Accès rapide</h2>
           <ul className="mb-8 grid gap-3 sm:grid-cols-2">

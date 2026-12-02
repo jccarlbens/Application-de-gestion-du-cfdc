@@ -83,5 +83,9 @@ class RecordNotFoundError(AppError):
     """Une fiche demandée n'existe pas (formation, domaine…)."""
 
 
+class DeletedRecordError(AppError):
+    """Une fiche supprimée par l'administrateur (US-023), demandée par un autre rôle."""
+
+
 class DuplicateNameError(AppError):
     """Un nom ou un intitulé déjà pris (domaine, sous-domaine, formation)."""

@@ -100,6 +100,8 @@ export type ParticipantRecord = {
   participant: Participant
   createdByName: string
   createdAt: string
+  deletedAt?: string | null
+  deletionReason?: string | null
   sessions: ParticipantSession[]
 }
 

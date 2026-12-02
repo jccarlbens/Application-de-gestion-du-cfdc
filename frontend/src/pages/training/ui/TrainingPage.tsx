@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { CorrectionButton, type CorrectionOption } from '../../../entities/correction'
+import { CorrectionButton, RecordDeletion, type CorrectionOption } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import {
   TrainingFields,
@@ -93,6 +93,12 @@ function TrainingDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const [editing, setEditing] = useState(false)
   const training = useQuery({ queryKey: ['training', id], queryFn: () => fetchTraining(id) })
   const names = useHistoryNames(id, viewer)
+  const queryClient = useQueryClient()
+  const reload = () => {
+    void queryClient.invalidateQueries({ queryKey: ['training', id] })
+    void queryClient.invalidateQueries({ queryKey: ['trainings'] })
+    void queryClient.invalidateQueries({ queryKey: ['history', 'trainings', id] })
+  }
 
   if (training.isPending) return <p className="text-brand-900">Chargement…</p>
   if (training.isError) {
@@ -117,6 +123,9 @@ function TrainingDetails({ id, viewer }: { id: string; viewer: Viewer }) {
           Formation enregistrée.
         </p>
       )}
+      {isAdmin(viewer.roles) && t.deletedAt && (
+        <RecordDeletion type="training" id={t.id} deletedAt={t.deletedAt} reason={t.deletionReason} refresh={reload} />
+      )}
       <h1 className="text-lg font-semibold text-brand-900">{t.title}</h1>
       <p className="mb-4 text-sm text-brand-700">
         {t.domainName} › {t.subdomainName}
@@ -140,6 +149,9 @@ function TrainingDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       <ModulesSection trainingId={t.id} viewer={viewer} />
       <TrainingSessions trainingId={t.id} viewer={viewer} />
       {canRequestCorrection(viewer.roles) && <TrainingCorrection trainingId={t.id} title={t.title} />}
+      {isAdmin(viewer.roles) && !t.deletedAt && (
+        <RecordDeletion type="training" id={t.id} deletedAt={null} reason={null} refresh={reload} />
+      )}
       <HistoryPanel subjectType="trainings" subjectId={t.id} emptyText="Aucune entrée au journal." names={names} />
     </>
   )

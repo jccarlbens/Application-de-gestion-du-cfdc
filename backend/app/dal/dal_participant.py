@@ -15,10 +15,10 @@ from sqlalchemy.orm import Mapped, Session, aliased, mapped_column, sessionmaker
 
 from app.core.exceptions import DuplicateNameError, RecordNotFoundError
 from app.dal.dal_audit import AuditPolicy
-from app.dal.dal_training import ModuleModel
+from app.dal.dal_training import ModuleModel, TrainingModel
 from app.dal.dal_training_session import SessionSlotModel, TrainingSessionModel
 from app.dal.dal_user import UserModel
-from app.dal.database import Base, SessionLocal
+from app.dal.database import Base, SessionLocal, SoftDeleted
 from app.entities.ent_participant import (
     EntEnrolledName,
     EntEnrollment,
@@ -30,7 +30,7 @@ from app.entities.ent_participant import (
 )
 
 
-class ParticipantModel(Base):
+class ParticipantModel(SoftDeleted, Base):
     __tablename__ = "participants"
     __audit__ = AuditPolicy(subject=lambda p: ("participants", p.id), personal=frozenset({"nif", "cin", "phone"}))
     __table_args__ = (CheckConstraint("nif IS NOT NULL OR cin IS NOT NULL", name="ck_participants_nif_or_cin"),)
@@ -92,7 +92,8 @@ def _participant(model: ParticipantModel) -> EntParticipant:
     return EntParticipant(
         id=model.id, last_name=model.last_name, first_name=model.first_name, job_title=model.job_title,
         organization=model.organization, is_external=model.is_external, nif=model.nif, cin=model.cin,
-        phone=model.phone, created_at=model.created_at,
+        phone=model.phone, created_at=model.created_at, deleted_at=model.deleted_at,
+        deletion_reason=model.deletion_reason,
     )
 
 
@@ -172,7 +173,7 @@ class DalParticipant:
             .where(EnrollmentModel.participant_id == ParticipantModel.id, EnrollmentModel.withdrawn_at.is_(None))
             .scalar_subquery()
         )
-        query = select(ParticipantModel, count)
+        query = select(ParticipantModel, count).where(ParticipantModel.deleted_at.is_(None))
         if number:
             query = query.where(or_(ParticipantModel.nif == number, ParticipantModel.cin == number))
         elif key:
@@ -199,10 +200,15 @@ class DalParticipant:
                 select(SessionSlotModel.session_id).distinct()
                 .join(ModuleModel, ModuleModel.id == SessionSlotModel.module_id)
                 .join(TrainingSessionModel, TrainingSessionModel.id == SessionSlotModel.session_id)
+                .join(TrainingModel, TrainingModel.id == ModuleModel.training_id)
                 .where(
                     ModuleModel.trainer_id == trainer_id,
                     TrainingSessionModel.status != "cancelled",
                     TrainingSessionModel.ends_on >= ending_from,
+                    # Une session, un module ou une formation supprimés ne comptent plus (US-023).
+                    TrainingSessionModel.deleted_at.is_(None),
+                    ModuleModel.deleted_at.is_(None),
+                    TrainingModel.deleted_at.is_(None),
                 )
             ))
 
@@ -213,7 +219,10 @@ class DalParticipant:
             rows = session.execute(
                 select(SessionSlotModel, ModuleModel.title)
                 .join(ModuleModel, ModuleModel.id == SessionSlotModel.module_id)
-                .where(ModuleModel.trainer_id == trainer_id, SessionSlotModel.session_id.in_(session_ids))
+                .where(
+                    ModuleModel.trainer_id == trainer_id, SessionSlotModel.session_id.in_(session_ids),
+                    ModuleModel.deleted_at.is_(None),
+                )
                 .order_by(SessionSlotModel.day, SessionSlotModel.starts_at)
             )
             return [EntMySlot(s.session_id, s.day, s.starts_at, s.ends_at, title, s.id) for s, title in rows]
@@ -249,7 +258,7 @@ class DalParticipant:
         with self._sessions() as session:
             query = (
                 select(ParticipantModel)
-                .where(ParticipantModel.search_key.like(_contains(key), escape="\\"))
+                .where(ParticipantModel.search_key.like(_contains(key), escape="\\"), ParticipantModel.deleted_at.is_(None))
                 .order_by(ParticipantModel.last_name, ParticipantModel.first_name, ParticipantModel.created_at)
                 .limit(limit)
             )

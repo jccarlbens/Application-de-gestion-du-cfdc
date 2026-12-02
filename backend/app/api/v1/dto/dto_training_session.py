@@ -37,6 +37,9 @@ class TrainingSessionResponse(BaseModel):
     cancel_reason: str | None
     planned_by_name: str
     created_at: datetime
+    # Une fiche supprimée (US-023) : seul l'administrateur la reçoit.
+    deleted_at: datetime | None = None
+    deletion_reason: str | None = None
     domain_id: UUID | None = None
     domain_name: str | None = None
     request_expected_participants: int | None = None

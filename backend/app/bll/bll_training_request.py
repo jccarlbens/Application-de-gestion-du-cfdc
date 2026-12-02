@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 from app.bll.bll_training import CATALOGUE_READERS, clean
 from app.bll.bll_user import audit_actor
+from app.bll.bll_visibility import visible
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
@@ -66,7 +67,7 @@ class BllTrainingRequest:
 
     def get(self, actor: EntActor, request_id: UUID) -> EntTrainingRequest:
         self._require(actor, READERS, "Votre rôle ne permet pas de voir les demandes de formation.")
-        return self._dal.get(request_id)
+        return visible(actor, self._dal.get(request_id))
 
     def create(self, actor: EntActor, data: dict) -> EntTrainingRequest:
         self._require(actor, RECORDERS, "Votre rôle ne permet pas d'enregistrer une demande de formation.")

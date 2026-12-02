@@ -19,6 +19,7 @@ from uuid import UUID
 from app.bll.bll_training import CATALOGUE_READERS, clean
 from app.bll.bll_training_request import local_today
 from app.bll.bll_user import audit_actor
+from app.bll.bll_visibility import not_deleted, visible
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_training import DalTraining
@@ -83,7 +84,7 @@ class BllTrainingSession:
 
     def get(self, actor: EntActor, session_id: UUID) -> EntTrainingSession:
         self._require(actor, READERS, "Votre rôle ne permet pas de voir les sessions.")
-        return self._dal.get(session_id)
+        return visible(actor, self._dal.get(session_id))
 
     # --- Écriture --------------------------------------------------------------
 
@@ -93,7 +94,7 @@ class BllTrainingSession:
     ) -> EntTrainingSession:
         self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique planifient une session.")
         if request_id is not None:
-            request = self._requests.get(request_id)
+            request = not_deleted(self._requests.get(request_id), "Cette demande de formation est supprimée.")
             if request.status is not RequestStatus.APPROVED:
                 raise InvalidInputError("Une session ne répond qu'à une demande validée.")
             # La session prend la formation de la demande (US-015, décision 1).
@@ -108,7 +109,7 @@ class BllTrainingSession:
 
     def reschedule(self, actor: EntActor, session_id: UUID, starts_on: date | None, ends_on: date | None) -> EntTrainingSession:
         self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique reportent une session.")
-        current = self._dal.get(session_id)
+        current = not_deleted(self._dal.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
         admin = Role.IT_ADMIN in actor.roles
         if current.status is SessionStatus.CANCELLED:
             raise InvalidInputError("Cette session est annulée : remettez-la d'abord en « planifiée ».")
@@ -130,7 +131,7 @@ class BllTrainingSession:
 
     def cancel(self, actor: EntActor, session_id: UUID, reason: str | None) -> EntTrainingSession:
         self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique annulent une session.")
-        current = self._dal.get(session_id)
+        current = not_deleted(self._dal.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
         if current.status is SessionStatus.CANCELLED:
             raise InvalidInputError("Cette session est déjà annulée.")
         reason = (reason or "").strip()
@@ -144,7 +145,7 @@ class BllTrainingSession:
     def restore(self, actor: EntActor, session_id: UUID) -> EntTrainingSession:
         """Corriger une annulation faite par erreur : l'administrateur seul."""
         self._require(actor, {Role.IT_ADMIN}, "Seul l'administrateur informatique remet une session annulée en « planifiée ».")
-        current = self._dal.get(session_id)
+        current = not_deleted(self._dal.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
         if current.status is not SessionStatus.CANCELLED:
             raise InvalidInputError("Cette session n'est pas annulée.")
         with acting_as(audit_actor(actor)):

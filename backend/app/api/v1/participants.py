@@ -105,6 +105,8 @@ def get_participant(
         **ParticipantResponse.from_entity(record.participant).model_dump(),
         created_by_name=record.created_by_name,
         created_at=record.participant.created_at,
+        deleted_at=record.participant.deleted_at,
+        deletion_reason=record.participant.deletion_reason,
         sessions=[TrainingSessionResponse.from_entity(s, today) for s in sessions],
     )
 

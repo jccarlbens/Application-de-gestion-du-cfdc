@@ -14,11 +14,11 @@ from app.dal.dal_audit import AuditPolicy
 from app.dal.dal_training import DomainModel, SubdomainModel, TrainingModel
 from app.dal.dal_training_request import TrainingRequestModel
 from app.dal.dal_user import UserModel
-from app.dal.database import Base, SessionLocal
+from app.dal.database import Base, SessionLocal, SoftDeleted
 from app.entities.ent_training_session import EntTrainingSession, SessionStatus
 
 
-class TrainingSessionModel(Base):
+class TrainingSessionModel(SoftDeleted, Base):
     __tablename__ = "training_sessions"
     __audit__ = AuditPolicy(subject=lambda s: ("training_sessions", s.id))
 
@@ -86,6 +86,8 @@ def _entity(
         cancel_reason=model.cancel_reason,
         planned_by_name=planner,
         created_at=model.created_at,
+        deleted_at=model.deleted_at,
+        deletion_reason=model.deletion_reason,
         domain_id=domain_id,
         domain_name=domain_name,
         request_expected_participants=expected,
@@ -106,7 +108,11 @@ class DalTrainingSession:
         """Les sessions, par date de début ; la BLL range « à venir d'abord ».
         `period` : celles qui touchent la période, même à cheval (US-017)."""
         with self._sessions() as session:
-            query = _select().order_by(TrainingSessionModel.starts_on, TrainingSessionModel.created_at)
+            query = (
+                _select()
+                .where(TrainingSessionModel.deleted_at.is_(None))
+                .order_by(TrainingSessionModel.starts_on, TrainingSessionModel.created_at)
+            )
             if period is not None:
                 query = query.where(TrainingSessionModel.starts_on <= period[1], TrainingSessionModel.ends_on >= period[0])
             if domain_id is not None:
@@ -124,7 +130,7 @@ class DalTrainingSession:
         with self._sessions() as session:
             query = (
                 _select()
-                .where(TrainingSessionModel.id.in_(session_ids))
+                .where(TrainingSessionModel.id.in_(session_ids), TrainingSessionModel.deleted_at.is_(None))
                 .order_by(TrainingSessionModel.starts_on.desc(), TrainingSessionModel.created_at.desc())
             )
             return [_entity(*row) for row in session.execute(query)]

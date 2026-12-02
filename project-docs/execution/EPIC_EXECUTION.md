@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-02T16:03:01Z
+updated: 2026-12-02T16:42:38Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -128,8 +128,8 @@ Les demandes de modification ou de suppression d'une information enregistrée, e
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
 | US-021 | Demander une correction | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-021.md](epic-005-corrections/US-021.md) |
-| US-022 | Traiter les demandes de correction | 🔲 À faire | [US-022.md](epic-005-corrections/US-022.md) |
-| US-023 | Supprimer une fiche | 🔲 À faire | [US-023.md](epic-005-corrections/US-023.md) |
+| US-022 | Traiter les demandes de correction | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-022.md](epic-005-corrections/US-022.md) |
+| US-023 | Supprimer une fiche | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-023.md](epic-005-corrections/US-023.md) |
 
 ---
 

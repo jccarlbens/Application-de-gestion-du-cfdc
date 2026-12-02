@@ -24,6 +24,9 @@ export type TrainingSession = {
   domainName: string | null
   /** Le nombre de participants prévu par sa demande (US-018). */
   requestExpectedParticipants: number | null
+  /** Une fiche supprimée (US-023) : seul l'administrateur la reçoit. */
+  deletedAt?: string | null
+  deletionReason?: string | null
 }
 
 export const LABEL_MAX = 100

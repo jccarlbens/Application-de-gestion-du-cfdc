@@ -22,6 +22,8 @@ export type CorrectionRequest = {
   decidedByName: string | null
   decidedAt: string | null
   decisionReason: string | null
+  /** Le mot facultatif de l'administrateur en validant (US-022). */
+  decisionNote: string | null
 }
 
 /** Un choix de « Concerne » : la fiche, ou ce qu'elle contient (décision 1). */

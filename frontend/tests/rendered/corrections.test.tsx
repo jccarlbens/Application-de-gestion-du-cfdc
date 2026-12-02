@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MyCorrectionsPage } from '../../src/pages/corrections'
+import { CorrectionsPage, DeletedRecordsPage, MyCorrectionsPage } from '../../src/pages/corrections'
+import { HomePage } from '../../src/pages/home'
 import { TrainingPage } from '../../src/pages/training'
 import { json, me, renderApp } from './renderApp'
 
@@ -17,7 +18,7 @@ function request(overrides: Record<string, unknown> = {}) {
     id: 'c-1', target_type: 'module', target_id: 'm-1', target_label: 'Module « Vitesses » de la formation « Rampe »',
     subject_type: 'trainings', subject_id: 't-1', kind: 'modification', text: 'Le titre est « Vitesse ».', status: 'pending',
     requested_by_name: 'Lucie Paul (S01-01)', requested_at: '2026-12-02T15:00:00Z', decided_by_name: null, decided_at: null,
-    decision_reason: null, ...overrides,
+    decision_reason: null, decision_note: null, ...overrides,
   }
 }
 
@@ -101,5 +102,130 @@ describe('MyCorrectionsPage (US-021)', () => {
   it("refuse l'administrateur et la direction", async () => {
     renderApp(<MyCorrectionsPage />, { at: '/x', path: '/x', responses: { '/auth/me': () => json(me(['direction'])) } })
     expect(await screen.findByText("Vous n'avez pas accès à cette page.")).toBeInTheDocument()
+  })
+})
+
+describe('CorrectionsPage (US-022)', () => {
+  function page(roles: string[], extra: Record<string, (init?: RequestInit) => Response> = {}) {
+    return renderApp(<CorrectionsPage />, {
+      at: '/corrections', path: '/corrections',
+      responses: {
+        '/auth/me': () => json(me(roles)),
+        '/correction-requests?status=pending': () => json([request(), request({ id: 'c-3', kind: 'deletion', target_label: 'Formation « Rampe »' })]),
+        '/correction-requests': () => json([request({ status: 'corrected', decision_note: 'Titre corrigé.', decided_by_name: 'Alain Admin (A09-09)', decided_at: '2026-12-02T16:00:00Z' })]),
+        ...extra,
+      },
+    })
+  }
+
+  it("valide une demande avec un mot, l'administrateur seul", async () => {
+    const fetchMock = page(['it_admin'], { '/correction-requests/c-1/decision': () => json(request({ status: 'corrected' })) })
+    const list = await screen.findByRole('list', { name: 'Demandes de correction' })
+    expect(within(list).getAllByRole('button', { name: 'Décider' })).toHaveLength(2)
+    await userEvent.click(within(list).getAllByRole('button', { name: 'Décider' })[0])
+    const form = screen.getByRole('form', { name: /Décider : Module « Vitesses »/ })
+    await userEvent.type(within(form).getByLabelText(/Un mot pour le demandeur/), 'Titre corrigé.')
+    await userEvent.click(within(form).getByRole('button', { name: 'Enregistrer la décision' }))
+    await vi.waitFor(() => {
+      const post = calls(fetchMock).find(([url]) => url.endsWith('/correction-requests/c-1/decision'))
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ status: 'corrected', reason: null, note: 'Titre corrigé.' })
+    })
+  })
+
+  it('supprime la fiche et valide la demande d’un coup (US-023)', async () => {
+    const fetchMock = page(['it_admin'], { '/correction-requests/c-3/delete-and-validate': () => json(request({ id: 'c-3', status: 'corrected' })) })
+    const list = await screen.findByRole('list', { name: 'Demandes de correction' })
+    await userEvent.click(within(list).getAllByRole('button', { name: 'Décider' })[1])
+    const form = screen.getByRole('form', { name: /Décider : Formation « Rampe »/ })
+    expect(within(form).getByLabelText('Supprimer la fiche et valider')).toBeChecked()
+    expect(within(form).getByLabelText('Motif de la suppression')).toHaveValue('Le titre est « Vitesse ».')
+    await userEvent.click(within(form).getByRole('button', { name: 'Enregistrer la décision' }))
+    await vi.waitFor(() => {
+      const post = calls(fetchMock).find(([url]) => url.endsWith('/correction-requests/c-3/delete-and-validate'))
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ reason: 'Le titre est « Vitesse ».', note: null })
+    })
+  })
+
+  it('laisse le coordonnateur lire, sans décider ; filtre « Toutes »', async () => {
+    page(['coordinator'])
+    await screen.findByRole('list', { name: 'Demandes de correction' })
+    expect(screen.queryByRole('button', { name: 'Décider' })).not.toBeInTheDocument()
+    await userEvent.selectOptions(screen.getByLabelText('Statut'), 'Toutes')
+    expect(await screen.findByText(/Décidée par Alain Admin \(A09-09\), le 02\/12\/2026 — Titre corrigé\./)).toBeInTheDocument()
+  })
+
+  it('refuse la secrétaire', async () => {
+    page(['secretary'])
+    expect(await screen.findByText("Vous n'avez pas accès à cette page.")).toBeInTheDocument()
+  })
+})
+
+describe("Le compteur de l'accueil (US-022)", () => {
+  it("montre à l'administrateur les demandes en attente", async () => {
+    renderApp(<HomePage />, {
+      responses: {
+        '/auth/me': () => json(me(['it_admin'])),
+        '/health': () => json({ status: 'ok', database: 'reachable' }),
+        '/correction-requests/pending-count': () => json({ pending: 3 }),
+      },
+    })
+    expect(await screen.findByRole('link', { name: '3 demandes de correction en attente' })).toHaveAttribute('href', '/corrections')
+  })
+
+  it("ne montre rien quand il n'y en a aucune", async () => {
+    renderApp(<HomePage />, {
+      responses: {
+        '/auth/me': () => json(me(['it_admin'])),
+        '/health': () => json({ status: 'ok', database: 'reachable' }),
+        '/correction-requests/pending-count': () => json({ pending: 0 }),
+      },
+    })
+    await screen.findByText('Le serveur et la base de données répondent.')
+    expect(screen.queryByText(/en attente/)).not.toBeInTheDocument()
+  })
+})
+
+describe('Fiches supprimées (US-023)', () => {
+  it('les liste et en restaure une, avec un motif', async () => {
+    const fetchMock = renderApp(<DeletedRecordsPage />, {
+      at: '/fiches-supprimees', path: '/fiches-supprimees',
+      responses: {
+        '/auth/me': () => json(me(['it_admin'])),
+        '/deleted-records': () => json([{
+          target_type: 'participant', target_id: 'p-1', label: 'Participant Doublon Jean', subject_type: 'participants', subject_id: 'p-1',
+          deleted_at: '2026-12-02T16:00:00Z', deleted_by_name: 'Alain Admin (A09-09)', deletion_reason: 'Inscrit deux fois.',
+        }]),
+        '/deleted-records/participant/p-1/restore': () => new Response(null, { status: 204 }),
+      },
+    })
+    const list = await screen.findByRole('list', { name: 'Fiches supprimées' })
+    expect(within(list).getByRole('link', { name: 'Participant Doublon Jean' })).toHaveAttribute('href', '/participants/p-1')
+    expect(within(list).getByText('Supprimée par Alain Admin (A09-09), le 02/12/2026 : Inscrit deux fois.')).toBeInTheDocument()
+    await userEvent.click(within(list).getByRole('button', { name: 'Restaurer' }))
+    const form = screen.getByRole('form', { name: 'Restaurer' })
+    await userEvent.type(within(form).getByLabelText('Motif'), 'Supprimé par erreur.')
+    await userEvent.click(within(form).getByRole('button', { name: 'Restaurer' }))
+    await vi.waitFor(() => {
+      const post = calls(fetchMock).find(([url]) => url.endsWith('/deleted-records/participant/p-1/restore'))
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ reason: 'Supprimé par erreur.' })
+    })
+  })
+
+  it("montre le bandeau d'une formation supprimée à l'administrateur", async () => {
+    renderApp(<TrainingPage />, {
+      at: '/formations/t-1', path: '/formations/:id',
+      responses: {
+        '/auth/me': () => json(me(['it_admin'])),
+        '/trainings/t-1': () => json({ ...TRAINING, deleted_at: '2026-12-02T16:00:00Z', deletion_reason: 'Formation en double.' }),
+        '/trainings/t-1/modules': () => json([]),
+        '/trainings/t-1/sessions': () => json([]),
+        '/trainings/t-1/documents': () => json([]),
+        '/history/trainings/t-1': () => json([]),
+        '/trainers': () => json([]),
+      },
+    })
+    expect(await screen.findByText('Fiche supprimée le 02/12/2026 : Formation en double.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restaurer' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Supprimer la fiche' })).not.toBeInTheDocument()
   })
 })

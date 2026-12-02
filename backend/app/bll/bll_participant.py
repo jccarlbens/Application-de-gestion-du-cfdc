@@ -24,6 +24,7 @@ import phonenumbers
 from app.bll.bll_training import CATALOGUE_READERS, clean
 from app.bll.bll_training_request import local_today
 from app.bll.bll_user import audit_actor
+from app.bll.bll_visibility import not_deleted, visible
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_participant import DalParticipant
@@ -113,7 +114,8 @@ class BllParticipant:
         if (nif_digits is None) == (cin_digits is None):
             raise InvalidInputError("Tapez le NIF ou le CIN de la personne.")
         found = self._dal.find_by_number(nif=nif_digits, cin=cin_digits)
-        return self._shown(actor, found) if found else None
+        # Une fiche supprimée ne se retrouve plus (US-023).
+        return self._shown(actor, found) if found and found.deleted_at is None else None
 
     def search(self, actor: EntActor, query: str | None) -> list[EntParticipant]:
         self._require(actor, ENROLLERS, "Votre rôle ne permet pas d'inscrire des participants.")
@@ -140,6 +142,7 @@ class BllParticipant:
         """La fiche et ses sessions (inscriptions actives), les plus récentes d'abord."""
         self._require(actor, READERS, "Votre rôle ne permet pas de voir les participants.")
         record = self._dal.record(participant_id)
+        visible(actor, record.participant)
         sessions = self._sessions.list_by_ids(self._dal.active_session_ids(participant_id))
         return replace(record, participant=self._shown(actor, record.participant)), sessions
 
@@ -190,7 +193,7 @@ class BllParticipant:
         self, actor: EntActor, session_id: UUID, participant_id: UUID | None = None, participant: dict | None = None
     ) -> EntEnrollment:
         self._require(actor, ENROLLERS, "Votre rôle ne permet pas d'inscrire des participants.")
-        session = self._sessions.get(session_id)
+        session = not_deleted(self._sessions.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
         self._check_session(actor, session, "inscrire quelqu'un")
         if (participant_id is None) == (participant is None):
             raise InvalidInputError("Choisissez une personne déjà enregistrée, ou remplissez sa fiche.")
@@ -207,7 +210,12 @@ class BllParticipant:
         else:
             new = self._validate(participant)
             for number, label in ((new.nif, "NIF"), (new.cin, "CIN")):
-                if number and self._dal.find_by_number(**{label.lower(): number}):
+                existing = self._dal.find_by_number(**{label.lower(): number}) if number else None
+                if existing is not None and existing.deleted_at is not None:
+                    raise InvalidInputError(
+                        f"Ce {label} est celui d'une fiche supprimée : demandez à l'administrateur informatique de la restaurer."
+                    )
+                if existing is not None:
                     raise InvalidInputError(
                         f"Ce {label} est déjà celui d'une personne enregistrée : retrouvez-la par son numéro."
                     )

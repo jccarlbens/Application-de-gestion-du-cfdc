@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, corrections, documents, health, history, participants, password, session_slots, training_requests, training_sessions, trainings, users
+from app.api.v1 import auth, corrections, deletions, documents, health, history, participants, password, session_slots, training_requests, training_sessions, trainings, users
 
 router = APIRouter()
 
@@ -17,3 +17,4 @@ router.include_router(training_sessions.router)
 router.include_router(session_slots.router)
 router.include_router(participants.router)
 router.include_router(corrections.router)
+router.include_router(deletions.router)

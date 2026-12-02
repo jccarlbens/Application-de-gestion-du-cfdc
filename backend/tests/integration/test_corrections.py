@@ -119,3 +119,54 @@ def test_requests_on_every_record_with_the_trainer_limits(session_factory) -> No
     assert all(e.after["text"] == "[masqué]" for e in seen_by_direction)
     seen_by_coordinator = [e for e in history.history(coordinator, "trainings", str(training.id)) if e.table_name == "correction_requests"]
     assert seen_by_coordinator[0].after["text"] == "L'intitulé est faux."
+
+
+def test_the_admin_decides_and_the_coordinator_reads(session_factory) -> None:
+    users = BllUser(dal=DalUser(session_factory), email=FakeEmail(), clock=lambda: datetime(2026, 12, 3, tzinfo=UTC))
+
+    def account(badge, role):
+        user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
+        return EntActor(user_id=user.id, roles=frozenset({Role(role)}))
+
+    admin, secretary = account("R21-21", "it_admin"), account("R22-22", "secretary")
+    coordinator, direction = account("R23-23", "coordinator"), account("R24-24", "direction")
+    training = BllTraining(DalTraining(session_factory)).create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
+    bll = BllCorrection(DalCorrection(session_factory), BllCorrection.targets_for(session_factory),
+                        clock=lambda: datetime(2026, 12, 3, 15, tzinfo=UTC))
+    before = bll.pending_count(admin)
+    first = bll.create(secretary, "training", training.id, "modification", "Intitulé faux.")
+    second = bll.create(secretary, "training", training.id, "modification", "Description vide.")
+    deletion = bll.create(secretary, "training", training.id, "deletion", "Formation en double.")
+    assert bll.pending_count(admin) == before + 3
+    pending = [r.id for r in bll.all(coordinator, "pending")]
+    assert pending.index(first.id) < pending.index(second.id) < pending.index(deletion.id)  # les plus anciennes d'abord
+
+    # Valider avec un mot ; refuser avec un motif ; une suppression se valide par « Supprimer la fiche et valider » (US-023) ; la décision est définitive.
+    done = bll.decide(admin, first.id, "corrected", "ignoré", "  Intitulé corrigé.  ")
+    assert (done.status.value, done.decision_note, done.decision_reason, done.decided_by_name) == (
+        "corrected", "Intitulé corrigé.", None, "Prénom R21-21 (R21-21)")
+    with pytest.raises(InvalidInputError, match="motif"):
+        bll.decide(admin, second.id, "refused", " ", None)
+    assert bll.decide(admin, second.id, "refused", "La description est voulue.", None).decision_reason == "La description est voulue."
+    with pytest.raises(InvalidInputError, match="Supprimer la fiche et valider"):
+        bll.decide(admin, deletion.id, "corrected", None, None)
+    with pytest.raises(InvalidInputError, match="définitive"):
+        bll.decide(admin, first.id, "refused", "Changement d'avis", None)
+    with pytest.raises(InvalidInputError, match="corrigée"):
+        bll.decide(admin, deletion.id, "pending", None, None)
+    for who in (coordinator, secretary):
+        with pytest.raises(ForbiddenError):
+            bll.decide(who, deletion.id, "refused", "Non", None)
+    with pytest.raises(ForbiddenError):
+        bll.all(direction, None)
+    with pytest.raises(ForbiddenError):
+        bll.pending_count(coordinator)
+    assert bll.pending_count(admin) == before + 1
+
+    # Le demandeur voit la décision ; l'historique dit le fait, le mot reste masqué pour la direction.
+    statuses = {r.id: (r.status.value, r.decision_note, r.decision_reason) for r in bll.mine(secretary)}
+    assert statuses[first.id] == ("corrected", "Intitulé corrigé.", None)
+    entries = [e for e in BllHistory(DalAudit(session_factory)).history(direction, "trainings", str(training.id))
+               if e.table_name == "correction_requests" and e.action.value == "update"]
+    assert [e.after["status"] for e in entries] == ["corrected", "refused"]
+    assert entries[0].after["decision_note"] == "[masqué]" and entries[1].after["decision_reason"] == "[masqué]"

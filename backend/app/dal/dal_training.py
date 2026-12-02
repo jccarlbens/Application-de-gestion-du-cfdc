@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column, relationship, selecti
 from app.core.exceptions import DuplicateNameError, RecordNotFoundError
 from app.dal.dal_audit import AuditPolicy
 from app.dal.dal_user import UserModel, UserRoleModel
-from app.dal.database import Base, SessionLocal
+from app.dal.database import Base, SessionLocal, SoftDeleted
 from app.entities.ent_training import (
     EntDomain,
     EntModule,
@@ -52,7 +52,7 @@ class SubdomainModel(Base):
     domain: Mapped[DomainModel] = relationship(back_populates="subdomains")
 
 
-class TrainingModel(Base):
+class TrainingModel(SoftDeleted, Base):
     __tablename__ = "trainings"
     __audit__ = AuditPolicy(subject=lambda training: ("trainings", training.id))
 
@@ -68,7 +68,7 @@ class TrainingModel(Base):
     subdomain: Mapped[SubdomainModel] = relationship(lazy="joined")
 
 
-class ModuleModel(Base):
+class ModuleModel(SoftDeleted, Base):
     """Un module : un cours d'une formation, confié à un seul formateur, ou
     « à désigner » (US-011). Il se journalise sous sa formation (décision 5A)."""
 
@@ -106,6 +106,8 @@ def _training(model: TrainingModel) -> EntTraining:
         domain_id=model.subdomain.domain_id,
         domain_name=model.subdomain.domain.name,
         created_at=model.created_at,
+        deleted_at=model.deleted_at,
+        deletion_reason=model.deletion_reason,
     )
 
 
@@ -128,6 +130,8 @@ def _module(model: ModuleModel, trainer: UserModel | None) -> EntModule:
         description=model.description,
         trainer=_trainer(trainer) if trainer is not None else None,
         created_at=model.created_at,
+        deleted_at=model.deleted_at,
+        deletion_reason=model.deletion_reason,
     )
 
 
@@ -202,7 +206,7 @@ class DalTraining:
 
     def list_trainings(self) -> list[EntTraining]:
         with self._sessions() as session:
-            models = session.scalars(select(TrainingModel))
+            models = session.scalars(select(TrainingModel).where(TrainingModel.deleted_at.is_(None)))
             return [_training(m) for m in models]
 
     def get_training(self, training_id: uuid.UUID) -> EntTraining:
@@ -245,7 +249,9 @@ class DalTraining:
 
     def training_exists(self, training_id: uuid.UUID) -> bool:
         with self._sessions() as session:
-            return session.get(TrainingModel, training_id) is not None
+            # Une formation supprimée n'accepte plus de demande ni de session (US-023).
+            model = session.get(TrainingModel, training_id)
+            return model is not None and model.deleted_at is None
 
     def list_modules(self, training_id: uuid.UUID) -> list[EntModule]:
         """Les modules d'une formation, dans l'ordre où ils ont été ajoutés."""
@@ -253,7 +259,7 @@ class DalTraining:
             rows = session.execute(
                 select(ModuleModel, UserModel)
                 .outerjoin(UserModel, UserModel.id == ModuleModel.trainer_id)
-                .where(ModuleModel.training_id == training_id)
+                .where(ModuleModel.training_id == training_id, ModuleModel.deleted_at.is_(None))
                 .order_by(ModuleModel.created_at, ModuleModel.id)
             )
             return [_module(module, trainer) for module, trainer in rows]
@@ -311,7 +317,7 @@ class DalTraining:
             rows = session.execute(
                 select(ModuleModel, TrainingModel)
                 .join(TrainingModel, TrainingModel.id == ModuleModel.training_id)
-                .where(ModuleModel.trainer_id == trainer_id)
+                .where(ModuleModel.trainer_id == trainer_id, ModuleModel.deleted_at.is_(None), TrainingModel.deleted_at.is_(None))
                 .order_by(TrainingModel.title, ModuleModel.created_at, ModuleModel.id)
             )
             trainer = session.get(UserModel, trainer_id)
