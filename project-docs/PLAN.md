@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:41:24Z
 ---
 
 # PLAN.md — CUFDC
@@ -28,7 +28,7 @@ updated: 2026-11-30T15:58:03Z
 | 1 | `epic-001-setup-and-access` — Epic 1 — Mise en place et accès | WS-01, WS-05 (journal) | Must | ✅ Terminé — clos le 2026-11-17, voir `execution/EPIC_EXECUTION.md` |
 | 2 | `epic-002-trainings-and-modules` — Epic 2 — Formations et modules | WS-02 | Must | ✅ Terminé — clos le 2026-11-23, voir `execution/EPIC_EXECUTION.md` |
 | 3 | `epic-003-requests-and-sessions` — Epic 3 — Demandes et planification | WS-03 | Must | ✅ Terminé — clos le 2026-11-30, voir `execution/EPIC_EXECUTION.md` |
-| 4 | `epic-004-participants-and-tracking` | WS-04 | Must | ⏳ Pas démarré |
+| 4 | `epic-004-participants-and-tracking` — Epic 4 — Participants et suivi | WS-04 | Must | 🟡 En cours — affiné le 2026-11-30, US-018 à US-020 |
 | 5 | `epic-005-corrections` | WS-05 | Must | ⏳ Pas démarré |
 | 6 | `epic-006-overview-search-export` | WS-06 | Must | ⏳ Pas démarré |
 | 7 | `epic-007-pre-production-security` — Epic 7 — Sécurité avant la mise en service | WS-01 | Must (US-008 : Should) | ⏳ Pas démarré |
@@ -66,7 +66,7 @@ Il n'y a pas de MVP (`PRD.md` §11) : **toutes les capacités du PRD sont Must**
 |---|---|
 | **Must** | Toutes les capacités de `PRD.md` §6, la double authentification **par email** comprise |
 | **Should** | La double authentification **par SMS** (Digicel, Natcom). Elle dépend du budget et des opérateurs (`SOLUTION_DESIGN.md` §15, Q2) ; l'email seul suffit pour la mise en service |
-| **Won't (V1)** | Le mode hors ligne, une application mobile, les comptes et convocations des participants, la génération des attestations, les notifications, les liens avec d'autres systèmes de l'AAN, l'accès depuis internet (`PRD.md` §13) |
+| **Won't (V1)** | Le mode hors ligne, une application mobile, les comptes et convocations des participants, les notes, évaluations, attestations et certificats, les notifications, les liens avec d'autres systèmes de l'AAN, l'accès depuis internet (`PRD.md` §13) |
 
 ## Détail par Epic
 
@@ -84,8 +84,8 @@ A livré le catalogue (domaines et sous-domaines, formations), les modules et le
 ### `epic-003-requests-and-sessions` — Must — ✅ clos le 2026-11-30
 A livré les demandes de formation (en attente, validées ou refusées), les sessions (planifiées, reportées, annulées), leurs horaires en créneaux, le calendrier par mois et les prochains créneaux du formateur dans « Mes modules ». Bilan : `execution/epic-003-requests-and-sessions/epic-003-closeout.md` ; comportement : `functional-specs/ws-func-03-requests-and-planning.md`.
 
-### `epic-004-participants-and-tracking` — Must
-Livre les participants, les inscriptions, les présences, les notes et la remise des attestations et certificats. **Objectif :** pour chaque session, on sait qui était là, avec quelle note, et qui a reçu son attestation.
+### `epic-004-participants-and-tracking` — Must — ⏳ créé le 2026-11-30
+Livre les participants et leurs inscriptions aux sessions : une personne inscrite est réputée présente, un absent est retiré avec un motif. Les notes et les attestations sont hors de la V1 (2026-11-30). **Objectif :** pour chaque session, on sait qui y a participé.
 
 ### `epic-005-corrections` — Must
 Livre les demandes de correction et leur validation par l'administrateur, avec l'historique visible. **Objectif :** une erreur se corrige sans jamais effacer de trace.
@@ -98,7 +98,7 @@ Livre la double authentification par email (US-005), le mot de passe oublié (US
 
 ## Prochaines étapes immédiates
 
-> 1. Créer puis affiner l'Epic 4, participants et suivi (`epic-004-participants-and-tracking`, WS-04).
+> 1. Affiner puis construire US-018 (inscrire des participants), première user story de l'Epic 4.
 2. Poser au service informatique de l'AAN les questions Q1 et Q3 de `SOLUTION_DESIGN.md` §15 (Docker, système des serveurs, sortie vers internet) : leurs réponses conditionnent l'Epic 7 et la mise en service.
 3. Ne pas mettre en service avant la fin de l'Epic 7 (double authentification par email et mot de passe oublié).
 

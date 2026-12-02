@@ -22,6 +22,8 @@ export type TrainingSession = {
   plannedByName: string
   domainId: string | null
   domainName: string | null
+  /** Le nombre de participants prévu par sa demande (US-018). */
+  requestExpectedParticipants: number | null
 }
 
 export const LABEL_MAX = 100

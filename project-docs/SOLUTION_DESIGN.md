@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:56:24Z
 ---
 
 # SOLUTION_DESIGN.md — CUFDC
@@ -42,7 +42,7 @@ updated: 2026-11-30T15:58:03Z
 | WS-01 | Comptes et accès | Connexion par badge, double authentification, rôles, blocage après 5 échecs, déconnexion automatique, création et désactivation des comptes, mot de passe oublié | `PRD.md` §6 « Accès », §9 |
 | WS-02 | Formations et modules | Catalogue des formations, modules, formateurs, documents de cours | §6 « Formations, modules et documents » |
 | WS-03 | Demandes et planification | Demandes de formation, sessions, horaires, calendrier | §6 « Demandes et planification » |
-| WS-04 | Participants et suivi | Participants, inscriptions, présences, évaluations, remise des attestations et des certificats | §6 « Participants, présences et évaluations » |
+| WS-04 | Participants et suivi | Participants, inscriptions (un inscrit est réputé présent ; un absent est retiré, avec un motif). Notes et attestations : hors V1 | §6 « Participants et inscriptions » |
 | WS-05 | Corrections et traçabilité | Demandes de correction, validation par l'administrateur, historique des modifications, journal | §6 « Corrections », §7 |
 | WS-06 | Consultation | Vue d'ensemble de l'unité, recherche, export Excel et PDF | §6 « Consultation », §10 |
 
@@ -140,8 +140,8 @@ La pile reprend celle de `fds-pay` et la recommandation de `_ARCHITECTURE_EXPLAI
 | **Demande de formation** (`training_requests`) | service demandeur (texte libre, 150 caractères), interne ou externe, date de réception, formation du catalogue, nombre de participants prévu (1 à 500), période souhaitée, commentaire ; statut **en attente → validée ou refusée** (décision définitive, corrigée par l'administrateur seul), avec qui a décidé, quand et le motif ; qui l'a enregistrée. Journalisée ; ajustable par la secrétaire et le coordonnateur, exception voulue (`PRD.md` §2) (US-014) |
 | **Session** (`training_sessions`) | formation, demande d'origine (facultative, **validée**, dont la session prend la formation), libellé facultatif, date de début, date de fin (sans fuseau ; un ou plusieurs jours, **sans durée maximale**, dates passées permises), statut **planifiée** ou **annulée** (avec motif), qui l'a planifiée ; « terminée » se **déduit** : date de fin passée dans le calendrier de l'AAN. Journalisée ; reportée ou annulée par le coordonnateur ou l'administrateur, exception voulue (`PRD.md` §2) (US-015). Ses horaires sont des créneaux ; la reporter les décale du même nombre de jours (US-016) |
 | **Créneau** (`session_slots`) | session, date, heure de début, heure de fin (sans fuseau ; au quart d'heure, entre 6 h et 22 h), module facultatif de la formation de la session (le formateur est celui, **actuel**, du module), qui l'a ajouté. Journalisé **sous sa session** ; ajouté par le coordonnateur, le chef de service ou l'administrateur, modifié ou retiré par l'administrateur seul ; un chevauchement (même formateur, même session) donne un avertissement, pas un refus (US-016) |
-| **Participant** | nom, prénom, **NIF ou CIN** (au moins l'un des deux, obligatoire ; il sert à reconnaître la même personne d'une session à l'autre), fonction, service ou entreprise, téléphone, interne ou externe |
-| **Inscription** (un participant dans une session) | inscrit par, présence (**un seul** présent ou absent pour toute la session, même si elle dure plusieurs jours), note sur 100, commentaires, date de remise de l'attestation, date de remise du certificat |
+| **Participant** | nom, prénom, **NIF ou CIN** (au moins l'un des deux, obligatoire, chacun unique ; NIF : 10 chiffres, écrit 000-000-000-0 ; CIN : 10 chiffres ; il sert à reconnaître la même personne d'une session à l'autre), fonction, service ou entreprise, téléphone (facultatif, avec son pays, vérifié par libphonenumber et gardé au format international, +50937001234), interne ou externe. Journalisé sous sa fiche ; NIF, CIN et téléphone sont des champs personnels (US-018) |
+| **Inscription** (un participant dans une session) | inscrit par, quand ; une personne inscrite est **réputée présente**. Un absent est **retiré**, avec un motif : il disparaît de la liste, l'historique garde tout. Ni note, ni attestation, ni certificat dans la V1 (décidé le 2026-11-30) |
 | **Demande de correction** | fiche visée, modification ou suppression, changement proposé, demandeur, décision de l'administrateur |
 | **Journal** (`audit_log`) | heure, auteur (utilisateur ou libellé : « Ligne de commande (administrateur) », « Titulaire du compte (lien de mot de passe) »), fiche visée, table, action, valeurs avant et après en JSON. Écrit automatiquement dans la même transaction que la modification ; la base refuse de le modifier ou de le supprimer (ADR 6). Secrets jamais recopiés ; données personnelles masquées à la lecture (`PRD.md` §7) |
 

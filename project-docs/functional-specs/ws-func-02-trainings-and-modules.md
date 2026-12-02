@@ -1,6 +1,6 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:39:22Z
 ---
 
 # WS-02 — Formations et modules : comportement
@@ -47,7 +47,7 @@ Une personne qui a plusieurs rôles cumule leurs droits : par exemple, à la foi
 - **La fiche d'une formation** (`/formations/<numéro>`) montre son intitulé, son classement, sa description, ses modules et ses documents, et son **historique**.
   - Dans l'historique, chaque auteur est nommé « Prénom Nom (badge) », quel que soit le rôle du lecteur.
   - On y lit aussi les modules et les documents de la formation : « Module ajouté… », « Formateur désigné… », « Document déposé… ».
-- **Il n'y a pas de « formation importante » :** la notion a été retirée du produit le 2026-11-19. Le certificat est remis sur demande, et sa remise sera notée avec l'Epic 4.
+- **Il n'y a pas de « formation importante » :** la notion a été retirée du produit le 2026-11-19. Le certificat est remis sur demande, hors de l'application (les certificats ne sont pas suivis dans la V1, décidé le 2026-11-30).
 
 ## Modules et formateurs
 

@@ -56,7 +56,8 @@ def _select():
     planner = (UserModel.first_name + " " + UserModel.last_name + " (" + UserModel.badge + ")").label("planner")
     return (
         select(
-            TrainingSessionModel, TrainingModel.title, TrainingRequestModel.requesting_service, planner, DomainModel.id, DomainModel.name
+            TrainingSessionModel, TrainingModel.title, TrainingRequestModel.requesting_service, planner, DomainModel.id, DomainModel.name,
+            TrainingRequestModel.expected_participants,
         )
         .join(TrainingModel, TrainingModel.id == TrainingSessionModel.training_id)
         .join(SubdomainModel, SubdomainModel.id == TrainingModel.subdomain_id)
@@ -67,7 +68,8 @@ def _select():
 
 
 def _entity(
-    model: TrainingSessionModel, title: str, service: str | None, planner: str, domain_id=None, domain_name=None
+    model: TrainingSessionModel, title: str, service: str | None, planner: str, domain_id=None, domain_name=None,
+    expected=None,
 ) -> EntTrainingSession:
     return EntTrainingSession(
         id=model.id,
@@ -84,6 +86,7 @@ def _entity(
         created_at=model.created_at,
         domain_id=domain_id,
         domain_name=domain_name,
+        request_expected_participants=expected,
     )
 
 

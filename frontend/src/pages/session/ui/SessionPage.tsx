@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { HistoryPanel } from '../../../entities/history'
+import { fetchEnrollments, fullName } from '../../../entities/participant'
 import { fetchModules } from '../../../entities/training'
 import {
   SessionStatusBadge,
@@ -17,6 +18,7 @@ import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 import { HoursSection } from './HoursSection'
+import { ParticipantsSection } from './ParticipantsSection'
 
 const inputClass = 'mt-1 w-full rounded-md border border-brand-100 px-3 py-2'
 const primary = 'rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60'
@@ -116,8 +118,14 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
     queryFn: () => fetchModules(session.data?.trainingId ?? ''),
     enabled: Boolean(session.data),
   })
-  // Les titres des modules, pour nommer le module d'un créneau dans l'historique.
-  const names = Object.fromEntries((modules.data ?? []).map((m) => [m.id, m.title]))
+  // Le même cache que la section « Participants » (US-018).
+  const enrollments = useQuery({ queryKey: ['enrollments', id], queryFn: () => fetchEnrollments(id) })
+  // Les titres des modules et les noms des participants, retirés compris,
+  // pour nommer un créneau ou une inscription dans l'historique.
+  const names = {
+    ...Object.fromEntries((modules.data ?? []).map((m) => [m.id, m.title])),
+    ...Object.fromEntries((enrollments.data ?? []).map((e) => [e.participant.id, fullName(e.participant)])),
+  }
   const restore = useMutation({ mutationFn: () => restoreTrainingSession(id), onSuccess: apply })
 
   if (session.isPending) return <p className="text-brand-900">Chargement…</p>
@@ -173,6 +181,7 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       {mode === 'reschedule' && <RescheduleForm session={s} onDone={() => setMode('view')} />}
       {mode === 'cancel' && <CancelForm session={s} onDone={() => setMode('view')} />}
       <HoursSection session={s} viewer={viewer} />
+      <ParticipantsSection session={s} viewer={viewer} />
       <HistoryPanel subjectType="training_sessions" subjectId={s.id} emptyText="Aucune entrée au journal." names={names} />
     </>
   )

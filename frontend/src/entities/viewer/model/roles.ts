@@ -76,3 +76,13 @@ export function canPlanSession(roles: readonly Role[]): boolean {
 export function canArrangeHours(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'coordinator' || role === 'service_head' || role === 'it_admin')
 }
+
+/** Inscrire des participants et retirer un absent (US-018). */
+export function canEnroll(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'secretary' || role === 'coordinator' || role === 'service_head' || role === 'it_admin')
+}
+
+/** Voir le NIF, le CIN et le téléphone d'un participant (PRD.md §7). */
+export function seesPersonalData(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'coordinator' || role === 'it_admin')
+}

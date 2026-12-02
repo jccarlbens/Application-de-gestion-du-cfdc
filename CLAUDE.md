@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-12T15:36:53Z
+updated: 2026-11-30T16:27:40Z
 ---
 
 @AGENTS.md
@@ -11,7 +11,7 @@ updated: 2026-11-12T15:36:53Z
 
 ### Les compétences `epic` et `user-story` : suivi sur GitHub
 
-**Le travail est suivi sur GitHub** : appliquez les étapes `gh` de ces deux compétences telles qu'elles sont écrites. Le réglage est fait : dépôt `jccarlbens/Application-de-gestion-du-cfdc`, tableau Projects « CFDC », numéro `4`, propriétaire `jccarlbens`. Le détail des colonnes et des statuts reste à écrire dans `project-docs/PROJECT_WORKFLOW.md` § Suivi du travail.
+**Le travail est suivi sur GitHub** : appliquez les étapes `gh` de ces deux compétences telles qu'elles sont écrites. Le réglage est fait : dépôt `jccarlbens/Application-de-gestion-du-cfdc`, tableau Projects « CUFDC », numéro `4`, propriétaire `jccarlbens`. Le détail des colonnes et des statuts reste à écrire dans `project-docs/PROJECT_WORKFLOW.md` § Suivi du travail.
 
 **Avant de créer une user story, vérifiez que le Milestone de son Epic existe.** S'il manque, arrêtez-vous et demandez.
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-11-30T16:39:22Z
 ---
 
 # GLOSSARY.md — CUFDC
@@ -16,7 +16,7 @@ updated: 2026-11-30T15:58:03Z
 
 | Terme | Définition |
 |---|---|
-| **Secrétaire** | Rôle qui saisit les informations : formations, sessions, participants, présences, notes. Plusieurs personnes peuvent l'avoir |
+| **Secrétaire** | Rôle qui saisit les informations : formations, sessions, participants. Plusieurs personnes peuvent l'avoir |
 | **Coordonnateur** | Rôle qui valide les demandes de formation, planifie les sessions, voit tout, y compris les données personnelles des participants, et peut créer des comptes |
 | **Chef de service du CUFDC** | Rôle qui suit les formations, supervise cours et formateurs et organise les horaires. **Toujours un chef de service du CUFDC** : le chef du service qui demande une formation n'a pas accès à l'application |
 | **Formateur** | Rôle limité : il voit ses modules, leurs documents de cours et les noms de ses participants |
@@ -79,14 +79,14 @@ updated: 2026-11-30T15:58:03Z
 | **Session** (de formation) | Une occurrence datée d'une formation, sur un ou plusieurs jours, **sans durée maximale** (décidé le 2026-11-24, US-015). Planifiée par le coordonnateur ; elle peut être reportée (ses dates changent) ou annulée, jamais supprimée |
 | **Créneau** | Une plage horaire d'une session : une date, une heure de début, une heure de fin, et éventuellement le module enseigné. Les horaires d'une session sont l'ensemble de ses créneaux |
 | **Demande de formation** | La requête administrative écrite d'un service demandeur, enregistrée dès sa réception (« en attente »), puis validée ou refusée par le coordonnateur |
-| **Inscription** | La présence d'un participant dans une session, avec sa présence, sa note et la remise de ses documents |
-| **Présence** | Un seul « présent / absent » par participant et par session, même sur plusieurs jours |
-| **Évaluation** | Une note sur 100 et des commentaires, une par participant et par session. Réussite à partir de 50/100 |
-| **Attestation** | Preuve de participation, remise à tous les participants présents. Produite **hors de l'application**, qui note sa remise et sa date |
-| **Certificat** | Document remis en plus de l'attestation, **sur demande**. Produit hors de l'application |
+| **Inscription** | Un participant dans une session, avec qui l'a inscrit. Une personne inscrite est **réputée présente** ; si elle ne vient pas, elle est **retirée** de la session, avec un motif (l'historique garde tout) |
+| **Présence** | Il n'y a pas de relevé de présence : être inscrit à une session, c'est y être présent ; un absent est retiré (décidé le 2026-11-30) |
+| **Évaluation** | Une note sur 100 et des commentaires. **Hors de la V1** (décidé le 2026-11-30) : l'application ne la suit pas |
+| **Attestation** | Preuve de participation, remise aux participants présents. Produite et suivie **hors de l'application** dans la V1 (décidé le 2026-11-30) |
+| **Certificat** | Document remis en plus de l'attestation, **sur demande**. Produit et suivi **hors de l'application** dans la V1 (décidé le 2026-11-30) |
 | **Demande de correction** | Demande, faite dans l'application, de modifier ou de supprimer une information déjà enregistrée. Seul l'administrateur la valide. **À ne pas confondre avec une demande de formation** |
 | **Données personnelles** | Le NIF, le CIN et le téléphone d'un participant. Visibles seulement du coordonnateur et de l'administrateur après saisie |
-| **NIF / CIN** | Numéro d'identification fiscale / carte d'identification nationale. Au moins l'un des deux est obligatoire ; il sert à reconnaître une même personne d'une session à l'autre |
+| **NIF / CIN** | Numéro d'identification fiscale (10 chiffres, écrit 000-000-000-0) / carte d'identification nationale (10 chiffres, sans tiret). Au moins l'un des deux est obligatoire ; chacun est unique et sert à reconnaître une même personne d'une session à l'autre |
 | **Langage aéroportuaire** | *Termes à ajouter plus tard, fournis par l'utilisateur.* |
 | **Badge AAN** | Le numéro de badge du personnel, au format `A00-00`, qui sert d'identifiant de connexion |
 
