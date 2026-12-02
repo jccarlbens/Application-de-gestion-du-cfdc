@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-02T16:23:26Z
+updated: 2026-12-02T16:42:38Z
 ---
 
 # backend — API de l'application CUFDC
@@ -101,6 +101,10 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/correction-requests?status=` | Toutes les demandes : `pending` (les plus anciennes d'abord), `corrected`, `refused`, `cancelled`, ou toutes (les plus récentes d'abord) (administrateur, coordonnateur) |
 | `POST /api/v1/correction-requests/{id}/decision` | `status` `corrected` (avec `note` facultative) ou `refused` (avec `reason` obligatoire) ; seulement une demande en attente ; une demande de suppression ne se valide pas avant US-023 (administrateur) |
 | `GET /api/v1/correction-requests/pending-count` | Le nombre de demandes en attente, pour l'accueil (administrateur) |
+| `POST /api/v1/correction-requests/{id}/delete-and-validate` | Supprime la fiche visée (`reason`) et valide la demande (`note` facultative), dans une seule transaction (administrateur) |
+| `GET /api/v1/deleted-records` | Les fiches supprimées, les plus récentes d'abord (administrateur) |
+| `POST /api/v1/deleted-records` | Supprime une fiche : `target_type` (`training`, `module`, `training_request`, `training_session`, `participant`), `target_id`, `reason` ; refusé si quelque chose en dépend (administrateur) |
+| `POST /api/v1/deleted-records/{type}/{id}/restore` | Restaure une fiche (`reason`), après sa fiche parente (administrateur) |
 | `GET /api/v1/participants/search?q=` | Jusqu'à 10 personnes dont le nom ou le prénom contient `q` (2 lettres au moins, sans accents ni majuscules) (mêmes rôles) |
 | `GET /docs` | Documentation interactive de l'API |
 
