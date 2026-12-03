@@ -43,6 +43,7 @@ class TrainingSessionResponse(BaseModel):
     domain_id: UUID | None = None
     domain_name: str | None = None
     request_expected_participants: int | None = None
+    enrolled: int = 0
 
     @classmethod
     def from_entity(cls, s: EntTrainingSession, today: date) -> "TrainingSessionResponse":

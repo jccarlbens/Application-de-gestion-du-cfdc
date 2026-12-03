@@ -34,14 +34,19 @@ def list_sessions(
     from_: date | None = Query(default=None, alias="from"),
     to: date | None = None,
     domain_id: UUID | None = None,
+    training_id: UUID | None = None,
     status: list[str] = Query(default=[]),
     actor: EntActor = Depends(READ),
     bll: BllTrainingSession = Depends(get_bll_training_session),
 ):
-    """Toutes les sessions ; pour le calendrier (US-017) : celles qui touchent
-    la période `from`–`to`, d'un domaine, d'un ou plusieurs statuts."""
-    period = (from_, to) if from_ and to else None
-    return _out(bll, bll.list(actor, period=period, domain_id=domain_id, statuses=set(status) or None))
+    """Toutes les sessions ; pour le calendrier (US-017) et la recherche
+    (US-028) : celles qui touchent la période `from`–`to` (une borne seule
+    laisse l'autre côté ouvert), d'une formation, d'un domaine, d'un ou
+    plusieurs statuts."""
+    period = (from_, to) if from_ or to else None
+    return _out(
+        bll, bll.list(actor, training_id=training_id, period=period, domain_id=domain_id, statuses=set(status) or None)
+    )
 
 
 @router.get("/trainings/{training_id}/sessions", response_model=list[TrainingSessionResponse])

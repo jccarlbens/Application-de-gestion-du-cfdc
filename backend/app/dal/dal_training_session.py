@@ -54,12 +54,29 @@ class SessionSlotModel(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
 
 
+def _enrolled():
+    """Le nombre d'inscrits d'une session (US-028) : inscriptions non retirées
+    d'un participant non supprimé. Importé ici : `dal_participant` importe ce module."""
+    from app.dal.dal_participant import EnrollmentModel, ParticipantModel
+
+    return (
+        select(func.count(EnrollmentModel.id))
+        .join(ParticipantModel, ParticipantModel.id == EnrollmentModel.participant_id)
+        .where(
+            EnrollmentModel.session_id == TrainingSessionModel.id,
+            EnrollmentModel.withdrawn_at.is_(None),
+            ParticipantModel.deleted_at.is_(None),
+        )
+        .scalar_subquery()
+    )
+
+
 def _select():
     planner = (UserModel.first_name + " " + UserModel.last_name + " (" + UserModel.badge + ")").label("planner")
     return (
         select(
             TrainingSessionModel, TrainingModel.title, TrainingRequestModel.requesting_service, planner, DomainModel.id, DomainModel.name,
-            TrainingRequestModel.expected_participants,
+            TrainingRequestModel.expected_participants, _enrolled(),
         )
         .join(TrainingModel, TrainingModel.id == TrainingSessionModel.training_id)
         .join(SubdomainModel, SubdomainModel.id == TrainingModel.subdomain_id)
@@ -71,7 +88,7 @@ def _select():
 
 def _entity(
     model: TrainingSessionModel, title: str, service: str | None, planner: str, domain_id=None, domain_name=None,
-    expected=None,
+    expected=None, enrolled=0,
 ) -> EntTrainingSession:
     return EntTrainingSession(
         id=model.id,
@@ -91,6 +108,7 @@ def _entity(
         domain_id=domain_id,
         domain_name=domain_name,
         request_expected_participants=expected,
+        enrolled=enrolled,
     )
 
 
@@ -102,19 +120,23 @@ class DalTrainingSession:
         self,
         training_id: uuid.UUID | None = None,
         request_id: uuid.UUID | None = None,
-        period: tuple[date, date] | None = None,
+        period: tuple[date | None, date | None] | None = None,
         domain_id: uuid.UUID | None = None,
     ) -> list[EntTrainingSession]:
         """Les sessions, par date de début ; la BLL range « à venir d'abord ».
-        `period` : celles qui touchent la période, même à cheval (US-017)."""
+        `period` : celles qui touchent la période, même à cheval (US-017) ;
+        une borne à None laisse la période ouverte de ce côté (US-028)."""
         with self._sessions() as session:
             query = (
                 _select()
                 .where(TrainingSessionModel.deleted_at.is_(None))
                 .order_by(TrainingSessionModel.starts_on, TrainingSessionModel.created_at)
             )
-            if period is not None:
-                query = query.where(TrainingSessionModel.starts_on <= period[1], TrainingSessionModel.ends_on >= period[0])
+            # Une borne peut manquer : la période est alors ouverte de ce côté (US-028).
+            if period is not None and period[1] is not None:
+                query = query.where(TrainingSessionModel.starts_on <= period[1])
+            if period is not None and period[0] is not None:
+                query = query.where(TrainingSessionModel.ends_on >= period[0])
             if domain_id is not None:
                 query = query.where(DomainModel.id == domain_id)
             if training_id is not None:

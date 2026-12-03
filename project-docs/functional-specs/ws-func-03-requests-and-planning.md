@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-03T13:10:34Z
+updated: 2026-12-03T16:16:27Z
 ---
 
 # WS-03 — Demandes et planification : comportement
@@ -77,6 +77,7 @@ Attention à l'homonyme : une **session de formation** n'est pas une session de 
 - **Sur téléphone**, la liste des sessions du mois affiché remplace la grille, avec la même navigation et les mêmes filtres.
 - Le coordonnateur et l'administrateur y trouvent le bouton « Planifier une session ».
 - Le calendrier montre les sessions, pas les créneaux : les heures sont sur la fiche de chaque session.
+- **Une vue « Liste »** (US-028), à côté du calendrier, cherche les sessions par formation et sur une période libre : `functional-specs/ws-func-06-consultation.md` § Rechercher des sessions.
 
 ## Le formateur
 

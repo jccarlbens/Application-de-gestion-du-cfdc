@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T15:56:04Z
+updated: 2026-12-03T16:16:27Z
 ---
 
 # WS-06 — Consultation : comportement
 
 **Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** a été construite par l'Epic 6 (US-027). La recherche par formation et par période (US-028) et les exports (US-029, US-030) s'ajouteront ici à leur livraison.
+> **Où commence cette spécification.** **La vue d'ensemble** (US-027) et **la recherche des sessions** (US-028) ont été construites par l'Epic 6. Les exports (US-029, US-030) s'ajouteront ici à leur livraison.
 
 **Implémentation :** `technical-specs/ws-tech-06-consultation.md`.
 
@@ -45,3 +45,18 @@ updated: 2026-12-03T15:56:04Z
 ### Ce qui n'est pas journalisé
 
 Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 6).
+
+## Rechercher des sessions (US-028)
+
+**Où :** « Sessions et calendrier », vue « Liste », à côté du calendrier. **Qui :** les rôles qui voient le calendrier, tous sauf le formateur.
+
+- **Filtres :** formation (par ordre alphabétique), « du … au … », domaine, statut.
+  - **La période vide montre toutes les dates.** Une seule borne laisse l'autre côté ouvert : « du 01/07/2026 » seul donne tout ce qui se tient depuis.
+  - Une session apparaît si elle **touche** la période, même à cheval, comme au calendrier.
+  - Le statut vaut par défaut « Planifiées et terminées » : les annulées sont masquées, comme au calendrier.
+  - Un début après la fin est refusé à l'écran, sans interroger le serveur : « Le début de la période doit précéder sa fin. »
+- **Chaque ligne** donne la formation, le libellé, les dates, le statut et le **nombre d'inscrits** (non retirés, participant non supprimé), et mène à la session. Le nombre de sessions trouvées s'affiche au-dessus.
+- **L'ordre** des listes de sessions : à venir d'abord, les plus proches en tête, puis les passées, les plus récentes en tête.
+- **La vue et les filtres sont dans l'adresse** (`/sessions?vue=liste&formation=…&du=…&au=…&domaine=…&statut=…`) : un lien se partage, un rechargement les garde, et le lien « Sessions » de la fiche d'une session ouverte depuis la liste y ramène, filtres compris. « Effacer les filtres » revient à la liste complète.
+- **Sur téléphone**, des cartes remplacent le tableau.
+- Les sessions supprimées n'y figurent pas.
