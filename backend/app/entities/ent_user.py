@@ -15,11 +15,6 @@ class Role(StrEnum):
     DIRECTION = "direction"
 
 
-class TwoFactorChannel(StrEnum):
-    EMAIL = "email"
-    SMS = "sms"
-
-
 @dataclass(frozen=True)
 class EntUser:
     id: UUID
@@ -29,7 +24,6 @@ class EntUser:
     email: str
     phone: str | None
     roles: frozenset[Role]
-    two_factor_channel: TwoFactorChannel
     is_active: bool
     is_blocked: bool
     has_password: bool
