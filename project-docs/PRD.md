@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T15:14:23Z
+updated: 2026-12-03T20:40:54Z
 ---
 
 # PRD.md — CUFDC
@@ -193,9 +193,9 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Voir la vue d'ensemble de l'unité | Le coordonnateur, un chef de service ou la direction l'ouvre | Le calendrier des sessions, les demandes en attente, le nombre de personnes formées par période |
-| Rechercher | Un utilisateur indique un participant, une formation ou une période | Les résultats correspondants, dont l'historique de formation d'un participant. Un participant se retrouve déjà par son nom ou son numéro, avec ses sessions (Epic 4) ; la recherche par formation et par période vient avec l'Epic 6 |
-| Exporter | Un utilisateur choisit une liste ou un bilan | Un fichier **Excel** ou **PDF**, au choix |
+| Voir la vue d'ensemble de l'unité | Le coordonnateur, un chef de service, l'administrateur informatique ou la direction l'ouvre | Pour la période choisie : les sessions tenues, le nombre de personnes formées, les inscriptions, les demandes reçues, par domaine et interne / externe ; les demandes en attente et les sessions à venir ; un lien vers le calendrier des sessions |
+| Rechercher | Un utilisateur indique un participant, une formation ou une période | Les résultats correspondants, dont l'historique de formation d'un participant. Un participant se retrouve par son nom ou son numéro, avec ses sessions (Epic 4) ; les sessions, par formation, période, domaine et statut (Epic 6) |
+| Exporter | Un utilisateur choisit une liste ou un bilan (tous les rôles sauf le formateur ; le bilan, ceux de la vue d'ensemble) | Un fichier **Excel** ou **PDF**, au choix, qui contient ce que l'écran montre à son rôle |
 
 **Notifications.** L'application n'envoie des emails que pour l'**accès** : le lien pour choisir son premier mot de passe à la création d'un compte, le mot de passe oublié, l'email à chaque connexion et l'email de blocage du compte. Elle n'envoie aucun SMS (la double authentification par email ou SMS a été abandonnée le 2026-12-03). Il n'y a pas d'autre notification dans la V1 : l'information circule de vive voix, comme aujourd'hui.
 
@@ -217,7 +217,8 @@ L'application ne doit **jamais** :
 - **cacher l'historique** : l'historique des modifications d'une information reste visible ;
 - **laisser inscrire une personne qui n'a pas suivi la formation** sans que cela se voie. Deux garde-fous :
   - une fois la session terminée, **seul l'administrateur informatique** peut encore y ajouter un participant ;
-  - chaque inscription garde **le nom de la personne qui l'a faite**, et le coordonnateur peut le vérifier.
+  - chaque inscription garde **le nom de la personne qui l'a faite**, et le coordonnateur peut le vérifier ;
+- **faire sortir par un export** des données qu'un rôle ne voit pas à l'écran : un fichier Excel ou PDF contient ce que l'écran montre à la personne qui l'exporte, ni plus ni moins (Epic 6).
 
 **Ce qui passe toujours par un humain.** Toute modification ou suppression d'une information déjà enregistrée passe par l'administrateur informatique (§2).
 
