@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-03T16:16:27Z
+updated: 2026-12-03T19:54:25Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -173,6 +173,6 @@ La vue d'ensemble de l'unité, la recherche (par formation et par période ; un 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
 | US-027 | Voir la vue d'ensemble de l'unité | ✅ Terminé | [US-027.md](epic-006-overview-search-export/US-027.md) |
-| US-028 | Rechercher les sessions par formation et par période | 🟡 En cours | [US-028.md](epic-006-overview-search-export/US-028.md) |
+| US-028 | Rechercher les sessions par formation et par période | ✅ Terminé | [US-028.md](epic-006-overview-search-export/US-028.md) |
 | US-029 | Exporter une liste en Excel ou en PDF | 🔲 À faire | [US-029.md](epic-006-overview-search-export/US-029.md) |
 | US-030 | Exporter le bilan de la vue d'ensemble | 🔲 À faire | [US-030.md](epic-006-overview-search-export/US-030.md) |
