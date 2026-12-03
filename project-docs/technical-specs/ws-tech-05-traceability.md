@@ -1,13 +1,13 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-03T13:10:34Z
 ---
 
 # WS-05 — Corrections et traçabilité : implémentation
 
-**Répond à :** comment le journal est-il construit, et comment une nouvelle table s'y branche-t-elle ?
+**Répond à :** comment le journal est-il construit, comment une nouvelle table s'y branche-t-elle, et comment les demandes de correction et les fiches supprimées sont-elles construites ?
 
-> **Où commence cette spécification.** Elle ne couvre que **le journal**, construit par l'Epic 1 (US-003) et étendu par les Epics 2 (US-010, US-012) 3 (US-014 à US-016) et 4 (US-018, US-019) ; décision d'architecture : ADR 6 de `SOLUTION_DESIGN.md`. Les demandes de correction (Epic 5) la compléteront.
+> **Où commence cette spécification.** **Le journal** a été construit par l'Epic 1 (US-003) et étendu par les Epics 2 à 4 ; décision d'architecture : ADR 6 de `SOLUTION_DESIGN.md`. **Les demandes de correction et les fiches supprimées** : Epic 5 (US-021 à US-023).
 
 **Comportement :** `functional-specs/ws-func-05-traceability.md`.
 
@@ -71,3 +71,21 @@ Chaque modèle déclare **l'un ou l'autre** :
   - `names` donne les noms connus de l'écran (formateurs, modules) ; un nom inconnu renvoie à « Détails ».
   - `HistoryPanel` affiche le panneau, sur la fiche d'un compte, d'une formation, d'un domaine ou d'un sous-domaine. Son `emptyText` dit pourquoi une fiche n'a aucune entrée.
 - **Une liste chargée par une migration** (domaines et sous-domaines de départ) n'est pas au journal : la migration écrit en SQL, hors de la session.
+
+## Les demandes de correction (Epic 5)
+
+- **Table `correction_requests`** (migrations `5779c6cce0bb`, `77dca2a94236`) : `target_type` (`training`, `module`, `training_request`, `training_session`, `session_slot`, `participant`, `enrollment`), `target_id`, `target_label` (**figé** à la demande), `subject_type` et `subject_id` (la fiche sous laquelle elle se range : un module sous sa formation, un créneau ou une inscription sous sa session), `kind`, `text`, `status`, `requested_by`, `requested_at`, `decided_by`, `decided_at`, `decision_reason`, `decision_note`.
+- **Journalisée sous la fiche visée** ; `text`, `decision_reason` et `decision_note` sont déclarés **`personal`** : le mécanisme qui masque le NIF ou le téléphone garde le texte privé dans l'historique (lu en clair par le coordonnateur et l'administrateur), sans code de masquage à part.
+- **`bll_correction.py` :** `REQUESTERS` (secrétaire, coordonnateur, chef de service, formateur), `ALL_READERS` (administrateur, coordonnateur), `DECIDERS` (administrateur). `_resolve` vérifie que la cible existe, en calcule le libellé et la fiche de rangement, et limite le formateur (pas de formation, de demande ni de participant ; ses modules ; ses sessions et leurs créneaux et inscrits, par la même règle que « Mes sessions »). La décision est définitive ; une suppression d'une des cinq fiches ne se valide « corrigée » que si la fiche est déjà supprimée.
+- **Routes :** `POST /correction-requests`, `GET /me/correction-requests`, `POST /correction-requests/{id}/cancel`, `GET /correction-requests?status=`, `POST /correction-requests/{id}/decision`, `GET /correction-requests/pending-count`, `POST /correction-requests/{id}/delete-and-validate`. `GET /me/sessions` donne l'identifiant des créneaux et des inscriptions, pour les viser.
+- **Frontend :** entité `correction` (`CorrectionButton`, `RecordDeletion`, `DeleteRecordButton`, `RestoreRecordButton`) ; tranche `pages/corrections` (« Mes demandes de correction », « Demandes de correction », « Fiches supprimées ») ; `pages/section` a rejoint `pages/home` pour rester à 20 tranches.
+
+## Les fiches supprimées (Epic 5)
+
+- **`SoftDeleted`** (`app/dal/database.py`) : `deleted_at`, `deleted_by`, `deletion_reason` sur `trainings`, `modules`, `training_requests`, `training_sessions`, `participants` (migration `26cff7658a04`, clés étrangères nommées `fk_<table>_deleted_by_users`).
+- **Une seule règle de lecture :** chaque liste écarte `deleted_at IS NOT NULL` ; ce qui disparaît avec une fiche (modules, documents, créneaux) est écarté **par sa fiche parente**, jamais marqué, et revient à la restauration. **Toute nouvelle lecture d'une de ces tables doit faire de même.**
+- **`bll_visibility.py` :** `visible` renvoie `410` (« Cette fiche a été supprimée. », `DeletedRecordError`) à tout autre rôle que l'administrateur ; `not_deleted` refuse d'écrire sous une fiche supprimée.
+- **`dal_deletion.py` / `bll_deletion.py` :** `blockers` (ce qui empêche ; seules les inscriptions **actives** bloquent un participant), `deleted_parent` (restaurer le parent d'abord), `mark` (supprimer ; avec `validates`, valide aussi la demande de correction **dans la même transaction**), `restore` (le motif reste dans `deletion_reason`, « Restaurée : … », que le journal garde), `list_deleted`.
+- **Routes :** `GET /deleted-records`, `POST /deleted-records`, `POST /deleted-records/{type}/{id}/restore` (administrateur).
+- **L'historique** : `describeDeletion` (frontend) raconte toute modification de `deleted_at`, quelle que soit la table.
+

@@ -1,13 +1,13 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-03T13:10:34Z
 ---
 
 # WS-05 — Corrections et traçabilité : comportement
 
-**Répond à :** que garde l'application de chaque modification, et qui peut la relire ?
+**Répond à :** que garde l'application de chaque modification, qui peut la relire, et comment une erreur se corrige ou une fiche se supprime ?
 
-> **Où commence cette spécification.** Elle ne couvre que **le journal des modifications**, construit par l'Epic 1 (US-003, et le panneau « Historique » de US-009) et étendu par l'Epic 2 (formations, modules, documents) l'Epic 3 (demandes, sessions, créneaux) et l'Epic 4 (participants, inscriptions). **Les demandes de correction** et leur validation par l'administrateur, le reste de WS-05, n'existent pas encore : elles arrivent avec l'Epic 5 et compléteront ce fichier.
+> **Où commence cette spécification.** **Le journal des modifications** a été construit par l'Epic 1 (US-003, et le panneau « Historique » de US-009) et étendu par les Epics 2 à 4. **Les demandes de correction** et **les fiches supprimées** ont été construites par l'Epic 5 (US-021 à US-023).
 
 **Implémentation :** `technical-specs/ws-tech-05-traceability.md`.
 
@@ -47,3 +47,32 @@ updated: 2026-12-02T15:41:33Z
   - Un lien « Détails » montre l'avant et l'après de ce qui ne se traduit pas en phrase.
   - **Une fiche sans entrée** le dit : un compte créé avant le journal ; un domaine ou un sous-domaine « Chargé à l'installation ».
   - **Limite connue :** la direction ne lit pas la liste des formateurs ; un formateur qui n'est plus sur aucun module apparaît sans son nom, avec « Détails ».
+
+## Corriger : les demandes de correction (Epic 5)
+
+Attention à l'homonyme : une **demande de correction** n'est pas une **demande de formation**.
+
+| Action | Secrétaire | Coordonnateur | Chef de service | Formateur | Admin informatique | Direction |
+|---|---|---|---|---|---|---|
+| Demander une correction ou une suppression, suivre et annuler ses demandes | ✅ | ✅ | ✅ | ✅ *(ses modules, ses sessions)* | — | — |
+| Lire toutes les demandes | — | ✅ | — | — | ✅ | — |
+| Valider ou refuser une demande ; supprimer et restaurer une fiche | — | — | — | — | ✅ | — |
+
+- **L'administrateur corrige directement** (il est celui qui valide), avec les écrans existants ; chaque correction est journalisée. Les autres rôles passent par une demande.
+- **Demander :** le bouton « Demander une correction » sur la fiche d'une formation, d'une demande de formation, d'une session ou d'un participant ; « Concerne » vise la fiche, ou ce qu'elle contient (les modules d'une formation ; les créneaux et les inscrits d'une session). Le formateur le trouve sous ses modules (« Mes modules ») et ses sessions (« Mes sessions »). Une demande dit **modification** ou **suppression**, avec un texte libre (2 000 caractères) ; rien ne s'applique automatiquement.
+- **Suivre :** « Mes demandes de correction », les plus récentes d'abord : ce qu'elles visent, leur statut (en attente, corrigée, refusée, annulée), la réponse de l'administrateur ou le motif d'un refus. Une demande en attente s'**annule** par son auteur ; elle reste visible. Sur la fiche, l'auteur lit « Vous avez une demande de correction en attente sur cette fiche. ».
+- **Traiter :** le menu « Demandes de correction » (administrateur ; le coordonnateur lit sans décider), « En attente » par défaut, les plus anciennes d'abord. L'administrateur **valide** (« corrigée », avec un mot facultatif) ou **refuse** (motif obligatoire) ; la décision est **définitive**. Son accueil affiche « N demandes de correction en attente ».
+  - Une demande de **suppression** d'une des cinq fiches se traite par « **Supprimer la fiche et valider** » ; celle d'un créneau ou d'un inscrit se valide après le geste habituel (retirer le créneau, retirer l'inscrit).
+- **Aucune notification :** le demandeur voit la décision en ouvrant l'application.
+- **Qui lit une demande :** son auteur, l'administrateur, le coordonnateur. L'**historique de la fiche** dit le fait (« Correction demandée : … », « Demande de correction validée (corrigée) », « … refusée », « … annulée ») à tous ses lecteurs, mais le texte, le mot et le motif y sont « [masqué] » sauf pour le coordonnateur et l'administrateur.
+
+## Supprimer : les fiches supprimées (Epic 5)
+
+- **Supprimer masque une fiche, sans jamais l'effacer** : une formation, un module, une demande de formation, une session, un participant. L'administrateur seul, avec un motif.
+- **Ce qui empêche une suppression** (le message dit pourquoi) : une formation qui a des sessions ou des demandes de formation ; une demande qui a des sessions ; une session qui a des inscrits ; un participant encore inscrit à une session (un doublon se retire d'abord de ses sessions) ; un module qui a des créneaux.
+- **Ce qui disparaît avec la fiche** : les modules et les documents d'une formation, les documents d'un module, les créneaux d'une session.
+- **Une fiche supprimée** disparaît des listes, du calendrier, des recherches, des choix des formulaires, de « Mes modules » et de « Mes sessions » ; rien ne s'écrit plus sous elle. Un autre rôle qui ouvre son adresse lit « Cette fiche a été supprimée. » ; l'administrateur la voit avec un bandeau (« Fiche supprimée le … : motif ») et « Restaurer ».
+- **Retrouver et restaurer :** la page « Fiches supprimées » (depuis l'écran des demandes de correction), les plus récentes d'abord, avec qui, quand, pourquoi. « Restaurer », avec un motif, rend la fiche et ce qui avait disparu avec elle ; une fiche ne se restaure qu'après sa fiche parente (la formation avant sa session).
+- **L'historique** raconte la suppression et la restauration, chacune avec son motif (« Formation supprimée : … », « Session restaurée — … »).
+- **Une fiche supprimée garde ses identifiants** : l'intitulé d'une formation reste pris, et le NIF ou le CIN d'un participant ne se réutilise pas (« … demandez à l'administrateur informatique de la restaurer »).
+

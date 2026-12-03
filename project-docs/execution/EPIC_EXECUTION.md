@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-02T16:54:24Z
+updated: 2026-12-03T13:10:34Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -117,13 +117,13 @@ Les participants (internes à l'AAN ou externes) et leurs inscriptions dans une 
 **Dossier :** `epic-005-corrections/`
 **Workstream :** WS-05 Corrections et traçabilité
 **Milestone GitHub :** « Epic 5 — Demandes de correction »
-**Statut :** 🟡 En cours — affinage confirmé le 2026-12-02 ; 3 user stories à faire
+**Statut :** ✅ Terminé — clos le 2026-12-02, voir [epic-005-closeout.md](epic-005-corrections/epic-005-closeout.md)
 
-Les demandes de modification ou de suppression d'une information enregistrée, et leur validation par l'administrateur informatique, avec l'historique visible (`PRD.md` §6 « Corrections », §7). **Objectif :** une erreur se corrige sans jamais effacer de trace. Le journal des modifications existe depuis l'Epic 1 (US-003) ; cet Epic ajoute la demande et sa validation. Comportement et implémentation : `functional-specs/ws-func-05-traceability.md` et `technical-specs/ws-tech-05-traceability.md`, à compléter.
+Les demandes de modification ou de suppression d'une information enregistrée, et leur validation par l'administrateur informatique, avec l'historique visible (`PRD.md` §6 « Corrections », §7). **Objectif :** une erreur se corrige sans jamais effacer de trace. Le journal des modifications existe depuis l'Epic 1 (US-003) ; cet Epic ajoute la demande et sa validation. Comportement et implémentation : `functional-specs/ws-func-05-traceability.md` et `technical-specs/ws-tech-05-traceability.md`.
 
 **Ordre de construction :** US-021 d'abord ; puis US-022 et US-023 en parallèle (le lien entre une suppression et une demande se branche en dernier).
 
-**Affinage :** [epic-005-refinement.md](epic-005-corrections/epic-005-refinement.md) — confirmé le 2026-12-02 ; les constats, les questions ouvertes, les règles de l'Epic tant qu'il est ouvert, et le lot de user stories dans l'ordre de construction.
+**Affinage :** [epic-005-refinement.md](epic-005-corrections/epic-005-refinement.md) — clos ; ses règles ont rejoint la paire WS-05, `PRD.md`, `GLOSSARY.md`, `SOLUTION_DESIGN.md` et `AGENTS.md`.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|

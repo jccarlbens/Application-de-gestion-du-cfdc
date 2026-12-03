@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T15:50:26Z
+updated: 2026-12-03T13:10:34Z
 ---
 
 # PRD.md — CUFDC
@@ -122,8 +122,9 @@ Les évaluations, les attestations et les certificats existent au CUFDC, mais re
 | Ajouter ou retirer un participant d'une session terminée | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Voir ses modules, leurs documents et les **noms** de ses participants | — | — | — | ✅ | — | — |
 | Déposer des documents de cours | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| Demander une modification ou une suppression | ✅ | ✅ | ✅ | ✅ | — | ❌ |
+| Demander une modification ou une suppression (le formateur : sur ses modules et ses sessions) | ✅ | ✅ | ✅ | ✅ | — | ❌ |
 | Valider cette demande | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| Supprimer ou restaurer une fiche (masquée, jamais effacée) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Créer des comptes | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
 
 **La saisie revient d'abord à la secrétaire.** Le coordonnateur, les chefs de service et l'administrateur informatique peuvent aussi saisir, mais c'est le rôle de la secrétaire.
@@ -184,7 +185,9 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
 | Demander une modification ou une suppression | Un utilisateur repère une erreur dans une information déjà enregistrée | Une demande en attente pour l'admin |
+| Suivre et annuler ses demandes | Le demandeur ouvre « Mes demandes de correction » | Le statut de chaque demande, la réponse ou le motif d'un refus ; une demande en attente s'annule |
 | Valider ou refuser une demande de correction | L'admin examine la demande | L'information est corrigée ou supprimée, ou la demande est refusée avec un motif. **Supprimer** masque la fiche (qui, quand, pourquoi) sans jamais l'effacer, et seulement si rien n'en dépend |
+| Restaurer une fiche supprimée | L'admin la retrouve dans « Fiches supprimées » | La fiche revient dans les listes, avec ce qui avait disparu avec elle ; l'historique garde la suppression et la restauration |
 
 **Consultation**
 

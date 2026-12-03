@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-02T15:24:08Z
+updated: 2026-12-03T13:10:34Z
 ---
 
 # WS-03 — Demandes et planification : implémentation
@@ -19,7 +19,7 @@ updated: 2026-12-02T15:24:08Z
 
 **Migrations :** `b7595d03451e` (demandes), `5fc32d3d2405` (sessions), `60436f85eb0e` (créneaux). Chacune a été vérifiée dans les deux sens.
 
-- **Les noms évitent les homonymes :** `training_requests`, pas `requests` (les demandes de correction viendront avec l'Epic 5) ; `training_sessions`, pas `sessions` (`auth_sessions` existe depuis US-004).
+- **Les noms évitent les homonymes :** `training_requests`, pas `requests` (les demandes de correction sont `correction_requests`, Epic 5) ; `training_sessions`, pas `sessions` (`auth_sessions` existe depuis US-004).
 - **Dates et heures prévues sans fuseau** (`Date`, `Time`), dans le calendrier de l'AAN ; les traces (`decided_at`, `created_at`) restent en UTC. Règle : `SOLUTION_DESIGN.md` §6.
 - **La décision vit sur la demande** (`status`, `decided_by`, `decided_at`, `decision_reason`), en plus du journal : la lire dans le journal demanderait une requête par demande pour afficher la liste.
 - **« Terminée » n'est jamais stocké.** `EntTrainingSession.display_status(today)` le calcule à chaque lecture : `ends_on < today` et non annulée. **Ne pas ajouter de statut `finished` en base** : il faudrait le mettre à jour chaque nuit.
