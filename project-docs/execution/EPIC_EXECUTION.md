@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-03T14:18:04Z
+updated: 2026-12-03T14:26:02Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -152,5 +152,5 @@ Ce qui manque encore à l'accès pour passer en production. *Prévu le 2026-11-1
 | US-006 | Mot de passe oublié | 🔲 À faire | [US-006.md](epic-007-pre-production-security/US-006.md) |
 | US-008 | Double authentification par SMS *(Should)* | ❌ Abandonnée (2026-12-03) | [US-008.md](epic-007-pre-production-security/US-008.md) |
 | US-024 | Renvoyer vers la connexion après le premier mot de passe | ✅ Terminé | [US-024.md](epic-007-pre-production-security/US-024.md) |
-| US-025 | Prévenir puis annoncer le blocage du compte | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-025.md](epic-007-pre-production-security/US-025.md) |
+| US-025 | Prévenir puis annoncer le blocage du compte | ✅ Terminé | [US-025.md](epic-007-pre-production-security/US-025.md) |
 | US-026 | Email à chaque connexion, sans double authentification | ✅ Terminé | [US-026.md](epic-007-pre-production-security/US-026.md) |
