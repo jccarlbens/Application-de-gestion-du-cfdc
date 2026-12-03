@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-11-23T15:57:34Z
+updated: 2026-12-03T13:34:01Z
 ---
 
 # WS-01 — Comptes et accès : implémentation
@@ -105,7 +105,7 @@ updated: 2026-11-23T15:57:34Z
   - L'entité `account` l'importe par `entities/viewer/@x/account.ts`, l'entrée que Feature-Sliced Design prévoit entre deux entités ; Steiger refuse l'import direct.
 - **`entities/account`** : appels à l'API des comptes, statut, tri, `StatusBadge`, et `describeEntry`, qui écrit une entrée du journal en phrase.
 - **`widgets/app-shell`** : l'en-tête, le menu (`MENU`, `menuFor` : l'union des menus des rôles) et « Se déconnecter ». Sans session, il ramène à `/connexion`, avec `?expiree=1` si la session a expiré.
-- **Pages :** `home`, `login`, `set-password`, `section` (« Bientôt disponible » ou accès refusé), `accounts`, `account-new`, `account`.
+- **Pages :** `home`, `login`, `set-password` (à la réussite, `navigate('/connexion?mot-de-passe=enregistre', { replace: true })` ; `login` lit ce paramètre comme `?expiree=1`, US-024), `section` (« Bientôt disponible » ou accès refusé), `accounts`, `account-new`, `account`.
 - **`shared/ui`** : `PageShell`, `ConfirmDialog` (fenêtre modale native, Échap annule) et `AccessDenied`.
 - **`shared/api`** : `apiGet`, `apiPost`, `apiPostJson`, `apiPut` et `apiPostAction`. `genericMessage` traduit un `502`, `503` ou `504` venu du relais (« Le serveur est momentanément indisponible. Réessayez dans une minute. »), le temps que le backend gratuit de Render se réveille.
 
