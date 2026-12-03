@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { formatDate, localToday } from '../../../entities/training-request'
 import { canSeeOverview } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, ExportButtons } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 import { fetchOverview, type Overview } from '../api/overview'
 import {
@@ -221,6 +221,9 @@ function OverviewContent() {
       )}
       {overview.data && (
         <>
+          <div className="mb-4 flex justify-end">
+            <ExportButtons path="/overview/export" query={`from=${period.from}&to=${period.to}`} label="le bilan de la période" />
+          </div>
           <Figures data={overview.data} />
           <p className="mt-2 text-xs text-brand-600">
             Une session tenue est planifiée, non annulée, et terminée dans la période ; une personne formée compte une fois, quel que soit son nombre de sessions.

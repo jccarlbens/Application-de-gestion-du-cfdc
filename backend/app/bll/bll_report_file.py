@@ -16,7 +16,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from app.entities.ent_report import Cell, ColumnKind, EntReport, ExportFormat, Orientation
+from app.entities.ent_report import Cell, ColumnKind, EntReport, EntSection, ExportFormat, Orientation
 
 FONTS = Path(__file__).resolve().parent.parent / "assets" / "fonts"
 ORGANISATION = "AAN — CUFDC"
@@ -61,8 +61,10 @@ def render(report: EntReport, fmt: ExportFormat) -> bytes:
 
 
 def to_xlsx(report: EntReport) -> bytes:
-    """Une feuille : le titre, les détails, « Édité le … », puis le tableau,
-    dont les dates sont de vraies dates (format JJ/MM/AAAA)."""
+    """Une feuille : le titre, les détails, « Édité le … », puis chaque section
+    à la suite (son titre, sa ligne de titres, ses lignes, sa note). Les dates
+    sont de vraies dates (format JJ/MM/AAAA). Un rapport d'une seule section
+    garde un filtre automatique et sa ligne de titres figée."""
     book = Workbook()
     sheet = book.active
     sheet.title = report.title[:31]
@@ -71,25 +73,37 @@ def to_xlsx(report: EntReport) -> bytes:
     for line in report.details:
         sheet.append([line])
     sheet.append([edited_line(report)])
-    sheet.append([])
-    header_row = sheet.max_row + 1
-    sheet.append([c.title for c in report.columns])
-    for cell in sheet[header_row]:
-        cell.font = Font(bold=True)
-        cell.fill = PatternFill("solid", fgColor="DCE6F5")
-        cell.alignment = Alignment(vertical="center")
-    for row in report.rows:
-        sheet.append(list(row))
-        for index, column in enumerate(report.columns, start=1):
-            if column.kind is ColumnKind.DATE:
-                sheet.cell(row=sheet.max_row, column=index).number_format = "DD/MM/YYYY"
-    if not report.rows:
-        sheet.append([report.empty_text])
-    else:
-        sheet.auto_filter.ref = f"A{header_row}:{get_column_letter(len(report.columns))}{sheet.max_row}"
-    sheet.freeze_panes = f"A{header_row + 1}"
-    for index, column in enumerate(report.columns, start=1):
-        longest = max([len(column.title), *(len(_text(r[index - 1])) for r in report.rows)])
+    single = len(report.sections) == 1
+    widths: dict[int, int] = {}
+    for section in report.sections:
+        sheet.append([])
+        if section.title:
+            sheet.append([section.title])
+            sheet.cell(row=sheet.max_row, column=1).font = Font(bold=True, size=12)
+        header_row = sheet.max_row + 1
+        sheet.append([c.title for c in section.columns])
+        for cell in sheet[header_row]:
+            cell.font = Font(bold=True)
+            cell.fill = PatternFill("solid", fgColor="DCE6F5")
+            cell.alignment = Alignment(vertical="center")
+        for row in section.rows:
+            sheet.append(list(row))
+            for index, column in enumerate(section.columns, start=1):
+                if column.kind is ColumnKind.DATE:
+                    sheet.cell(row=sheet.max_row, column=index).number_format = "DD/MM/YYYY"
+        if not section.rows:
+            sheet.append([section.empty_text])
+        elif single:
+            sheet.auto_filter.ref = f"A{header_row}:{get_column_letter(len(section.columns))}{sheet.max_row}"
+        if single:
+            sheet.freeze_panes = f"A{header_row + 1}"
+        if section.note:
+            sheet.append([section.note])
+            sheet.cell(row=sheet.max_row, column=1).font = Font(italic=True, size=9)
+        for index, column in enumerate(section.columns, start=1):
+            longest = max([len(column.title), *(len(_text(r[index - 1])) for r in section.rows)])
+            widths[index] = max(widths.get(index, 0), longest)
+    for index, longest in widths.items():
         sheet.column_dimensions[get_column_letter(index)].width = min(max(longest + 2, 10), 60)
     buffer = io.BytesIO()
     book.save(buffer)
@@ -129,8 +143,9 @@ class _ReportPdf(FPDF):
 
 
 def to_pdf(report: EntReport) -> bytes:
-    """A4, l'en-tête « AAN — CUFDC », le titre et les détails, puis le tableau,
-    dont la ligne de titres se répète en haut de chaque page."""
+    """A4, l'en-tête « AAN — CUFDC », le titre et les détails, puis chaque
+    section : son titre, son tableau, dont la ligne de titres se répète en haut
+    de chaque page, et sa note."""
     pdf = _ReportPdf(report)
     pdf.add_page()
     pdf.set_font("Liberation", "B", 14)
@@ -138,21 +153,37 @@ def to_pdf(report: EntReport) -> bytes:
     pdf.set_font("Liberation", "", 10)
     for line in report.details:
         pdf.multi_cell(0, 5, line, new_x="LMARGIN", new_y="NEXT")
-    pdf.ln(3)
-    if not report.rows:
-        pdf.multi_cell(0, 6, report.empty_text, new_x="LMARGIN", new_y="NEXT")
+    for index, section in enumerate(report.sections):
+        pdf.ln(3 if index == 0 else 6)
+        if section.title:
+            pdf.set_font("Liberation", "B", 11)
+            pdf.multi_cell(0, 6, section.title, new_x="LMARGIN", new_y="NEXT")
+            pdf.ln(1)
+        _pdf_section(pdf, section)
+    return bytes(pdf.output())
+
+
+def _pdf_section(pdf: FPDF, section: EntSection) -> None:
+    if not section.rows:
+        pdf.set_font("Liberation", "", 10)
+        pdf.multi_cell(0, 6, section.empty_text, new_x="LMARGIN", new_y="NEXT")
     else:
         pdf.set_font("Liberation", "", 9)
-        align = tuple("RIGHT" if c.kind is ColumnKind.NUMBER else "LEFT" for c in report.columns)
+        align = tuple("RIGHT" if c.kind is ColumnKind.NUMBER else "LEFT" for c in section.columns)
         with pdf.table(
-            col_widths=tuple(c.weight for c in report.columns),
+            col_widths=tuple(c.weight for c in section.columns),
             text_align=align,
             line_height=5,
             headings_style=FontFace(emphasis="BOLD", fill_color=(220, 230, 245)),
             borders_layout="HORIZONTAL_LINES",
             padding=1,
         ) as table:
-            table.row([c.title for c in report.columns])
-            for row in report.rows:
+            table.row([c.title for c in section.columns])
+            for row in section.rows:
                 table.row([_text(v) for v in row])
-    return bytes(pdf.output())
+    if section.note:
+        pdf.ln(1)
+        pdf.set_font("Liberation", "", 8)
+        pdf.set_text_color(90, 90, 90)
+        pdf.multi_cell(0, 4, section.note, new_x="LMARGIN", new_y="NEXT")
+        pdf.set_text_color(0, 0, 0)

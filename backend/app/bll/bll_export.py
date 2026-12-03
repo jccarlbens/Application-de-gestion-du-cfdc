@@ -1,5 +1,6 @@
 """Les exports (US-029) : la liste des sessions, les participants d'une
-session, l'historique d'un participant.
+session, l'historique d'un participant ; puis le bilan de la vue d'ensemble
+(US-030), qui passe par `BllOverview.overview`, avec ses rôles.
 
 **Chaque export passe par la lecture de l'écran** (`BllTrainingSession.list`,
 `BllParticipant.enrollments`, `BllParticipant.record`) : mêmes rôles (pas le
@@ -16,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 import phonenumbers
 
+from app.bll.bll_overview import BllOverview
 from app.bll.bll_participant import SEES_PERSONAL_DATA, BllParticipant
 from app.bll.bll_report_file import file_slug, french_date
 from app.bll.bll_training_session import BllTrainingSession
@@ -24,7 +26,7 @@ from app.core.exceptions import DeletedRecordError
 from app.dal.dal_training import DalTraining
 from app.dal.dal_user import DalUser
 from app.entities.ent_participant import EntParticipant
-from app.entities.ent_report import ColumnKind, EntColumn, EntReport, Orientation
+from app.entities.ent_report import ColumnKind, EntColumn, EntReport, EntSection, Orientation
 from app.entities.ent_training_session import EntTrainingSession
 from app.entities.ent_user import EntActor
 
@@ -37,6 +39,15 @@ STATUS_FILTER_LABELS = {
     frozenset({"cancelled"}): "Annulées",
 }
 NOT_EXPORTED = "Une fiche supprimée ne s'exporte pas."
+# Les deux notes de la vue d'ensemble (US-027), reprises dans le bilan.
+OVERVIEW_DEFINITION = (
+    "Une session tenue est planifiée, non annulée, et terminée dans la période ; "
+    "une personne formée compte une fois, quel que soit son nombre de sessions."
+)
+BY_DOMAIN_NOTE = (
+    "Une personne formée dans deux domaines compte dans chacun : "
+    "le total des personnes formées, en haut, les compte une seule fois."
+)
 
 DATE = ColumnKind.DATE
 
@@ -77,7 +88,9 @@ class BllExport:
         trainings: DalTraining | None = None,
         users: DalUser | None = None,
         clock: Callable[[], datetime] | None = None,
+        overview: BllOverview | None = None,
     ) -> None:
+        self._overview = overview or BllOverview()
         self._sessions = sessions or BllTrainingSession()
         self._participants = participants or BllParticipant()
         self._trainings = trainings or DalTraining()
@@ -205,9 +218,76 @@ class BllExport:
             empty_text="Aucune session.",
         )
 
+    # --- Le bilan de la vue d'ensemble (US-030) ----------------------------------
+
+    def overview(self, actor: EntActor, period_from: date | None = None, period_to: date | None = None) -> EntReport:
+        """Tout l'écran, dans son ordre. Les demandes en attente et les sessions à
+        venir sont celles du jour, quelle que soit la période : leurs titres
+        portent la date (décision 1 de l'affinage de US-030)."""
+        o = self._overview.overview(actor, period_from, period_to)
+        f = o.figures
+        on = french_date(o.today)
+        number = ColumnKind.NUMBER
+        return self._report(
+            actor,
+            title="Bilan de la vue d'ensemble",
+            details=[f"Période : du {french_date(o.period_from)} au {french_date(o.period_to)}"],
+            sections=[
+                EntSection(
+                    title="Chiffres de la période",
+                    columns=[EntColumn("Indicateur", weight=3), EntColumn("Total", number), EntColumn("Internes", number), EntColumn("Externes", number)],
+                    rows=[
+                        ["Sessions tenues", f.sessions_held, None, None],
+                        ["Personnes formées", f.people_trained, f.people_trained_internal, f.people_trained_external],
+                        ["Inscriptions", f.enrollments, None, None],
+                        ["Demandes reçues", f.requests_received, f.requests_received_internal, f.requests_received_external],
+                        [f"Demandes en attente au {on}", len(o.pending_requests), None, None],
+                    ],
+                    note=OVERVIEW_DEFINITION,
+                ),
+                EntSection(
+                    title="Par domaine",
+                    columns=[
+                        EntColumn("Domaine", weight=3), EntColumn("Sessions tenues", number, 1.3),
+                        EntColumn("Personnes formées", number, 1.4), EntColumn("Inscriptions", number, 1.2),
+                    ],
+                    rows=[[d.domain_name, d.sessions_held, d.people_trained, d.enrollments] for d in f.by_domain],
+                    empty_text="Aucune session tenue sur cette période.",
+                    note=BY_DOMAIN_NOTE if f.by_domain else "",
+                ),
+                EntSection(
+                    title=f"Demandes en attente au {on}",
+                    columns=[
+                        EntColumn("Formation", weight=3), EntColumn("Service demandeur", weight=2.5),
+                        EntColumn("Interne / Externe", weight=1.4), EntColumn("Reçue le", DATE, 1.2),
+                        EntColumn("Participants prévus", number, 1.3),
+                    ],
+                    rows=[
+                        [r.training_title, r.requesting_service, "Externe" if r.is_external else "Interne", r.received_on, r.expected_participants]
+                        for r in o.pending_requests
+                    ],
+                    empty_text="Aucune demande en attente.",
+                ),
+                EntSection(
+                    title=f"Sessions en cours et à venir au {on} (30 jours)",
+                    columns=[
+                        EntColumn("Formation", weight=3), EntColumn("Libellé", weight=2), EntColumn("Domaine", weight=2),
+                        EntColumn("Début", DATE, 1.2), EntColumn("Fin", DATE, 1.2), EntColumn("Inscrits", number, 0.9),
+                    ],
+                    rows=[[s.training_title, s.label, s.domain_name, s.starts_on, s.ends_on, s.enrolled] for s in o.upcoming_sessions],
+                    empty_text=f"Aucune session en cours ni prévue d'ici le {french_date(o.upcoming_until)}.",
+                ),
+            ],
+            orientation=Orientation.PORTRAIT,
+            file_stem=file_slug("bilan", o.period_from.isoformat(), "au", o.period_to.isoformat()),
+        )
+
     # --- Commun ----------------------------------------------------------------------
 
-    def _report(self, actor: EntActor, **fields) -> EntReport:
+    def _report(self, actor: EntActor, columns=None, rows=None, empty_text=None, **fields) -> EntReport:
+        """Les listes de US-029 n'ont qu'une section, sans titre."""
+        if columns is not None:
+            fields["sections"] = [EntSection(columns=columns, rows=rows, empty_text=empty_text)]
         user = self._users.get_user(actor.user_id)
         return EntReport(
             edited_by=f"{user.first_name} {user.last_name} ({user.badge})",

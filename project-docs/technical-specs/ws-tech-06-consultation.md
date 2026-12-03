@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T20:08:43Z
+updated: 2026-12-03T20:24:23Z
 ---
 
 # WS-06 — Consultation : implémentation
 
 **Répond à :** comment la vue d'ensemble est-elle calculée et servie ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028 ; **les exports de listes** : US-029. Le bilan (US-030) s'ajoutera ici.
+> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028 ; **les exports de listes** : US-029 ; **le bilan de la vue d'ensemble** : US-030.
 
 **Comportement :** `functional-specs/ws-func-06-consultation.md`.
 
@@ -101,3 +101,39 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 - `tests/unit/test_bll_export.py` : colonnes et données personnelles selon le rôle, retirés écartés, fiche supprimée refusée, noms de fichiers ; Excel relu avec openpyxl (dates de type date) ; PDF relu avec pypdf (A4 paysage, accents, « Page N / M », titres de colonnes répétés sur chaque page).
 - `tests/integration/test_exports.py` : les trois routes sur PostgreSQL, numéros selon le rôle, formateur refusé, journal inchangé ; `tests/unit/test_session_search_route.py` : formats et 422 ; `tests/unit/test_route_permissions.py`.
 - Frontend : `tests/rendered/exports.test.tsx` (adresses des liens, filtres compris ; pas de boutons sur une fiche supprimée).
+
+## Le bilan de la vue d'ensemble (US-030)
+
+**Route :** `GET /api/v1/overview/export?format=xlsx|pdf&from&to`, `require_roles(*OVERVIEW_READERS)`, dans `app/api/v1/exports.py`. Pas de conflit d'ordre : `/overview` n'a pas de paramètre de chemin.
+
+### Le rapport à plusieurs sections
+
+- `ent_report.py` : `EntSection(columns, rows, title="", empty_text, note="")` ; `EntReport.sections` remplace `columns`, `rows` et `empty_text`.
+  - Les propriétés `columns` et `rows` restent, pour un rapport d'**une seule** section ; sur un rapport de plusieurs sections, elles lèvent `ValueError`.
+  - Les trois listes de US-029 construisent une section sans titre (`BllExport._report`).
+- `bll_report_file.py` :
+  - `to_xlsx` écrit les sections à la suite, en partageant la largeur des colonnes. Le filtre automatique et les volets figés ne restent que pour une seule section, puisqu'une feuille n'a qu'un filtre automatique ;
+  - `to_pdf` écrit chaque section avec `_pdf_section` : titre, tableau dont les titres se répètent après un saut de page, note en petit et en gris.
+  - **Les listes de US-029 sont inchangées** : avant la modification, leurs cellules, formats, filtres, largeurs et le texte de leurs PDF ont été relevés, puis comparés après. Ils étaient identiques.
+
+### Le bilan
+
+- `BllExport.overview(actor, from, to)` passe par **`BllOverview.overview`** (injectable). Il a donc ses rôles, sa période par défaut (le mois en cours) et son refus d'un début après la fin.
+- Le compteur « Demandes en attente » est la longueur de la liste, comme dans `dto_overview`. Les titres des deux listes du jour portent la date d'aujourd'hui (`o.today`).
+- Les deux notes de l'écran sont dans `OVERVIEW_DEFINITION` et `BY_DOMAIN_NOTE`.
+- Le fichier s'appelle `file_slug("bilan", from, "au", to)` ; le PDF est en A4 portrait.
+
+### Frontend
+
+- `pages/home/ui/OverviewPage.tsx` : `ExportButtons` (`/overview/export`, `from` et `to` de la période affichée), seulement quand le serveur a répondu.
+
+### Tests
+
+- `tests/unit/test_bll_export_overview.py` :
+  - les sections et les chiffres, à travers la vraie `BllOverview` avec une DAL factice ;
+  - la période par défaut, les rôles refusés, la période inversée, les textes d'une période vide ;
+  - Excel relu : une feuille, titres en gras, dates, pas de filtre ;
+  - PDF relu : A4 portrait, chaque section, pied de page ;
+  - la route : période transmise, nom du fichier, 422.
+- `tests/integration/test_exports.py` : le bilan contient exactement les chiffres de `BllOverview.overview` sur PostgreSQL ; la secrétaire est refusée ; le journal est inchangé.
+- Frontend : `tests/rendered/overview.test.tsx`, où l'adresse suit la période et les boutons sont absents quand la période est refusée.
