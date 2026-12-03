@@ -1,12 +1,12 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T14:18:04Z
+updated: 2026-12-03T14:38:48Z
 ---
 
 # WS-01 — Comptes et accès : implémentation
 
 **Répond à :** comment les comptes, la connexion et les droits sont-ils construits, et qu'est-ce qui ne doit pas être « corrigé » par erreur ?
-**Construit par :** Epic 1 (US-001 pour le socle, US-002, US-004, US-007, US-009). **Pas encore construit :** double authentification, mot de passe oublié (Epic 7).
+**Construit par :** Epic 1 (US-001 pour le socle, US-002, US-004, US-007, US-009) ; Epic 7 (US-024, US-025, US-026, US-006). La double authentification a été abandonnée (US-026).
 **Comportement :** `functional-specs/ws-func-01-accounts-and-access.md`. **Journal :** `ws-tech-05-traceability.md`.
 
 ## Le socle (US-001)
@@ -29,12 +29,12 @@ updated: 2026-12-03T14:18:04Z
 |---|---|---|
 | `users` | `badge` (6 caractères, unique), `first_name`, `last_name`, `email` (unique), `phone` (facultatif ; ne sert à aucun envoi), `is_active`, `is_blocked`, `password_hash` (Argon2id, nul tant que non choisi), `failures_counted_since` | journalisée ; `password_hash` est **secret** |
 | `user_roles` | une ligne par rôle (`user_id`, `role`), unique par compte | journalisée **sous le compte** |
-| `password_tokens` | **empreinte SHA-256** du jeton de lien, expiration, date d'usage | exemptée |
+| `password_tokens` | **empreinte SHA-256** du jeton de lien, `purpose` (`setup` : premier mot de passe ; `reset` : mot de passe oublié), création, expiration, date d'usage | exemptée |
 | `login_attempts` | heure, badge saisi, compte s'il existe, réussite, motif ; **jamais le mot de passe** | exemptée |
 | `auth_sessions` | **empreinte** du jeton du cookie, dernière activité, expiration, fermeture | exemptée |
 
 - **Rôles :** les valeurs en base sont `secretary`, `coordinator`, `service_head`, `trainer`, `it_admin` et `direction` (`Role`, `app/entities/ent_user.py`).
-- **Migrations :** `79d719cfde12` (comptes), `bb45920184ad` (journal), `8ec5285434bc` (connexion), `7a0486945ad9` (retrait de `two_factor_channel`, jamais utilisée, US-026 ; le retour arrière la recrée à `email`).
+- **Migrations :** `79d719cfde12` (comptes), `bb45920184ad` (journal), `8ec5285434bc` (connexion), `7a0486945ad9` (retrait de `two_factor_channel`, jamais utilisée, US-026 ; le retour arrière la recrée à `email`), `230f212cd9a9` (`password_tokens.purpose`, `setup` pour les lignes existantes, US-006).
 
 ## Règles dans la BLL
 
@@ -43,6 +43,10 @@ updated: 2026-12-03T14:18:04Z
 - **Lien de mot de passe :** jeton `secrets.token_urlsafe(32)`, dont seule l'empreinte est stockée ; il est valable `PASSWORD_LINK_HOURS` (48 h).
   - `use_password_token` est une mise à jour ordinaire, avec un verrou de ligne (`FOR UPDATE`), pour que le journal la voie et que le lien ne serve pas deux fois.
   - Le lien n'est consommé qu'en cas de succès : réessayer après une erreur est sans risque.
+  - `use_password_token` **ferme aussi les sessions du compte** (`close_user_sessions`, même transaction) et rend `EntUsedLink` (compte, `purpose`, heure) : la route sait ainsi s'il faut l'email « mot de passe changé ».
+- **Mot de passe oublié (US-006) :** `BllUser.request_password_reset(badge)` rend `EntResetLink` ou `None` : badge mal formé ou inconnu, compte désactivé ou bloqué, ou lien `reset` créé il y a moins de `PASSWORD_RESET_COOLDOWN_MINUTES` (5) → `None`, sans rien écrire.
+  - `DalUser.issue_reset_token` ramène à maintenant l'expiration des liens encore valables du compte (premier lien compris), puis crée le lien `reset`, valable `PASSWORD_RESET_MINUTES` (60).
+  - **Le délai ne compte que les liens `reset`** (`last_reset_issued_at`) : le premier lien prend l'heure de la base, pas celle de la BLL, et un compte en attente doit pouvoir en demander un.
 - **`bll_auth.py` :** la connexion.
   - Le badge est mis en majuscules et chaque tentative est notée.
   - Un badge inconnu passe quand même par une vérification Argon2, pour garder **le même temps de réponse**.
@@ -95,12 +99,13 @@ updated: 2026-12-03T14:18:04Z
 - **Sur Render, le port est 2525.** Depuis septembre 2025, l'offre gratuite de Render bloque l'envoi par les ports 25, 465 et 587 ; Brevo accepte aussi 2525. Constaté le 2026-11-23 : c'était le premier email envoyé par le serveur de test lui-même, puisque jusque-là les commandes partaient du poste de l'administrateur.
 - Certains réseaux filtrent les ports SMTP (587, 2525) : une connexion qui s'ouvre puis ne répond plus vient du réseau, pas du code.
 
-### Les emails de sécurité : connexion (US-026) et blocage (US-025)
+### Les emails de sécurité : connexion (US-026), blocage (US-025), mot de passe oublié (US-006)
 
 - **`app/bll/bll_login_notice.py`** : `describe_browser` (nom simple tiré du `User-Agent`, par expressions régulières, dans un ordre qui compte : Edge et Opera avant Chrome, Chrome avant Safari ; Android avant Linux, iOS avant macOS), `format_local_moment` (fuseau `LOCAL_TIMEZONE`, jours et mois écrits en français sans dépendre de la locale du système), `BllLoginNotice.send`, qui **ne lève jamais** : toute erreur est journalisée (`login_notice_failed`, avec l'identifiant du compte, jamais l'adresse ni le badge).
 - **La route `POST /auth/login`** ajoute l'envoi en `BackgroundTasks` après une connexion réussie : il part après la réponse. `BllAuth.login` renvoie l'heure de la connexion (`LoginResult.logged_in_at`). La dépendance `get_bll_login_notice` se remplace dans les tests.
 - **Le blocage** (`BllAuth.login`) : avec un mauvais mot de passe, un compte actif et bloqué reçoit `AccountUnavailableError(BLOCKED)` ; un compte actif compte ses échecs : `max_failed_logins − 1` → `InvalidCredentialsError(LAST_TRY_WARNING)`, `max_failed_logins` → blocage puis **`AccountBlockedError`** (sous-classe d'`AccountUnavailableError`, donc `403`), qui porte le compte et l'heure. Un compte désactivé et un badge inconnu gardent `WRONG_CREDENTIALS`.
 - **La route rattrape `AccountBlockedError`** et rend elle-même le `403` (`JSONResponse` avec `BackgroundTask(notice.send_blocked, …)`) : levée, l'erreur passerait par le gestionnaire d'exceptions, qui n'exécute pas les tâches de fond. Les tentatives suivantes lèvent un simple `AccountUnavailableError` : l'email ne part qu'une fois. Échec d'envoi : `blocked_notice_failed`.
+- **Mot de passe oublié :** `POST /password/forgot` (publique) rend toujours `202` et le même message ; s'il y a un lien, `send_reset_link` part en `BackgroundTasks` (échec : `reset_link_failed`). `POST /password/setup` ajoute `send_password_changed` quand le lien était un `reset` (échec : `password_changed_notice_failed`). Le lien de l'email est `{APP_BASE_URL}/mot-de-passe?jeton=…`, la page du premier mot de passe.
 - **L'adresse IP** est `request.client.host`, que uvicorn tire de `X-Forwarded-For` (`--proxy-headers --forwarded-allow-ips='*'`, `backend/Dockerfile`), posé par Nginx. Avec tous les relais acceptés, c'est la valeur la plus à gauche, que le poste peut écrire lui-même : **elle informe, elle ne prouve rien**. Sans proxy, en local, on voit `127.0.0.1`.
 
 ## Commandes
@@ -113,7 +118,7 @@ updated: 2026-12-03T14:18:04Z
   - L'entité `account` l'importe par `entities/viewer/@x/account.ts`, l'entrée que Feature-Sliced Design prévoit entre deux entités ; Steiger refuse l'import direct.
 - **`entities/account`** : appels à l'API des comptes, statut, tri, `StatusBadge`, et `describeEntry`, qui écrit une entrée du journal en phrase.
 - **`widgets/app-shell`** : l'en-tête, le menu (`MENU`, `menuFor` : l'union des menus des rôles) et « Se déconnecter ». Sans session, il ramène à `/connexion`, avec `?expiree=1` si la session a expiré.
-- **Pages :** `home`, `login`, `set-password` (à la réussite, `navigate('/connexion?mot-de-passe=enregistre', { replace: true })` ; `login` lit ce paramètre comme `?expiree=1`, US-024), `section` (« Bientôt disponible » ou accès refusé), `accounts`, `account-new`, `account`.
+- **Pages :** `home`, `login` (lien « Mot de passe oublié ? »), `set-password` (à la réussite, `navigate('/connexion?mot-de-passe=enregistre', { replace: true })` ; `login` lit ce paramètre comme `?expiree=1`, US-024 ; la tranche contient aussi `ForgotPasswordPage`, route `/mot-de-passe-oublie`, US-006, parce que la couche `pages` est à la limite de 20 tranches de Steiger), `section` (« Bientôt disponible » ou accès refusé), `accounts`, `account-new`, `account`.
 - **`shared/ui`** : `PageShell`, `ConfirmDialog` (fenêtre modale native, Échap annule) et `AccessDenied`.
 - **`shared/api`** : `apiGet`, `apiPost`, `apiPostJson`, `apiPut` et `apiPostAction`. `genericMessage` traduit un `502`, `503` ou `504` venu du relais (« Le serveur est momentanément indisponible. Réessayez dans une minute. »), le temps que le backend gratuit de Render se réveille.
 

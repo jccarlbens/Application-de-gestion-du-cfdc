@@ -1,12 +1,12 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T14:18:04Z
+updated: 2026-12-03T14:38:48Z
 ---
 
 # WS-01 — Comptes et accès : comportement
 
 **Répond à :** que vit un membre du personnel du CUFDC, de la création de son compte à sa déconnexion ?
-**Construit par :** Epic 1 (US-002, US-004, US-007, US-009), clos le 2026-11-17. **Pas encore construit :** la double authentification par email ou SMS et le mot de passe oublié (Epic 7, US-005, US-006, US-008). Tant que l'Epic 7 n'est pas livré, la session s'ouvre directement après le mot de passe.
+**Construit par :** Epic 1 (US-002, US-004, US-007, US-009), clos le 2026-11-17 ; Epic 7 (US-024, US-025, US-026, US-006). La double authentification (US-005, US-008) a été abandonnée le 2026-12-03 au profit d'un email à chaque connexion.
 **Implémentation :** `technical-specs/ws-tech-01-accounts-and-access.md`. **Journal des actions sur les comptes :** `ws-func-05-traceability.md`.
 
 ## Les comptes
@@ -26,6 +26,11 @@ updated: 2026-12-03T14:18:04Z
   - **Une fois le mot de passe enregistré**, la personne arrive tout de suite sur la page de connexion, avec le bandeau vert « Votre mot de passe est enregistré. Connectez-vous avec votre numéro de badge. » ; le badge n'est pas prérempli. « Précédent » ne ramène pas au formulaire du lien. Le bandeau disparaît dès qu'une erreur de connexion s'affiche (US-024).
   - Si l'email ne part pas, **le compte n'est pas créé** : une erreur s'affiche et on recommence. Un compte sans mot de passe et sans lien ne pourrait plus servir, puisque rien ne se supprime.
 - **Règle du mot de passe :** au moins 8 caractères, dont au moins un chiffre.
+- **Mot de passe oublié** (US-006). L'écran de connexion propose « Mot de passe oublié ? », qui mène à une page où l'on saisit son numéro de badge.
+  - **La réponse est toujours la même**, que le badge existe ou non : « Si ce numéro de badge correspond à un compte actif, un lien pour choisir un nouveau mot de passe vient d'être envoyé à son adresse email. Il est valable 1 heure. » L'email part après la réponse, pour que le temps de réponse ne trahisse rien non plus.
+  - **Seul un compte actif** reçoit l'email « CUFDC — Réinitialiser votre mot de passe », y compris s'il n'a pas encore choisi de mot de passe. Un compte bloqué ou désactivé, un badge inconnu ne reçoivent rien : réinitialiser ne débloque pas.
+  - **Le lien vaut 1 heure** et ne sert qu'une fois ; il ouvre la même page que le premier lien. **Un nouveau lien annule les précédents**, et **un compte reçoit au plus un email toutes les 5 minutes** ; au-delà, rien ne part et l'écran ne change pas.
+  - **Après le nouveau mot de passe :** la page de connexion avec le bandeau de US-024 ; **toutes les sessions ouvertes du compte sont fermées** ; le changement est au journal, au nom de « Titulaire du compte (lien de mot de passe) » ; l'email « CUFDC — Votre mot de passe a été changé » (date et heure ; « Toutes vos sessions ouvertes ont été fermées. » ; « Si ce n'est pas vous, contactez l'administrateur informatique. ») part au titulaire, sans rien empêcher s'il échoue. Le premier mot de passe, lui, n'envoie pas cet email.
 - **Seul l'administrateur informatique** change les rôles, désactive, réactive et débloque un compte, toujours après une confirmation à l'écran.
 - **Le dernier administrateur actif** ne peut être ni désactivé ni privé de ce rôle : l'application ne reste jamais sans administrateur.
 - **Un compte ne se supprime jamais.** Il se désactive, et son historique reste.

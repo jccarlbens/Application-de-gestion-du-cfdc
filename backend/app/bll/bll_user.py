@@ -24,7 +24,7 @@ from app.entities.ent_audit import (
     SIGNED_IN_LABEL,
     EntAuditActor,
 )
-from app.entities.ent_user import EntActor, EntNewUser, EntUser, Role
+from app.entities.ent_user import EntActor, EntNewUser, EntResetLink, EntUsedLink, EntUser, Role
 
 # Une lettre majuscule, deux chiffres, un tiret, deux chiffres (US-002, décision 2B).
 BADGE_PATTERN = re.compile(r"^[A-Z]\d{2}-\d{2}$")
@@ -190,11 +190,37 @@ class BllUser:
 
     # --- Mot de passe par le lien ----------------------------------------------
 
-    def set_password_with_link(self, token: str, password: str) -> None:
+    def set_password_with_link(self, token: str, password: str) -> EntUsedLink:
+        """Enregistre le mot de passe et ferme les sessions ouvertes du compte.
+        Rend le lien utilisé : après une réinitialisation, la route prévient
+        le titulaire (US-006)."""
         check_strength(password)
         with acting_as(EntAuditActor(user_id=None, label=PASSWORD_LINK_LABEL)):
             used = self._dal.use_password_token(_hash_token(token), hash_password(password), self._clock())
-        if not used:
+        if used is None:
             raise InvalidPasswordLinkError(
                 "Ce lien n'est plus valable : il a expiré ou a déjà servi."
             )
+        return used
+
+    # --- Mot de passe oublié (US-006) -------------------------------------------
+
+    def request_password_reset(self, badge: str) -> EntResetLink | None:
+        """Un lien de réinitialisation, ou None sans rien dire : badge inconnu,
+        compte bloqué ou désactivé, ou lien de réinitialisation envoyé il y a moins de
+        `password_reset_cooldown_minutes`. La route répond pareil dans tous les
+        cas, et envoie l'email après la réponse."""
+        badge = badge.strip().upper()
+        if not BADGE_PATTERN.match(badge):
+            return None
+        record = self._dal.get_login_record(badge)
+        if record is None or not record.user.is_active or record.user.is_blocked:
+            return None
+        now = self._clock()
+        last = self._dal.last_reset_issued_at(record.user.id)
+        if last is not None and now - last < timedelta(minutes=settings.password_reset_cooldown_minutes):
+            return None
+        token = secrets.token_urlsafe(32)
+        expires_at = now + timedelta(minutes=settings.password_reset_minutes)
+        self._dal.issue_reset_token(record.user.id, _hash_token(token), expires_at, now)
+        return EntResetLink(user=record.user, token=token, expires_at=expires_at)

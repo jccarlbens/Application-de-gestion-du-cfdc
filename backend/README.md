@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-02T16:42:38Z
+updated: 2026-12-03T14:38:48Z
 ---
 
 # backend — API de l'application CUFDC
@@ -37,6 +37,8 @@ Copiez `.env.example` en `.env`.
 | `SMTP_STARTTLS` | Chiffrer la connexion (`true` pour Brevo) | `false` |
 | `EMAIL_SENDER` | Expéditeur des emails | `CUFDC <no-reply@cfdc.local>` |
 | `PASSWORD_LINK_HOURS` | Validité du lien pour choisir son mot de passe | `48` |
+| `PASSWORD_RESET_MINUTES` | Validité du lien « mot de passe oublié » | `60` |
+| `PASSWORD_RESET_COOLDOWN_MINUTES` | Délai minimal entre deux emails « mot de passe oublié » pour un même compte | `5` |
 | `SESSION_IDLE_MINUTES` | Fermeture de la session après ce temps sans activité | `15` |
 | `MAX_FAILED_LOGINS` | Échecs de connexion consécutifs avant blocage du compte | `5` |
 | `SESSION_COOKIE_SECURE` | Le cookie de session ne voyage qu'en HTTPS. **Ne jamais mettre `false` sur un serveur** : seuls les tests automatiques, en http, le font | `true` |
@@ -51,7 +53,8 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/users/by-badge/{numéro}` | Un compte, par son numéro de badge (administrateur, coordonnateur) ; 404 si inconnu |
 | `PUT /api/v1/users/{id}/roles` | Change les rôles (administrateur) |
 | `POST /api/v1/users/{id}/deactivate`, `/reactivate` | Désactive ou réactive un compte (administrateur) |
-| `POST /api/v1/password/setup` | Choisit son mot de passe avec le jeton du lien, sans connexion |
+| `POST /api/v1/password/setup` | Choisit son mot de passe avec le jeton du lien, sans connexion ; après un lien « mot de passe oublié », ferme les sessions du compte et envoie l'email « mot de passe changé » |
+| `POST /api/v1/password/forgot` | Mot de passe oublié : envoie un lien valable 1 heure à un compte actif ; répond toujours `202` et le même message |
 | `GET /api/v1/history/{genre}/{id}` | L'historique d'une fiche, dans l'ordre, avec le nom de chaque auteur (`actor_name`). Genres : `users` (administrateur, coordonnateur), `trainings`, `domains`, `subdomains` (tous sauf le formateur) |
 | `POST /api/v1/auth/login` | Connexion par numéro de badge et mot de passe ; pose le cookie de session `cfdc_session` |
 | `POST /api/v1/auth/logout` | Ferme la session et efface le cookie |

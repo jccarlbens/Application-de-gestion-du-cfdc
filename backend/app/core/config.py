@@ -26,6 +26,9 @@ class Settings(BaseSettings):
 
     # Durée de validité du lien pour choisir son mot de passe (US-002, décision 11).
     password_link_hours: int = 48
+    # Mot de passe oublié (US-006) : durée du lien, et délai entre deux emails.
+    password_reset_minutes: int = 60
+    password_reset_cooldown_minutes: int = 5
 
     # Connexion (US-004). La session se ferme après 15 minutes sans activité
     # (PRD.md §9) ; le compte se bloque au 5e échec consécutif (NFR.md).

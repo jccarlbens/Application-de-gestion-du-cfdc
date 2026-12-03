@@ -49,3 +49,28 @@ class EntActor:
 
     user_id: UUID
     roles: frozenset[Role]
+
+
+class LinkPurpose(StrEnum):
+    """Pourquoi un lien de mot de passe a été envoyé (US-006)."""
+
+    SETUP = "setup"  # le premier mot de passe, à la création du compte
+    RESET = "reset"  # « Mot de passe oublié »
+
+
+@dataclass(frozen=True)
+class EntUsedLink:
+    """Un lien qui vient de servir : le compte, et le genre du lien."""
+
+    user: EntUser
+    purpose: LinkPurpose
+    used_at: datetime
+
+
+@dataclass(frozen=True)
+class EntResetLink:
+    """Un lien de réinitialisation à envoyer par email."""
+
+    user: EntUser
+    token: str
+    expires_at: datetime

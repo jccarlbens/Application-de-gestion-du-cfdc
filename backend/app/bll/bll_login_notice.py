@@ -1,5 +1,6 @@
 """Les emails de sécurité envoyés au titulaire : à chaque connexion réussie
-(US-026), et quand son compte se bloque (US-025).
+(US-026), quand son compte se bloque (US-025), et pour le mot de passe
+oublié (US-006 : le lien, puis la confirmation du changement).
 
 L'email de connexion remplace la double authentification, abandonnée le 2026-12-03 : une
 connexion qui n'est pas la sienne se remarque tout de suite. L'envoi ne doit
@@ -21,6 +22,8 @@ logger = structlog.get_logger(__name__)
 
 SUBJECT = "CUFDC — Nouvelle connexion à votre compte"
 BLOCKED_SUBJECT = "CUFDC — Votre compte est bloqué"
+RESET_SUBJECT = "CUFDC — Réinitialiser votre mot de passe"
+CHANGED_SUBJECT = "CUFDC — Votre mot de passe a été changé"
 UNKNOWN_BROWSER = "navigateur inconnu"
 
 _WEEKDAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
@@ -94,6 +97,33 @@ def compose_blocked_body(user: EntUser, moment: datetime, ip_address: str | None
     )
 
 
+def compose_reset_body(user: EntUser, link: str) -> str:
+    return (
+        f"Bonjour {user.first_name},\n\n"
+        f"Une réinitialisation du mot de passe a été demandée pour votre compte (badge {user.badge}).\n"
+        f"Choisissez un nouveau mot de passe en ouvrant ce lien, valable {describe_duration(settings.password_reset_minutes)} :\n"
+        f"{link}\n\n"
+        "Si vous n'avez rien demandé, ignorez ce message : votre mot de passe ne change pas.\n"
+    )
+
+
+def compose_changed_body(user: EntUser, moment: datetime) -> str:
+    return (
+        f"Bonjour {user.first_name},\n\n"
+        f"Le mot de passe de votre compte (badge {user.badge}) a été changé le {format_local_moment(moment)}.\n"
+        "Toutes vos sessions ouvertes ont été fermées.\n\n"
+        "Si ce n'est pas vous, contactez l'administrateur informatique.\n"
+    )
+
+
+def describe_duration(minutes: int) -> str:
+    """« 1 heure », « 2 heures », « 45 minutes »."""
+    if minutes % 60 == 0:
+        hours = minutes // 60
+        return f"{hours} heure" + ("s" if hours > 1 else "")
+    return f"{minutes} minutes"
+
+
 class BllLoginNotice:
     def __init__(self, email: DalEmail | None = None) -> None:
         self._email = email or DalEmail()
@@ -106,6 +136,15 @@ class BllLoginNotice:
         """L'email de blocage ; ne lève jamais. Appelé après la réponse (tâche de fond)."""
         body = compose_blocked_body(user, moment, ip_address, user_agent)
         self._deliver(user, BLOCKED_SUBJECT, body, "blocked_notice_failed")
+
+    def send_reset_link(self, user: EntUser, token: str) -> None:
+        """Le lien du mot de passe oublié ; ne lève jamais (tâche de fond)."""
+        link = f"{settings.app_base_url}/mot-de-passe?jeton={token}"
+        self._deliver(user, RESET_SUBJECT, compose_reset_body(user, link), "reset_link_failed")
+
+    def send_password_changed(self, user: EntUser, moment: datetime) -> None:
+        """La confirmation d'une réinitialisation ; ne lève jamais (tâche de fond)."""
+        self._deliver(user, CHANGED_SUBJECT, compose_changed_body(user, moment), "password_changed_notice_failed")
 
     def _deliver(self, user: EntUser, subject: str, body: str, failure_event: str) -> None:
         try:

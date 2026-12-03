@@ -49,6 +49,14 @@ class UserResponse(BaseModel):
         )
 
 
+class PasswordForgotRequest(BaseModel):
+    badge: str = Field(max_length=20)
+
+
+class PasswordForgotResponse(BaseModel):
+    message: str
+
+
 class PasswordSetupRequest(BaseModel):
     token: str = Field(min_length=1, max_length=200)
     password: str = Field(max_length=200)

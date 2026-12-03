@@ -3,11 +3,13 @@ routes sans base ni serveur d'email."""
 
 import uuid
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+
+from app.core.config import settings
 
 from app.core.exceptions import DuplicateBadgeError, DuplicateEmailError, EmailDeliveryError, UserNotFoundError
 from app.entities.ent_auth import EntLoginRecord, LoginOutcome
-from app.entities.ent_user import EntActor, EntNewUser, EntUser, Role
+from app.entities.ent_user import EntActor, EntNewUser, EntUsedLink, EntUser, LinkPurpose, Role
 
 
 class FakeEmail:
@@ -49,7 +51,10 @@ class FakeDalUser:
         )
         before_commit(user)  # s'il échoue, rien n'est enregistré, comme la vraie DAL
         self.users[user.id] = user
-        self.tokens[token_hash] = {"user_id": user.id, "expires_at": token_expires_at, "used": False}
+        self.tokens[token_hash] = {
+            "user_id": user.id, "expires_at": token_expires_at, "used": False, "purpose": LinkPurpose.SETUP,
+            "created_at": token_expires_at - timedelta(hours=settings.password_link_hours),
+        }
         return user
 
     def get_user(self, user_id):
@@ -109,15 +114,33 @@ class FakeDalUser:
         return user
 
 
-    def use_password_token(self, token_hash, password_hash, now) -> bool:
+    def use_password_token(self, token_hash, password_hash, now) -> EntUsedLink | None:
         token = self.tokens.get(token_hash)
         if token is None or token["used"] or token["expires_at"] <= now:
-            return False
+            return None
         token["used"] = True
         self.password_hashes[token["user_id"]] = password_hash
         user_id = token["user_id"]
         self.users[user_id] = replace(self.users[user_id], has_password=True)
-        return True
+        if self.auth is not None:
+            self.auth.close_user_sessions(user_id)
+        return EntUsedLink(user=self.users[user_id], purpose=token["purpose"], used_at=now)
+
+    def issue_reset_token(self, user_id, token_hash, expires_at, now) -> None:
+        for token in self.tokens.values():
+            if token["user_id"] == user_id and not token["used"] and token["expires_at"] > now:
+                token["expires_at"] = now
+        self.tokens[token_hash] = {
+            "user_id": user_id, "expires_at": expires_at, "used": False, "purpose": LinkPurpose.RESET,
+            "created_at": now,
+        }
+
+    def last_reset_issued_at(self, user_id):
+        times = [
+            t["created_at"] for t in self.tokens.values()
+            if t["user_id"] == user_id and t["purpose"] is LinkPurpose.RESET
+        ]
+        return max(times, default=None)
 
 
 def actor(*roles: Role) -> EntActor:
