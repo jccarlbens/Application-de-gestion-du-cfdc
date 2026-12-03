@@ -1,8 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { SetPasswordPage } from '../../src/pages/set-password'
+
+function LoginProbe() {
+  const location = useLocation()
+  return <p>Connexion{location.search}</p>
+}
 
 function renderAt(url: string, response?: Response) {
   const fetchMock = vi.fn(() => Promise.resolve(response ?? new Response(null, { status: 204 })))
@@ -11,7 +16,10 @@ function renderAt(url: string, response?: Response) {
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[url]}>
-        <SetPasswordPage />
+        <Routes>
+          <Route path="/mot-de-passe" element={<SetPasswordPage />} />
+          <Route path="/connexion" element={<LoginProbe />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -30,11 +38,11 @@ afterEach(() => {
 })
 
 describe('SetPasswordPage', () => {
-  it('envoie le jeton du lien et le mot de passe, puis confirme', async () => {
+  it('envoie le jeton du lien et le mot de passe, puis renvoie vers la connexion', async () => {
     const fetchMock = renderAt('/mot-de-passe?jeton=abc123')
     await fill('formation2026')
 
-    expect(await screen.findByText('Mot de passe enregistré')).toBeInTheDocument()
+    expect(await screen.findByText('Connexion?mot-de-passe=enregistre')).toBeInTheDocument()
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('/api/v1/password/setup')
     expect(JSON.parse(init.body as string)).toEqual({ token: 'abc123', password: 'formation2026' })

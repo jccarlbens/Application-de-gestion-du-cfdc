@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../../shared/api'
 import { PageShell } from '../../../shared/ui'
 import { setPasswordWithLink } from '../api/setPassword'
@@ -10,12 +10,17 @@ const inputClass =
   'mt-1 w-full rounded-md border border-brand-100 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100'
 
 export function SetPasswordPage() {
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const token = params.get('jeton') ?? ''
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
-  const mutation = useMutation({ mutationFn: () => setPasswordWithLink(token, password) })
+  // Le lien a servi : on remplace la page, pour que « Précédent » n'y ramène pas (US-024).
+  const mutation = useMutation({
+    mutationFn: () => setPasswordWithLink(token, password),
+    onSuccess: () => navigate('/connexion?mot-de-passe=enregistre', { replace: true }),
+  })
 
   // Dès qu'on corrige un champ, l'ancien message d'erreur disparaît.
   function edit(setter: (value: string) => void) {
@@ -31,15 +36,6 @@ export function SetPasswordPage() {
       <PageShell>
         <h1 className="mb-2 text-lg font-semibold text-brand-900">Lien incomplet</h1>
         <p className="text-red-700">Ce lien ne contient pas de jeton. Ouvrez le lien reçu par email en entier.</p>
-      </PageShell>
-    )
-  }
-
-  if (mutation.isSuccess) {
-    return (
-      <PageShell>
-        <h1 className="mb-2 text-lg font-semibold text-brand-900">Mot de passe enregistré</h1>
-        <p className="text-brand-700">Votre mot de passe est enregistré. Vous pourrez vous connecter avec votre numéro de badge.</p>
       </PageShell>
     )
   }

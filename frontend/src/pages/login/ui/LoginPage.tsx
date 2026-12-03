@@ -36,6 +36,11 @@ export function LoginPage() {
   return (
     <PageShell>
       <h1 className="mb-6 text-lg font-semibold text-brand-900">Connexion</h1>
+      {params.get('mot-de-passe') === 'enregistre' && !error && (
+        <p role="status" className="mb-4 rounded-md bg-green-100 px-3 py-2 text-sm text-green-900">
+          Votre mot de passe est enregistré. Connectez-vous avec votre numéro de badge.
+        </p>
+      )}
       {params.get('expiree') === '1' && !error && (
         <p className="mb-4 rounded-md bg-brand-50 px-3 py-2 text-sm text-brand-900">
           Votre session a expiré, reconnectez-vous.

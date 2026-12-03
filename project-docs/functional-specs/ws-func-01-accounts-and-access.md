@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-02T16:06:45Z
+updated: 2026-12-03T13:34:01Z
 ---
 
 # WS-01 — Comptes et accès : comportement
@@ -23,6 +23,7 @@ updated: 2026-12-02T16:06:45Z
   - **un ou plusieurs rôles** parmi les six : Secrétaire, Coordonnateur, Chef de service du CUFDC, Formateur, Administrateur informatique, Direction du CUFDC.
 - **Le premier mot de passe.** Le compte est créé **sans mot de passe**. La personne reçoit par email un **lien** valable **48 heures**, à usage unique. Il ouvre la page « Choisir mon mot de passe », qui ne demande pas d'être connecté.
   - Un lien expiré ou déjà utilisé affiche « Ce lien n'est plus valable : il a expiré ou a déjà servi. ».
+  - **Une fois le mot de passe enregistré**, la personne arrive tout de suite sur la page de connexion, avec le bandeau vert « Votre mot de passe est enregistré. Connectez-vous avec votre numéro de badge. » ; le badge n'est pas prérempli. « Précédent » ne ramène pas au formulaire du lien. Le bandeau disparaît dès qu'une erreur de connexion s'affiche (US-024).
   - Si l'email ne part pas, **le compte n'est pas créé** : une erreur s'affiche et on recommence. Un compte sans mot de passe et sans lien ne pourrait plus servir, puisque rien ne se supprime.
 - **Règle du mot de passe :** au moins 8 caractères, dont au moins un chiffre.
 - **Seul l'administrateur informatique** change les rôles, désactive, réactive et débloque un compte, toujours après une confirmation à l'écran.

@@ -60,6 +60,29 @@ describe('LoginPage', () => {
     expect(screen.getByText('Votre session a expiré, reconnectez-vous.')).toBeInTheDocument()
   })
 
+  it('confirme le mot de passe enregistré quand on arrive de la page du lien (US-024)', () => {
+    renderAt('/connexion?mot-de-passe=enregistre', new Response(null))
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Votre mot de passe est enregistré. Connectez-vous avec votre numéro de badge.',
+    )
+    expect(screen.getByLabelText('Numéro de badge')).toHaveValue('')
+  })
+
+  it("n'affiche pas ce bandeau sans le paramètre", () => {
+    renderAt('/connexion', new Response(null))
+    expect(screen.queryByText(/Votre mot de passe est enregistré/)).not.toBeInTheDocument()
+  })
+
+  it('masque ce bandeau dès qu\'une erreur de connexion paraît', async () => {
+    renderAt(
+      '/connexion?mot-de-passe=enregistre',
+      new Response(JSON.stringify({ detail: 'Numéro de badge ou mot de passe incorrect.' }), { status: 401 }),
+    )
+    await fill('B07-42', 'mauvais')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByText(/Votre mot de passe est enregistré/)).not.toBeInTheDocument()
+  })
+
   it('attend les deux champs avant de permettre la connexion', () => {
     renderAt('/connexion', new Response(null))
     expect(screen.getByRole('button', { name: 'Se connecter' })).toBeDisabled()
