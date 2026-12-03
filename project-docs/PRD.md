@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T14:52:08Z
+updated: 2026-12-03T15:14:23Z
 ---
 
 # PRD.md — CUFDC
@@ -147,7 +147,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Se connecter | L'utilisateur fournit son **numéro de badge AAN** (format `B00-00`) et son mot de passe, puis le code de **double authentification** reçu par email ou par SMS, selon son choix ; l'email est le canal par défaut | Il accède aux écrans de son rôle |
+| Se connecter | L'utilisateur fournit son **numéro de badge AAN** (format `B00-00`) et son mot de passe | Il accède aux écrans de son rôle ; un email le prévient de chaque connexion à son compte |
 | Créer un compte | L'admin ou le coordonnateur renseigne une personne et son rôle | Un compte est créé ; il n'y a pas d'inscription libre |
 
 **Formations, modules et documents**
@@ -197,13 +197,13 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 | Rechercher | Un utilisateur indique un participant, une formation ou une période | Les résultats correspondants, dont l'historique de formation d'un participant. Un participant se retrouve déjà par son nom ou son numéro, avec ses sessions (Epic 4) ; la recherche par formation et par période vient avec l'Epic 6 |
 | Exporter | Un utilisateur choisit une liste ou un bilan | Un fichier **Excel** ou **PDF**, au choix |
 
-**Notifications.** L'application n'envoie des emails ou des SMS que pour l'**accès** : le lien pour choisir son premier mot de passe à la création d'un compte, le mot de passe oublié et la double authentification. Il n'y a pas d'autre notification dans la V1 : l'information circule de vive voix, comme aujourd'hui.
+**Notifications.** L'application n'envoie des emails que pour l'**accès** : le lien pour choisir son premier mot de passe à la création d'un compte, le mot de passe oublié, l'email à chaque connexion et l'email de blocage du compte. Elle n'envoie aucun SMS (la double authentification par email ou SMS a été abandonnée le 2026-12-03). Il n'y a pas d'autre notification dans la V1 : l'information circule de vive voix, comme aujourd'hui.
 
 **Ce que tout le monde supposera, mais qui n'est pas prévu.**
 - Les participants n'ont **pas de compte** : ils ne se connectent pas.
 - L'application **ne suit pas** les notes, les attestations ni les certificats dans la V1 (§13).
 - **Aucun paiement.**
-- **Aucune notification** en dehors des emails d'accès (premier mot de passe, mot de passe oublié, double authentification) : ni pour les demandes de correction, ni de rappel avant une session. Les participants ne sont pas convoqués par l'application.
+- **Aucune notification** en dehors des emails d'accès (premier mot de passe, mot de passe oublié, connexion, blocage) : ni pour les demandes de correction, ni de rappel avant une session. Les participants ne sont pas convoqués par l'application.
 
 ## 7. Ce que le produit ne doit jamais faire
 
@@ -239,8 +239,9 @@ L'application ne doit **jamais** :
 
 **Se connecter.** L'utilisateur se connecte avec :
 - son numéro de badge AAN (format `B00-00`) ;
-- son mot de passe ;
-- un code de double authentification, reçu par email (par défaut) ou par SMS, selon son choix.
+- son mot de passe.
+
+Il n'y a **pas de double authentification** (abandonnée le 2026-12-03) : à la place, **un email prévient le titulaire de chaque connexion** à son compte, avec la date, l'heure, le navigateur et l'adresse IP. Une connexion qui n'est pas la sienne se remarque ainsi tout de suite. Un email le prévient aussi quand son compte se bloque.
 
 **Mot de passe oublié.** L'utilisateur le réinitialise lui-même, par email.
 
@@ -265,7 +266,7 @@ L'application ne doit **jamais** :
 **Les alertes, pour l'administrateur informatique.**
 - plusieurs connexions échouées sur un même badge (tentative d'intrusion) ;
 - l'application hors service ;
-- les codes de double authentification, par email ou par SMS, qui ne partent plus ;
+- les emails de sécurité (connexion, blocage, mot de passe oublié, premier mot de passe) qui ne partent plus ;
 - de nombreuses suppressions en peu de temps.
 
 **Qui regarde, et quand.** L'administrateur informatique consulte ces informations **chaque semaine**. Le coordonnateur et la direction du CUFDC les consultent **chaque mois**.
@@ -293,7 +294,7 @@ L'application ne doit **jamais** :
 > 3. Y a-t-il ici une différence entre « pas encore parfait » et « réellement bloquant » ?
 
 **Conditions de mise en service, toutes non négociables :**
-- la double authentification fonctionne ;
+- l'email à chaque connexion et le mot de passe oublié fonctionnent ;
 - les données personnelles des participants sont protégées comme le prévoit le §7 ;
 - les utilisateurs ont été formés à l'application ;
 - une sauvegarde des données est en place ;
@@ -312,7 +313,7 @@ L'application ne doit **jamais** :
 - **Bloquant :**
   - toute fuite de données personnelles ;
   - une modification ou une suppression qui ne laisse pas de trace ;
-  - une double authentification en panne, qui empêche de se connecter ;
+  - une connexion impossible pour un compte valide ;
   - une recherche qui dépasse 2 minutes ;
   - une saisie si compliquée que la secrétaire garde le papier.
 
@@ -326,7 +327,8 @@ La V1 ne comprend pas :
 - **aucun paiement** ;
 - **de comptes pour les participants** : la secrétaire les enregistre ;
 - **les notes, les évaluations, les attestations et les certificats** (décidé le 2026-11-30) : une personne inscrite est réputée présente, et rien d'autre n'est suivi pour elle ; ces documents restent sur papier ;
-- **de notifications**, sauf les emails et SMS de l'accès (premier mot de passe, mot de passe oublié, double authentification) ;
+- **de notifications**, sauf les emails de l'accès (premier mot de passe, mot de passe oublié, connexion, blocage) ;
+- **de double authentification** ni **de SMS** (abandonnés le 2026-12-03, au profit d'un email à chaque connexion) ;
 - **les convocations des participants** ;
 - **d'application mobile** : la V1 est un **site web**, utilisable aussi sur téléphone connecté au réseau interne de l'AAN ;
 - **d'accès depuis internet** : l'application reste sur le réseau interne de l'AAN ;

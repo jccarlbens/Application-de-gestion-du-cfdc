@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T14:52:08Z
+updated: 2026-12-03T15:14:23Z
 ---
 
 # SOLUTION_DESIGN.md — CUFDC
@@ -39,7 +39,7 @@ updated: 2026-12-03T14:52:08Z
 
 | Id | Workstream | Contenu | Capacités du PRD |
 |---|---|---|---|
-| WS-01 | Comptes et accès | Connexion par badge, double authentification, rôles, blocage après 5 échecs, déconnexion automatique, création et désactivation des comptes, mot de passe oublié | `PRD.md` §6 « Accès », §9 |
+| WS-01 | Comptes et accès | Connexion par badge, email à chaque connexion, rôles, blocage après 5 échecs, déconnexion automatique, création et désactivation des comptes, mot de passe oublié | `PRD.md` §6 « Accès », §9 |
 | WS-02 | Formations et modules | Catalogue des formations, modules, formateurs, documents de cours | §6 « Formations, modules et documents » |
 | WS-03 | Demandes et planification | Demandes de formation, sessions, horaires, calendrier | §6 « Demandes et planification » |
 | WS-04 | Participants et suivi | Participants, inscriptions (un inscrit est réputé présent ; un absent est retiré, avec un motif). Notes et attestations : hors V1 | §6 « Participants et inscriptions » |
@@ -53,7 +53,7 @@ updated: 2026-12-03T14:52:08Z
 > 1. En quelques phrases, comment les pièces principales s'articulent-elles de bout en bout ?
 > 2. Quel est le diagramme ou le flux unique qui expliquerait cela le plus vite à un nouvel ingénieur ?
 
-Le personnel du CUFDC ouvre l'application dans son navigateur, sur le **réseau interne de l'AAN**. L'interface React appelle l'API FastAPI, qui vérifie la session et les droits, puis lit ou écrit dans PostgreSQL et, pour les documents de cours, sur le disque. Pour la double authentification et le mot de passe oublié, l'API envoie des emails (SMTP) et des SMS (Digicel, Natcom).
+Le personnel du CUFDC ouvre l'application dans son navigateur, sur le **réseau interne de l'AAN**. L'interface React appelle l'API FastAPI, qui vérifie la session et les droits, puis lit ou écrit dans PostgreSQL et, pour les documents de cours, sur le disque. Pour le premier mot de passe, le mot de passe oublié et les emails de sécurité (connexion, blocage), l'API envoie des emails (SMTP).
 
 ```text
 Navigateur (Chrome / Edge, réseau interne AAN)
@@ -65,7 +65,7 @@ Navigateur (Chrome / Edge, réseau interne AAN)
    backend   ── API FastAPI : session, droits, règles métier, journal
      │      │                         │
      ▼      ▼                         ▼
- PostgreSQL  dossier des documents   SMTP (emails) · Digicel / Natcom (SMS)
+ PostgreSQL  dossier des documents   SMTP (emails)
 ```
 
 ## 4. Carte des composants
@@ -99,8 +99,7 @@ La pile reprend celle de `fds-pay` et la recommandation de `_ARCHITECTURE_EXPLAI
 | ORM, migrations | **SQLAlchemy 2.x**, **Alembic** |
 | Validation | **Pydantic v2** |
 | Export | **openpyxl** (Excel), **fpdf2** (PDF) |
-| Emails | **SMTP**, serveur configurable (double authentification, mot de passe oublié) |
-| SMS | un **adaptateur par opérateur**, **Digicel** et **Natcom**, derrière une même interface (ADR 4) |
+| Emails | **SMTP**, serveur configurable (premier mot de passe, mot de passe oublié, emails de connexion et de blocage) |
 | Documents de cours | fichiers stockés sur le **disque du serveur**, dans un dossier sauvegardé avec la base (ADR 4) |
 | Dépendances, tests | **uv**, **pytest** |
 
@@ -132,7 +131,7 @@ La pile reprend celle de `fds-pay` et la recommandation de `_ARCHITECTURE_EXPLAI
 
 | Fiche | Contenu principal |
 |---|---|
-| **Utilisateur** (`users`, `user_roles`) | numéro de badge (la lettre B, deux chiffres, un tiret, deux chiffres : `B\d{2}-\d{2}`, unique ; précisé le 2026-12-03, avant : une lettre quelconque), prénom et nom séparés, email (obligatoire, unique), téléphone (facultatif), rôles (un ou plusieurs, une ligne par rôle dans `user_roles`), canal de double authentification, actif ou désactivé, bloqué ou non, mot de passe haché en **Argon2id** (vide tant que la personne ne l'a pas choisi). Tables d'accès associées : `password_tokens` (liens de mot de passe, empreinte seulement), `login_attempts` (tentatives de connexion), `auth_sessions` (sessions de connexion). Détail : `technical-specs/ws-tech-01-accounts-and-access.md` |
+| **Utilisateur** (`users`, `user_roles`) | numéro de badge (la lettre B, deux chiffres, un tiret, deux chiffres : `B\d{2}-\d{2}`, unique ; précisé le 2026-12-03, avant : une lettre quelconque), prénom et nom séparés, email (obligatoire, unique), téléphone (facultatif), rôles (un ou plusieurs, une ligne par rôle dans `user_roles`), actif ou désactivé, bloqué ou non, mot de passe haché en **Argon2id** (vide tant que la personne ne l'a pas choisi). Tables d'accès associées : `password_tokens` (liens de mot de passe, empreinte seulement), `login_attempts` (tentatives de connexion), `auth_sessions` (sessions de connexion). Détail : `technical-specs/ws-tech-01-accounts-and-access.md` |
 | **Formation** (`trainings`) | intitulé (200 caractères au plus), `title_key` (l'intitulé sans majuscules ni espaces en trop, **unique**), description (facultative, 2 000 caractères au plus), sous-domaine. Journalisée (US-010) |
 | **Domaine** et **sous-domaine** (`domains`, `subdomains`) | deux niveaux de classement : un domaine (nom unique) contient des sous-domaines (nom unique dans son domaine) ; une formation se range dans un sous-domaine. Journalisés ; la liste de départ est chargée par la migration `b88262b5a722`, donc hors du journal (US-010) |
 | **Module** (`modules`) | formation, titre (200 caractères au plus, `title_key` **unique dans la formation**), description (facultative), formateur (un **utilisateur** ayant le rôle formateur, ou vide : « Formateur à désigner » ; les formateurs ont un compte limité à leurs modules, `PRD.md` §5), date d'ajout (`clock_timestamp()`, qui fixe l'ordre). Journalisé **sous sa formation** (US-011) |
@@ -159,12 +158,11 @@ La pile reprend celle de `fds-pay` et la recommandation de `_ARCHITECTURE_EXPLAI
 
 **De l'anonyme à l'autorisé, étape par étape :**
 1. L'utilisateur saisit son **numéro de badge** et son **mot de passe**. Chaque tentative est notée dans `login_attempts`, sans le mot de passe. Après **5 échecs consécutifs**, le compte est bloqué jusqu'à ce que l'administrateur le débloque.
-2. Le serveur envoie un **code de double authentification** par le canal choisi (email par défaut, ou SMS). Le code vaut **5 minutes** et ne sert **qu'une fois**. Si le canal échoue, le serveur bascule sur l'autre ; en dernier recours, l'administrateur donne un code de secours. **Pas encore construite :** aujourd'hui, la session s'ouvre directement après le mot de passe ; cette étape arrive avec l'Epic 7 (US-005, US-008), **avant la mise en service**.
-3. Une fois le code vérifié, le serveur ouvre une **session côté serveur** (table `auth_sessions`, empreinte du jeton seulement ; cookie `cfdc_session`), dont l'identifiant est remis dans un **cookie protégé** (`HttpOnly`, `Secure`, `SameSite`) qu'aucun script du navigateur ne peut lire.
-4. La session expire après **15 minutes sans activité** ; chaque action la prolonge.
-5. **À chaque action**, le serveur vérifie que l'un des rôles de l'utilisateur l'autorise (`PRD.md` §5). L'interface masque ce qui n'est pas permis, mais c'est le serveur qui décide.
+2. **Pas de double authentification** (abandonnée le 2026-12-03, Epic 7) : avec le bon mot de passe, le serveur ouvre une **session côté serveur** (table `auth_sessions`, empreinte du jeton seulement ; cookie `cfdc_session`), dont l'identifiant est remis dans un **cookie protégé** (`HttpOnly`, `Secure`, `SameSite`) qu'aucun script du navigateur ne peut lire. Après la réponse, il envoie au titulaire **un email de connexion** (date, navigateur, adresse IP), qui n'empêche rien s'il échoue.
+3. La session expire après **15 minutes sans activité** ; chaque action la prolonge.
+4. **À chaque action**, le serveur vérifie que l'un des rôles de l'utilisateur l'autorise (`PRD.md` §5). L'interface masque ce qui n'est pas permis, mais c'est le serveur qui décide.
 
-**Ce que prouve la session :** que cette personne a présenté son badge, son mot de passe et un code reçu sur son email ou son téléphone il y a moins de 15 minutes d'inactivité. Désactiver ou bloquer un compte ferme ses sessions **immédiatement** (ADR 5).
+**Ce que prouve la session :** que cette personne a présenté son badge et son mot de passe, sans plus de 15 minutes d'inactivité depuis. Un mot de passe volé suffit donc : l'email de connexion le fait remarquer au titulaire (`NFR.md` § Risques). Désactiver ou bloquer un compte ferme ses sessions **immédiatement** (ADR 5).
 
 ## 8. Architecture temps réel ou interactive *(Conditionnelle — à sauter si rien n'est en direct ni en flux)*
 
@@ -210,7 +208,7 @@ Tous deux sont prévus sur les serveurs de l'AAN. **En attendant leur accès, le
 3. Les postes du CUFDC ont **Chrome ou Edge à jour**, sous Windows 10.
 4. Chaque membre du personnel du CUFDC a une **adresse email**.
 5. **Plusieurs personnes** peuvent avoir le rôle de secrétaire.
-6. *Non vérifiée :* le serveur peut **sortir vers internet** pour envoyer les emails et les SMS, même si l'application n'est pas joignable de l'extérieur. Si c'est faux, la double authentification doit passer par un serveur d'email interne de l'AAN (§15, Q3).
+6. *Non vérifiée :* le serveur peut **sortir vers internet** pour envoyer les emails, même si l'application n'est pas joignable de l'extérieur. Si c'est faux, les emails doivent passer par un serveur d'email interne de l'AAN (§15, Q3).
 
 **Celle qui imposerait une refonte :** la n° 2. Ouvrir l'application à internet changerait les exigences de sécurité.
 
@@ -242,7 +240,7 @@ Tous deux sont prévus sur les serveurs de l'AAN. **En attendant leur accès, le
 *2026-11-10.* **Décidé :** l'application et sa base tournent dans des conteneurs Docker Compose. **Pourquoi :** on ignore encore si les serveurs de l'AAN sont sous Windows ou Linux, et l'application doit pouvoir changer de serveur sans réécriture (`NFR.md` § Portabilité), y compris depuis l'hébergement temporaire de secours. **Rejeté :** une installation directe sur le serveur, qui lierait l'application à un système précis. **Dépend de :** l'accord du service informatique (§15, Q1).
 
 ### ADR 4 — Fournisseurs derrière une interface, fichiers sur disque
-*2026-11-10.* **Décidé :** l'envoi des SMS passe par un adaptateur par opérateur (Digicel, Natcom) ; l'envoi des emails par SMTP configurable ; les documents de cours sont des fichiers sur le disque du serveur, dans un volume sauvegardé avec la base. **Pourquoi :** rien ne doit être codé en dur pour un fournisseur (`NFR.md` § Portabilité), et les serveurs de l'AAN suffisent pour stocker les documents. **Rejeté :** un stockage de fichiers dans le nuage, inutile pour ce volume et contraire à l'hébergement sur les serveurs de l'AAN.
+*2026-11-10.* **Décidé :** l'envoi des SMS passe par un adaptateur par opérateur (Digicel, Natcom) ; l'envoi des emails par SMTP configurable ; les documents de cours sont des fichiers sur le disque du serveur, dans un volume sauvegardé avec la base. **Pourquoi :** rien ne doit être codé en dur pour un fournisseur (`NFR.md` § Portabilité), et les serveurs de l'AAN suffisent pour stocker les documents. **Rejeté :** un stockage de fichiers dans le nuage, inutile pour ce volume et contraire à l'hébergement sur les serveurs de l'AAN. **Remplacé en partie le 2026-12-03 :** la partie SMS tombe avec la double authentification (Epic 7) ; l'application n'envoie plus que des emails, et aucun adaptateur SMS n'a été construit.
 
 ### ADR 5 — Sessions côté serveur plutôt que jetons JWT
 *2026-11-10.* **Décidé :** une session gardée par le serveur, identifiée par un cookie protégé, expirant après 15 minutes d'inactivité. **Pourquoi :** pour une application interne d'une dizaine d'utilisateurs, c'est plus simple, et fermer une session (compte désactivé ou bloqué) prend effet tout de suite. **Rejeté :** les jetons JWT de `fds-pay`, qu'on ne peut pas révoquer avant leur expiration sans ajouter une liste de révocation.
@@ -258,7 +256,7 @@ Tous deux sont prévus sur les serveurs de l'AAN. **En attendant leur accès, le
 | # | Question | Qui la résout | Quand |
 |---|---|---|---|
 | Q1 | Le service informatique de l'AAN accepte-t-il Docker sur ses serveurs ? Sous quel système (Windows ou Linux) ? Y a-t-il déjà une base de données ? | L'auteur, auprès du service informatique | Avant le premier déploiement |
-| Q2 | Quels fournisseurs de SMS exactement (Digicel, Natcom) et quel budget ? | L'AAN | Avant de construire la double authentification par SMS |
-| Q3 | Le serveur peut-il sortir vers internet pour envoyer emails et SMS ? Sinon, quel serveur d'email interne utiliser ? | L'auteur, auprès du service informatique | Avant de construire la double authentification |
+| Q2 | ~~Quels fournisseurs de SMS exactement (Digicel, Natcom) et quel budget ?~~ | — | **Sans objet** depuis le 2026-12-03 : plus aucun SMS (Epic 7) |
+| Q3 | Le serveur peut-il sortir vers internet pour envoyer les emails ? Sinon, quel serveur d'email interne utiliser ? | L'auteur, auprès du service informatique | Avant la mise en service : sans emails, ni création de compte ni mot de passe oublié |
 
 ---

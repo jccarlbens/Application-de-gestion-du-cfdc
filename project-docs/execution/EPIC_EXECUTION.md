@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-03T14:38:48Z
+updated: 2026-12-03T15:14:23Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -138,18 +138,18 @@ Les demandes de modification ou de suppression d'une information enregistrée, e
 **Dossier :** `epic-007-pre-production-security/`
 **Workstream :** WS-01 Comptes et accès
 **Milestone GitHub :** « Epic 7 — Sécurité avant la mise en service »
-**Statut :** 🟡 En cours — construit avant l'Epic 6, à la demande de l'utilisateur (2026-12-03)
+**Statut :** ✅ Terminé — clos le 2026-12-03, voir [epic-007-closeout.md](epic-007-pre-production-security/epic-007-closeout.md). Construit avant l'Epic 6, à la demande de l'utilisateur.
 
 Ce qui manque encore à l'accès pour passer en production. *Prévu le 2026-11-17 :* la double authentification par email et par SMS, et le mot de passe oublié. *Changé le 2026-12-03 :* la double authentification est **abandonnée** (US-005 et US-008) au profit d'un **email à chaque connexion** (US-026) ; s'y ajoutent deux corrections de la connexion (US-024, US-025). **Tout l'Epic est obligatoire avant la mise en service** (Must).
 
-**Affinage :** en cours depuis le 2026-12-03, [epic-007-refinement.md](epic-007-pre-production-security/epic-007-refinement.md) : la double authentification est abandonnée au profit d'un email à chaque connexion, et l'Epic se construit **avant l'Epic 6**.
+**Affinage :** [epic-007-refinement.md](epic-007-pre-production-security/epic-007-refinement.md), clos le 2026-12-03 : la double authentification est abandonnée au profit d'un email à chaque connexion, et l'Epic se construit **avant l'Epic 6**.
 
 **Ordre de construction :** US-024 et US-026 en parallèle ; US-025 après US-026 ; US-006 en dernier.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
 | US-005 | Double authentification par email | ❌ Abandonnée (2026-12-03) | [US-005.md](epic-007-pre-production-security/US-005.md) |
-| US-006 | Mot de passe oublié | 🟡 En cours — construite, en attente de vérification sur le serveur de test | [US-006.md](epic-007-pre-production-security/US-006.md) |
+| US-006 | Mot de passe oublié | ✅ Terminé | [US-006.md](epic-007-pre-production-security/US-006.md) |
 | US-008 | Double authentification par SMS *(Should)* | ❌ Abandonnée (2026-12-03) | [US-008.md](epic-007-pre-production-security/US-008.md) |
 | US-024 | Renvoyer vers la connexion après le premier mot de passe | ✅ Terminé | [US-024.md](epic-007-pre-production-security/US-024.md) |
 | US-025 | Prévenir puis annoncer le blocage du compte | ✅ Terminé | [US-025.md](epic-007-pre-production-security/US-025.md) |

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T14:52:08Z
+updated: 2026-12-03T15:14:23Z
 ---
 
 # GLOSSARY.md — CUFDC
@@ -39,9 +39,10 @@ updated: 2026-12-03T14:52:08Z
 | Terme | Définition |
 |---|---|
 | **`frontend`** | L'interface React que le personnel ouvre dans son navigateur |
-| **`backend`** | L'API FastAPI : sessions de connexion, droits, règles, journal, exports, envoi des codes |
+| **`backend`** | L'API FastAPI : sessions de connexion, droits, règles, journal, exports, envoi des emails |
 | **Serveur de test / de production** | Les deux installations Docker Compose sur les serveurs de l'AAN : la première pour essayer, la seconde en service |
-| **Double authentification (2FA)** | Le code à usage unique, valable 5 minutes, envoyé par email (par défaut) ou par SMS après le mot de passe |
+| **Double authentification (2FA)** | *Abandonnée le 2026-12-03.* Un code reçu par email ou SMS après le mot de passe ; elle n'a jamais été construite. Remplacée par l'**email de connexion** |
+| **Email de connexion** | L'email envoyé au titulaire à chaque connexion réussie à son compte : date, heure, navigateur, adresse IP, « Si ce n'est pas vous… » (US-026) |
 | **Session de connexion** | La preuve, gardée par le serveur, qu'un utilisateur s'est connecté ; elle expire après 15 minutes d'inactivité. **À ne pas confondre avec une session de formation** |
 
 > **Questions à se poser :**

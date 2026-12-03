@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-03T15:14:23Z
 ---
 
 # NFR.md — CUFDC
@@ -34,9 +34,9 @@ updated: 2026-12-02T15:41:33Z
 - **Disponibilité :** l'application est accessible **24 h/24, 7 j/7**.
 - **Panne tolérée :** au plus **une heure** avant que ce soit grave. Une application hors service est un motif de retrait (`PRD.md` §12).
 - **Coupure d'internet :** pouvoir continuer à saisir **hors ligne**, puis envoyer les saisies au retour de la connexion, serait intéressant, mais c'est une **amélioration ultérieure**, hors de la V1.
-- **Si l'envoi des codes de double authentification tombe :**
-  - l'utilisateur **bascule sur l'autre canal** (SMS si l'email ne passe pas, et inversement) ;
-  - en dernier recours, l'**administrateur informatique** peut lui donner un **code de secours**.
+- **Si l'envoi des emails tombe :**
+  - la **connexion continue** : l'email de connexion et celui de blocage partent après la réponse, et leur échec n'est noté que dans les journaux du serveur ;
+  - **le mot de passe oublié ne marche plus**, et la création d'un compte échoue (son lien ne part pas) ; la personne attend le retour du service d'emails (§ Risques).
 
 ## Capacité de montée en charge
 
@@ -59,7 +59,7 @@ updated: 2026-12-02T15:41:33Z
 **Le pire scénario :** une fuite de données personnelles. C'est un motif de retrait de l'application (`PRD.md` §12).
 
 **Les mesures :**
-- **Connexion** par numéro de badge AAN, mot de passe et double authentification (email ou SMS).
+- **Connexion** par numéro de badge AAN et mot de passe ; **un email au titulaire à chaque connexion** et quand son compte se bloque (la double authentification a été abandonnée le 2026-12-03).
 - **Mot de passe :** au moins **8 caractères**, dont au moins un chiffre ; **aucun changement obligatoire** à intervalle fixe.
 - **Blocage :** après **5 échecs** de connexion, le compte est bloqué ; seul l'**administrateur informatique** le débloque.
 - **Déconnexion automatique** après 15 minutes d'inactivité.
@@ -115,7 +115,7 @@ updated: 2026-12-02T15:41:33Z
 > 1. Ceci pourrait-il déménager chez un autre hébergeur sans réécriture complète ?
 > 2. Y a-t-il quelque chose de codé en dur pour un fournisseur unique qui ne devrait pas l'être ?
 
-L'application doit pouvoir **changer de serveur sans réécriture** : vers un autre serveur de l'AAN, ou chez un hébergeur externe. Rien ne doit être codé en dur pour un serveur ou un fournisseur précis (adresses, fournisseur d'emails, fournisseur de SMS) ; tout cela passe par la configuration.
+L'application doit pouvoir **changer de serveur sans réécriture** : vers un autre serveur de l'AAN, ou chez un hébergeur externe. Rien ne doit être codé en dur pour un serveur ou un fournisseur précis (adresses, fournisseur d'emails) ; tout cela passe par la configuration.
 
 ## Observabilité et supervision
 
@@ -124,7 +124,7 @@ L'application doit pouvoir **changer de serveur sans réécriture** : vers un au
 > 3. Qui surveille cela réellement ?
 
 Repris de `PRD.md` §10, qui reste la source.
-- **Alertes immédiates, pour l'administrateur informatique :** plusieurs connexions échouées sur un même badge, application hors service, codes de double authentification qui ne partent plus, nombreuses suppressions en peu de temps.
+- **Alertes immédiates, pour l'administrateur informatique :** plusieurs connexions échouées sur un même badge, application hors service, emails de sécurité qui ne partent plus, nombreuses suppressions en peu de temps.
 - **Journalisé :** chaque connexion (réussie ou échouée), chaque modification et chaque suppression, avec qui, quoi et quand (`PRD.md` §7).
 - **Qui surveille :** l'administrateur informatique chaque semaine ; le coordonnateur et la direction du CUFDC chaque mois, pour l'usage.
 
@@ -150,7 +150,9 @@ Repris de `PRD.md` §10, qui reste la source.
 | **Dépendance envers une seule personne** : l'administrateur informatique valide les corrections, débloque les comptes, fait les sauvegardes et maintient l'application. C'est le problème même que l'application doit supprimer (`PRD.md` §1) | Un **partenaire de travail** peut le remplacer ; la documentation du projet doit lui suffire pour reprendre |
 | **Accès aux serveurs de l'AAN** difficile ou lent à obtenir auprès du service informatique | Développer et faire tester sur un **hébergement temporaire**, puis migrer vers les serveurs de l'AAN (§ Portabilité) |
 | **Essais de nombreux numéros de badge** sur le serveur de test, public sur internet : le blocage après 5 échecs protège chaque compte, mais pas contre l'essai de beaucoup de comptes différents | **Risque accepté** pour la V1 (US-004, décision 5B) : aucune limite par adresse IP. Le serveur de test ne contient que des données fictives ; les serveurs de l'AAN seront sur le réseau interne. À revoir si l'application devait un jour être joignable depuis internet |
-| **Coût des SMS** de double authentification | L'email est le canal par défaut ; le SMS reste un choix de l'utilisateur et un canal de secours. L'AAN prévoit un **budget** pour les SMS *(montant à préciser)* |
+| **Pas de double authentification** : un mot de passe volé suffit pour entrer | **Choix du 2026-12-03** (Epic 7) : un email prévient le titulaire de chaque connexion, avec la date, le navigateur et l'adresse IP ; il signale une connexion qui n'est pas la sienne à l'administrateur, qui désactive le compte. L'application reste sur le réseau interne |
+| **Les messages d'avertissement et de blocage révèlent qu'un badge existe** (à la 4e et à la 5e erreur ; un badge inconnu garde le message générique) | **Risque accepté** le 2026-12-03 (US-025) : sur le réseau interne, un badge n'est pas un secret ; le blocage après 5 échecs reste la protection |
+| **Le service d'emails en panne** empêche le mot de passe oublié, et l'administrateur n'a aucun moyen de redonner un mot de passe | **Risque accepté** le 2026-12-03 : la personne attend le retour du service d'emails ; la connexion, elle, continue (§ Fiabilité) |
 
 ## Dépendances
 
@@ -161,10 +163,9 @@ Repris de `PRD.md` §10, qui reste la source.
 | Dépendance | Si elle devient indisponible |
 |---|---|
 | **Serveurs de l'AAN**, gérés par le service informatique de l'AAN | L'application est hors service ; à rétablir en une heure au plus (§ Fiabilité) |
-| **Service d'envoi d'emails** (double authentification, mot de passe oublié) | Bascule sur le SMS, puis code de secours de l'administrateur (§ Fiabilité) |
-| **Fournisseurs de SMS**, **Digicel et Natcom** selon le numéro de l'utilisateur, payés par l'AAN *(à confirmer)* | Bascule sur l'email, puis code de secours de l'administrateur |
+| **Service d'envoi d'emails** (premier mot de passe, mot de passe oublié, emails de connexion et de blocage) | La connexion continue ; le mot de passe oublié et la création de comptes attendent son retour (§ Fiabilité) |
 | **L'administrateur informatique**, mainteneur | Son partenaire de travail le remplace (§ Risques) |
 
-**Point de défaillance unique :** les serveurs de l'AAN. Les deux canaux de double authentification se secourent l'un l'autre.
+**Point de défaillance unique :** les serveurs de l'AAN.
 
 ---
