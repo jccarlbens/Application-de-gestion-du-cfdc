@@ -1,11 +1,11 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T20:24:23Z
+updated: 2026-12-03T20:40:54Z
 ---
 
 # WS-06 — Consultation : comportement
 
-**Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ?
+**Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ? Comment retrouver des sessions par formation et par période ? Que contient un export Excel ou PDF, et qui peut le faire ?
 
 > **Où commence cette spécification.** **La vue d'ensemble** (US-027), **la recherche des sessions** (US-028), **les exports de listes** (US-029) et **le bilan de la vue d'ensemble** (US-030) ont été construits par l'Epic 6.
 

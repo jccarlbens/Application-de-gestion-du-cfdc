@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T15:14:23Z
+updated: 2026-12-03T20:40:54Z
 ---
 
 # AGENTS.md — CUFDC
@@ -9,7 +9,7 @@ updated: 2026-12-03T15:14:23Z
 
 L'application CUFDC retrace les formations que dispense l'**Autorité Aéroportuaire Nationale (AAN)** à travers sa **Coordination de l'Unité de Formation et de Développement des Compétences (CUFDC)** : formations, modules, sessions, participants (internes à l'AAN ou externes) et leurs inscriptions. Elle aide aussi à planifier le calendrier des formations. Elle remplace une gestion sur papier. **Aucun paiement.** Elle est construite par deux personnes : `jccarlbens` (auteur et administrateur informatique) et `caleb17`.
 
-**Phase actuelle :** Epic 1 (mise en place et accès) clos le 2026-11-17 ; Epic 2 (formations et modules) clos le 2026-11-23 ; Epic 3 (demandes et planification) clos le 2026-11-30 ; Epic 4 (participants et suivi) clos le 2026-12-02 ; Epic 5 (demandes de correction) clos le 2026-12-02 ; Epic 7 (sécurité avant la mise en service) clos le 2026-12-03, avancé avant l'Epic 6 : la double authentification y est abandonnée au profit d'un email à chaque connexion, et tous les badges ont la forme `B00-00` ; ensuite : Epic 6 (vue d'ensemble, recherche et export), le dernier de la V1. Statut : `project-docs/execution/EPIC_EXECUTION.md`.
+**Phase actuelle :** Epic 1 (mise en place et accès) clos le 2026-11-17 ; Epic 2 (formations et modules) clos le 2026-11-23 ; Epic 3 (demandes et planification) clos le 2026-11-30 ; Epic 4 (participants et suivi) clos le 2026-12-02 ; Epic 5 (demandes de correction) clos le 2026-12-02 ; Epic 7 (sécurité avant la mise en service) clos le 2026-12-03, avancé avant l'Epic 6 : la double authentification y est abandonnée au profit d'un email à chaque connexion, et tous les badges ont la forme `B00-00` ; Epic 6 (vue d'ensemble, recherche et export), le dernier de la V1, clos le 2026-12-03 ; ensuite : Epic 8 (ajustements de la V1), une user story par ajustement demandé, jusqu'à la mise en service. Statut : `project-docs/execution/EPIC_EXECUTION.md`.
 
 ## Carte des dossiers
 

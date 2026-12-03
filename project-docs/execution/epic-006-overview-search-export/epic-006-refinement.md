@@ -1,15 +1,15 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T15:28:40Z
+updated: 2026-12-03T20:40:54Z
 ---
 
 # Affinage de l'Epic 006 — Vue d'ensemble, recherche et export
 
-**Statut :** 🟡 Affiné le 2026-12-03 ; lot validé par l'utilisateur le même jour, user stories créées (#53 à #56).
+**Statut :** ✅ Clos le 2026-12-03 — les règles ont déménagé (voir la fin) ; ce fichier reste l'histoire de l'affinage. Bilan : [epic-006-closeout.md](epic-006-closeout.md).
 **Workstream :** WS-06 Consultation.
 **Milestone GitHub :** « Epic 6 — Vue d'ensemble, recherche et export »
 
-> Tant que l'Epic est ouvert, **ses règles vivent ici**. À la clôture, elles déménagent (`AGENTS.md` § Renvois).
+> L'Epic est clos : **ses règles ne vivent plus ici**, mais dans les documents du tableau « Où sont allées les règles », à la fin.
 
 ## Périmètre
 
@@ -63,3 +63,22 @@ updated: 2026-12-03T15:28:40Z
 **Ordre de construction à deux :** US-027 et US-028 en parallèle ; puis US-029 ; US-030 en dernier.
 
 **Décisions techniques :** l'écran de la vue d'ensemble rejoint la tranche `home` (E6-6) ; la police du PDF est livrée avec le backend (E6-4) ; les fichiers sont produits par le backend (`GET …/export?format=xlsx|pdf`), qui applique les droits du rôle.
+
+## Où sont allées les règles
+
+*Clôture du 2026-12-03.*
+
+| Règle | Document qui la porte désormais |
+|---|---|
+| Q1 — la vue d'ensemble : période choisie (mois en cours par défaut ; mois, trimestre, année, libre), chiffres, par domaine et interne / externe, demandes en attente, sessions des 30 jours, lien vers le calendrier | `functional-specs/ws-func-06-consultation.md` § La vue d'ensemble ; `PRD.md` §6 |
+| Q2 — personnes distinctes, sessions terminées, non annulées, comptées à leur date de fin ; inscriptions à côté | `functional-specs/ws-func-06-consultation.md` § Les chiffres de la période ; `technical-specs/ws-tech-06-consultation.md` § Backend |
+| Q3 — qui voit la vue d'ensemble | `functional-specs/ws-func-06-consultation.md` ; `functional-specs/ws-func-01-accounts-and-access.md` (menus) ; `PRD.md` §6 |
+| Q4 — la vue « Liste » de « Sessions et calendrier » et ses filtres | `functional-specs/ws-func-06-consultation.md` § Rechercher des sessions ; `functional-specs/ws-func-03-requests-and-planning.md` ; `PRD.md` §6 |
+| Q5 — les quatre exports | `functional-specs/ws-func-06-consultation.md` § Exporter une liste, § Exporter le bilan ; `PRD.md` §6 |
+| Q6 — un export contient ce que l'écran montre au rôle ; rien au journal | `PRD.md` §7 ; `functional-specs/ws-func-06-consultation.md` ; `technical-specs/ws-tech-06-consultation.md` (`BllExport` passe par les lectures de l'écran) ; `NFR.md` § Risques (le fichier qui quitte l'application) |
+| Q7 — qui exporte (pas le formateur ; le bilan, les rôles de la vue d'ensemble) | `PRD.md` §6 ; `functional-specs/ws-func-06-consultation.md` |
+| Q8 — l'apparence du PDF, sans logo | `functional-specs/ws-func-06-consultation.md` |
+| E6-4 — police TrueType embarquée (Liberation Sans, SIL OFL) | `SOLUTION_DESIGN.md` §5 ; `technical-specs/ws-tech-06-consultation.md` |
+| E6-6 — l'écran rejoint la tranche `home` (limite de 20 tranches) | `technical-specs/ws-tech-06-consultation.md` § Frontend |
+| E6-9 — les fiches supprimées écartées des chiffres, des listes et des exports ; une fiche supprimée ne s'exporte pas | `functional-specs/ws-func-06-consultation.md` |
+| Décisions des user stories (US-028 : borne seule, annulées masquées, filtres dans l'adresse ; US-029 : colonnes, orientation, noms de fichiers ; US-030 : listes du jour datées, Excel en une feuille) | la paire WS-06 |

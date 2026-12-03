@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T15:14:23Z
+updated: 2026-12-03T20:40:54Z
 ---
 
 # NFR.md — CUFDC
@@ -153,6 +153,7 @@ Repris de `PRD.md` §10, qui reste la source.
 | **Pas de double authentification** : un mot de passe volé suffit pour entrer | **Choix du 2026-12-03** (Epic 7) : un email prévient le titulaire de chaque connexion, avec la date, le navigateur et l'adresse IP ; il signale une connexion qui n'est pas la sienne à l'administrateur, qui désactive le compte. L'application reste sur le réseau interne |
 | **Les messages d'avertissement et de blocage révèlent qu'un badge existe** (à la 4e et à la 5e erreur ; un badge inconnu garde le message générique) | **Risque accepté** le 2026-12-03 (US-025) : sur le réseau interne, un badge n'est pas un secret ; le blocage après 5 échecs reste la protection |
 | **Le service d'emails en panne** empêche le mot de passe oublié, et l'administrateur n'a aucun moyen de redonner un mot de passe | **Risque accepté** le 2026-12-03 : la personne attend le retour du service d'emails ; la connexion, elle, continue (§ Fiabilité) |
+| **Un fichier exporté quitte l'application** : une fois téléchargé, rien ne contrôle où va une liste de participants ou un bilan | **Risque accepté** le 2026-12-03 (Epic 6) : l'export ne contient que ce que l'écran montre au rôle (NIF, CIN et téléphone seulement pour le coordonnateur et l'administrateur) ; le formateur n'exporte rien ; le PDF porte « Édité le … par … », qui dit qui l'a sorti |
 
 ## Dépendances
 
