@@ -5,7 +5,7 @@ import { AccountsPage } from '../pages/accounts'
 import { DocumentsPage } from '../pages/documents'
 import { DomainsPage } from '../pages/domains'
 import { CorrectionsPage, DeletedRecordsPage, MyCorrectionsPage } from '../pages/corrections'
-import { HomePage, SectionPage } from '../pages/home'
+import { HomePage, OverviewPage, SectionPage } from '../pages/home'
 import { LoginPage } from '../pages/login'
 import { RequestPage } from '../pages/request'
 import { ParticipantPage, ParticipantsPage } from '../pages/participants'
@@ -22,7 +22,7 @@ import { TrainingsPage } from '../pages/trainings'
 import { MENU } from '../widgets/app-shell'
 
 // Les menus dont l'écran existe déjà ; les autres mènent à « Bientôt disponible ».
-const BUILT = new Set(['comptes', 'formations', 'documents', 'mes-modules', 'demandes', 'sessions', 'participants', 'mes-sessions', 'mes-corrections', 'corrections'])
+const BUILT = new Set(['comptes', 'formations', 'documents', 'mes-modules', 'demandes', 'sessions', 'participants', 'mes-sessions', 'mes-corrections', 'corrections', 'vue-ensemble'])
 
 export const router = createBrowserRouter([
   // Pages réservées aux personnes connectées : sans session, retour à /connexion.
@@ -48,6 +48,7 @@ export const router = createBrowserRouter([
   { path: '/corrections', element: <CorrectionsPage /> },
   { path: '/fiches-supprimees', element: <DeletedRecordsPage /> },
   { path: '/participants/:id', element: <ParticipantPage /> },
+  { path: '/vue-ensemble', element: <OverviewPage /> },
   ...MENU.filter((item) => !BUILT.has(item.key)).map((item) => ({
     path: item.path,
     element: <SectionPage menuKey={item.key} />,

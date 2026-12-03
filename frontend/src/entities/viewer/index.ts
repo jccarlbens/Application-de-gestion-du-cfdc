@@ -12,6 +12,7 @@ export {
   canRecordTraining,
   canRequestCorrection,
   canSeeCatalogue,
+  canSeeOverview,
   grantableRoles,
   isAdmin,
   isRole,

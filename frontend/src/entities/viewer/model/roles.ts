@@ -96,3 +96,8 @@ export function canRequestCorrection(roles: readonly Role[]): boolean {
 export function canReadAllCorrections(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'coordinator' || role === 'it_admin')
 }
+
+/** Voir la vue d'ensemble de l'unité (US-027, affinage de l'Epic 6, Q3). */
+export function canSeeOverview(roles: readonly Role[]): boolean {
+  return roles.some((role) => role === 'coordinator' || role === 'service_head' || role === 'it_admin' || role === 'direction')
+}

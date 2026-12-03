@@ -1,0 +1,47 @@
+---
+created: 2026-12-03T00:00:00Z
+updated: 2026-12-03T15:56:04Z
+---
+
+# WS-06 — Consultation : comportement
+
+**Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ?
+
+> **Où commence cette spécification.** **La vue d'ensemble** a été construite par l'Epic 6 (US-027). La recherche par formation et par période (US-028) et les exports (US-029, US-030) s'ajouteront ici à leur livraison.
+
+**Implémentation :** `technical-specs/ws-tech-06-consultation.md`.
+
+## La vue d'ensemble de l'unité (US-027)
+
+**Qui la voit :** le coordonnateur, le chef de service du CUFDC, l'administrateur informatique et la direction du CUFDC (menu « Vue d'ensemble », `/vue-ensemble`). La secrétaire et le formateur ne l'ont pas dans leur menu, et le serveur leur refuse les chiffres.
+
+### La période
+
+- **Le mois en cours par défaut**, dans le calendrier de l'AAN.
+- **« Mois », « Trimestre », « Année »** : des périodes calendaires (un trimestre commence en janvier, avril, juillet ou octobre), avec « ‹ précédent » et « suivant › ».
+- **« Du … au … »** : une période libre, bornes comprises. Un début après la fin est refusé : « Le début de la période doit précéder sa fin. »
+- **La période est dans l'adresse** (`/vue-ensemble?du=AAAA-MM-JJ&au=AAAA-MM-JJ`) : un lien se partage, et un rechargement garde la période. Le mois en cours n'écrit rien dans l'adresse ; une date illisible ramène au mois en cours.
+
+### Les chiffres de la période
+
+| Chiffre | Définition |
+|---|---|
+| **Sessions tenues** | Les sessions **planifiées** (non annulées), **terminées** (date de fin avant aujourd'hui), dont la **date de fin** tombe dans la période. Une session sans inscrit compte |
+| **Personnes formées** | Les **personnes distinctes** inscrites (non retirées) à ces sessions : une personne qui a suivi deux sessions compte une fois. Réparties en **internes** et **externes**, d'après le participant |
+| **Inscriptions** | Les inscriptions non retirées à ces sessions |
+| **Demandes reçues** | Les demandes de formation dont la **date de réception** tombe dans la période, quel que soit leur statut. Réparties en internes et externes, d'après la demande |
+| **Demandes en attente** | Celles **d'aujourd'hui**, quelle que soit la période |
+
+- **Une session en cours ne compte pas encore** : elle comptera dans la période de sa date de fin, une fois finie.
+- **Par domaine :** sessions tenues, personnes formées et inscriptions, le domaine d'une session étant celui de sa formation. **Une personne formée dans deux domaines compte dans chacun** ; le total des personnes formées, en haut, la compte une seule fois. L'écran le dit sous le tableau.
+- **Les fiches supprimées ne comptent pas** : une formation, une demande, une session ou un participant supprimés (`ws-func-05-traceability.md`) disparaissent de tous les chiffres et des listes ; une session d'une formation supprimée aussi.
+
+### Les deux listes
+
+- **Demandes en attente**, les plus anciennes d'abord : formation, service demandeur (interne ou externe), date de réception, nombre de participants prévus ; chaque ligne mène à la demande.
+- **Sessions en cours et à venir** : les sessions planifiées **en cours aujourd'hui** ou qui **commencent dans les 30 jours**, quelle que soit la période ; dates, domaine, nombre d'inscrits (non retirés) ; chaque ligne mène à la session.
+- **Un lien mène au calendrier des sessions** (US-017) : la vue d'ensemble n'en refait pas un second.
+
+### Ce qui n'est pas journalisé
+
+Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 6).

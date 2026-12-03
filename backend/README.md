@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-03T14:52:08Z
+updated: 2026-12-03T15:56:04Z
 ---
 
 # backend — API de l'application CUFDC
@@ -109,6 +109,7 @@ Copiez `.env.example` en `.env`.
 | `POST /api/v1/deleted-records` | Supprime une fiche : `target_type` (`training`, `module`, `training_request`, `training_session`, `participant`), `target_id`, `reason` ; refusé si quelque chose en dépend (administrateur) |
 | `POST /api/v1/deleted-records/{type}/{id}/restore` | Restaure une fiche (`reason`), après sa fiche parente (administrateur) |
 | `GET /api/v1/participants/search?q=` | Jusqu'à 10 personnes dont le nom ou le prénom contient `q` (2 lettres au moins, sans accents ni majuscules) (mêmes rôles) |
+| `GET /api/v1/overview?from=&to=` | La vue d'ensemble de la période (le mois en cours par défaut) : sessions tenues, personnes formées (distinctes), inscriptions, demandes reçues, par domaine et interne / externe ; les demandes en attente et les sessions en cours ou des 30 prochains jours (coordonnateur, chef de service, administrateur, direction) |
 | `GET /docs` | Documentation interactive de l'API |
 
 Sans cookie de session, les routes protégées répondent `401 Vous n'êtes pas connecté.` ; avec une session expirée ou fermée, `401 Votre session a expiré, reconnectez-vous.`
