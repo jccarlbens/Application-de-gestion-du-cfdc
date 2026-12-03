@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-03T13:10:34Z
+updated: 2026-12-03T13:27:11Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -138,16 +138,19 @@ Les demandes de modification ou de suppression d'une information enregistrée, e
 **Dossier :** `epic-007-pre-production-security/`
 **Workstream :** WS-01 Comptes et accès
 **Milestone GitHub :** « Epic 7 — Sécurité avant la mise en service »
-**Statut :** ⏳ Pas démarré — placé en dernier, avant la mise en service
+**Statut :** 🟡 En cours — construit avant l'Epic 6, à la demande de l'utilisateur (2026-12-03)
 
-Ce qui manque encore à l'accès pour passer en production : la double authentification par email, le mot de passe oublié et, si le budget le permet, la double authentification par SMS. Ces user stories viennent de l'Epic 1 ; elles ont été reportées le 2026-11-17 pour avancer sur le métier. **US-005 et US-006 sont obligatoires avant la mise en service** (Must).
+Ce qui manque encore à l'accès pour passer en production. *Prévu le 2026-11-17 :* la double authentification par email et par SMS, et le mot de passe oublié. *Changé le 2026-12-03 :* la double authentification est **abandonnée** (US-005 et US-008) au profit d'un **email à chaque connexion** (US-026) ; s'y ajoutent deux corrections de la connexion (US-024, US-025). **Tout l'Epic est obligatoire avant la mise en service** (Must).
 
-**Affinage :** pas encore fait. Les trois fiches ont été écrites à l'affinage de l'Epic 1 ([epic-001-refinement.md](epic-001-setup-and-access/epic-001-refinement.md)) et seront affinées une par une avant construction.
+**Affinage :** en cours depuis le 2026-12-03, [epic-007-refinement.md](epic-007-pre-production-security/epic-007-refinement.md) : la double authentification est abandonnée au profit d'un email à chaque connexion, et l'Epic se construit **avant l'Epic 6**.
 
-**Ordre de construction :** US-005 et US-006 en parallèle ; US-008 ensuite, dès que les fournisseurs SMS sont connus (`SOLUTION_DESIGN.md` §15, Q2).
+**Ordre de construction :** US-024 et US-026 en parallèle ; US-025 après US-026 ; US-006 en dernier.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-005 | Double authentification par email | 🔲 À faire | [US-005.md](epic-007-pre-production-security/US-005.md) |
+| US-005 | Double authentification par email | ❌ Abandonnée (2026-12-03) | [US-005.md](epic-007-pre-production-security/US-005.md) |
 | US-006 | Mot de passe oublié | 🔲 À faire | [US-006.md](epic-007-pre-production-security/US-006.md) |
-| US-008 | Double authentification par SMS *(Should)* | 🔲 À faire | [US-008.md](epic-007-pre-production-security/US-008.md) |
+| US-008 | Double authentification par SMS *(Should)* | ❌ Abandonnée (2026-12-03) | [US-008.md](epic-007-pre-production-security/US-008.md) |
+| US-024 | Renvoyer vers la connexion après le premier mot de passe | 🔲 À faire | [US-024.md](epic-007-pre-production-security/US-024.md) |
+| US-025 | Prévenir puis annoncer le blocage du compte | 🔲 À faire | [US-025.md](epic-007-pre-production-security/US-025.md) |
+| US-026 | Email à chaque connexion, sans double authentification | 🔲 À faire | [US-026.md](epic-007-pre-production-security/US-026.md) |
