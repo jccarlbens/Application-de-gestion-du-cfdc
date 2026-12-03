@@ -20,6 +20,7 @@ import {
 } from '../../../entities/participant'
 import type { TrainingSession } from '../../../entities/training-session'
 import { canEnroll, isAdmin, seesPersonalData, type Viewer } from '../../../entities/viewer'
+import { ExportButtons } from '../../../shared/ui'
 import { ApiError } from '../../../shared/api'
 
 const inputClass = 'mt-1 w-full rounded-md border border-brand-100 px-3 py-2'
@@ -240,7 +241,12 @@ export function ParticipantsSection({ session, viewer }: { session: TrainingSess
       {rows.isError && <p role="alert" className="mt-2 font-medium text-red-700">{errorText(rows.error)}</p>}
       {rows.data && (
         <>
-          <p className="mt-1 text-sm text-brand-700">{countText}. Une personne inscrite est réputée présente.</p>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-brand-700">{countText}. Une personne inscrite est réputée présente.</p>
+            {!session.deletedAt && (
+              <ExportButtons path={`/training-sessions/${session.id}/enrollments/export`} label="les participants" />
+            )}
+          </div>
           {session.status === 'finished' && !admin && canEnroll(viewer.roles) && (
             <p className="mt-1 text-sm text-brand-700">Session terminée : seul l'administrateur informatique peut encore inscrire ou retirer.</p>
           )}

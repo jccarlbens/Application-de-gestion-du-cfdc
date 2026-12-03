@@ -17,7 +17,7 @@ import {
 import { SessionStatusBadge, formatPeriod } from '../../../entities/training-session'
 import { canRequestCorrection, canSeeCatalogue, isAdmin, seesPersonalData, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { ExportButtons, AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 function errorText(error: unknown): string | null {
@@ -112,7 +112,10 @@ function Details({ id, viewer }: { id: string; viewer: Viewer }) {
       )}
 
       <section aria-labelledby="sessions" className="mt-8">
-        <h2 id="sessions" className="mb-2 text-base font-semibold text-brand-900">Sessions</h2>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="sessions" className="text-base font-semibold text-brand-900">Sessions</h2>
+          {!record.data.deletedAt && <ExportButtons path={`/participants/${id}/export`} label="l'historique de formation" />}
+        </div>
         {sessions.length === 0 ? (
           <p className="text-brand-900">Inscrit·e à aucune session.</p>
         ) : (

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T15:26:47Z
+updated: 2026-12-03T20:08:43Z
 ---
 
 # SOLUTION_DESIGN.md — CUFDC
@@ -98,7 +98,7 @@ La pile reprend celle de `fds-pay` et la recommandation de `_ARCHITECTURE_EXPLAI
 | Base de données | **PostgreSQL**, dès le départ (ADR 2) |
 | ORM, migrations | **SQLAlchemy 2.x**, **Alembic** |
 | Validation | **Pydantic v2** |
-| Export | **openpyxl** (Excel), **fpdf2** (PDF) |
+| Export | **openpyxl** (Excel), **fpdf2** (PDF), avec la police **Liberation Sans** embarquée dans le dépôt (licence SIL OFL) pour les accents |
 | Emails | **SMTP**, serveur configurable (premier mot de passe, mot de passe oublié, emails de connexion et de blocage) |
 | Documents de cours | fichiers stockés sur le **disque du serveur**, dans un dossier sauvegardé avec la base (ADR 4) |
 | Dépendances, tests | **uv**, **pytest** |

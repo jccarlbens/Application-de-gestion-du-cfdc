@@ -15,6 +15,7 @@ import {
 } from '../../../entities/training-session'
 import type { Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
+import { ExportButtons } from '../../../shared/ui'
 import { SessionsHeader } from './SessionsHeader'
 
 const field = 'mt-1 block w-full rounded-md border border-brand-100 px-2 py-1.5 text-sm'
@@ -98,9 +99,12 @@ export function SessionSearchView({ viewer }: { viewer: Viewer }) {
       )}
       {!error && sessions.data && (
         <section aria-label="Sessions trouvées">
-          <p className="mb-2 text-sm text-brand-700" aria-live="polite">
-            {sessions.data.length === 0 ? 'Aucune session ne correspond.' : `${sessions.data.length} session${sessions.data.length > 1 ? 's' : ''}`}
-          </p>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-brand-700" aria-live="polite">
+              {sessions.data.length === 0 ? 'Aucune session ne correspond.' : `${sessions.data.length} session${sessions.data.length > 1 ? 's' : ''}`}
+            </p>
+            <ExportButtons path="/training-sessions/export" query={query} label="la liste des sessions" />
+          </div>
           {sessions.data.length > 0 && (
             <>
               <table className="hidden w-full text-left text-sm md:table">

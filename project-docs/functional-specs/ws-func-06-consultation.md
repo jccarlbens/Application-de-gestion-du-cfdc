@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T16:16:27Z
+updated: 2026-12-03T20:08:43Z
 ---
 
 # WS-06 — Consultation : comportement
 
 **Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** (US-027) et **la recherche des sessions** (US-028) ont été construites par l'Epic 6. Les exports (US-029, US-030) s'ajouteront ici à leur livraison.
+> **Où commence cette spécification.** **La vue d'ensemble** (US-027) **la recherche des sessions** (US-028) et **les exports de listes** (US-029) ont été construits par l'Epic 6. Le bilan de la vue d'ensemble (US-030) s'ajoutera ici à sa livraison.
 
 **Implémentation :** `technical-specs/ws-tech-06-consultation.md`.
 
@@ -60,3 +60,21 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 - **La vue et les filtres sont dans l'adresse** (`/sessions?vue=liste&formation=…&du=…&au=…&domaine=…&statut=…`) : un lien se partage, un rechargement les garde, et le lien « Sessions » de la fiche d'une session ouverte depuis la liste y ramène, filtres compris. « Effacer les filtres » revient à la liste complète.
 - **Sur téléphone**, des cartes remplacent le tableau.
 - Les sessions supprimées n'y figurent pas.
+
+## Exporter une liste en Excel ou en PDF (US-029)
+
+**Où :** deux boutons « Excel » et « PDF », précédés de « Exporter : », au-dessus de trois listes. **Qui :** tout rôle qui voit la liste, donc tous sauf le formateur ; le serveur refuse le formateur (403).
+
+| Liste | Où | Colonnes | En tête | Page PDF |
+|---|---|---|---|---|
+| **La liste des sessions** | vue « Liste » de « Sessions et calendrier » | Formation, Libellé, Domaine, Début, Fin, Statut, Inscrits | les filtres appliqués (formation, période, domaine, statut) et le nombre de sessions | A4 paysage |
+| **Les participants d'une session** | section « Participants » de la session | Nom, Prénom, Interne / Externe, Organisation, Fonction, puis **NIF, CIN, Téléphone pour le coordonnateur et l'administrateur** | la formation, le libellé, les dates, le statut, le nombre d'inscrits | A4 paysage |
+| **L'historique de formation d'un participant** | section « Sessions » de sa fiche | Formation, Libellé, Début, Fin, Statut | son nom, interne / externe, organisation, fonction (et ses numéros pour le coordonnateur et l'administrateur), le nombre de sessions | A4 portrait |
+
+- **Un export montre ce que l'écran montre au rôle**, ni plus ni moins : la secrétaire n'a aucun NIF, CIN ni téléphone dans ses fichiers.
+- **Les mêmes lignes qu'à l'écran :** la liste des sessions suit les filtres affichés ; les participants d'une session sont les inscrits actifs (un retiré n'y est pas) ; l'historique reprend toutes les sessions où la personne est inscrite, **annulées comprises**. Les fiches supprimées sont écartées.
+- **Une fiche supprimée ne s'exporte pas**, administrateur compris : les boutons ne s'affichent pas sur une session ou un participant supprimés, et le serveur répond « Une fiche supprimée ne s'exporte pas. »
+- **Le PDF :** « AAN — CUFDC » en haut de chaque page, le titre, l'en-tête ci-dessus, le tableau dont les titres de colonnes se répètent sur chaque page ; en pied de page, « Édité le JJ/MM/AAAA à HH:MM par Prénom Nom (badge) » (heure de l'AAN) et « Page N / M ». Pas de logo tant que le fichier n'est pas fourni.
+- **L'Excel :** une feuille ; le titre, l'en-tête et la ligne « Édité le … » au-dessus ; une ligne de titres en gras, avec un filtre automatique et figée au défilement ; les dates sont de vraies dates (`JJ/MM/AAAA`), le nombre d'inscrits un nombre.
+- **Les noms de fichiers**, sans accents ni espaces : `sessions-AAAA-MM-JJ` (date du jour), `participants-<formation>-<début de la session>`, `historique-<nom>-<prénom>`, en `.xlsx` ou `.pdf`.
+- **Un export n'écrit rien au journal**, comme toute lecture.

@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T16:16:27Z
+updated: 2026-12-03T20:08:43Z
 ---
 
 # WS-06 — Consultation : implémentation
 
 **Répond à :** comment la vue d'ensemble est-elle calculée et servie ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028. Les exports (US-029, US-030) s'ajouteront ici.
+> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028 ; **les exports de listes** : US-029. Le bilan (US-030) s'ajoutera ici.
 
 **Comportement :** `functional-specs/ws-func-06-consultation.md`.
 
@@ -73,3 +73,31 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 - `tests/integration/test_session_search.py` (formation, bornes seules, à cheval, inscrits) ; `tests/integration/world.py` : les fiches posées directement en base, partagées avec `test_overview.py`.
 - `tests/unit/test_bll_training_session.py` (borne seule), `tests/unit/test_session_search_route.py` (la route transmet formation et borne seule).
 - Frontend : `tests/pure/sessionSearch.test.ts`, `tests/rendered/sessionSearch.test.tsx` ; `renderApp` accepte désormais une entrée avec `state`.
+
+## Les exports de listes (US-029)
+
+**Trois routes**, toutes `require_roles(*CATALOGUE_READERS)`, `format=xlsx|pdf` obligatoire (422 sinon), réponse avec le type MIME et `Content-Disposition: attachment; filename="…"` :
+
+- `GET /api/v1/training-sessions/export?format&from&to&training_id&domain_id&status` ;
+- `GET /api/v1/training-sessions/{session_id}/enrollments/export?format` ;
+- `GET /api/v1/participants/{participant_id}/export?format`.
+
+### Backend
+
+- **Dépendances :** `openpyxl` et `fpdf2` (qui tire Pillow et fontTools) ; `pypdf` en dépendance de développement, pour relire les PDF dans les tests.
+- **La police :** `app/assets/fonts/LiberationSans-Regular.ttf` et `-Bold.ttf`, avec leur `LICENSE` (SIL OFL 1.1). Elles sont dans le dépôt parce que l'image `python:3.12-slim` n'en a aucune ; le `COPY . .` du `Dockerfile` les emporte. Sans police TrueType embarquée, fpdf2 ne sait écrire ni les accents ni « — ».
+- `app/entities/ent_report.py` : `EntReport` (titre, lignes d'en-tête, colonnes `EntColumn(title, kind, weight)` typées `TEXT` / `DATE` / `NUMBER`, lignes, `Orientation`, `file_stem`, auteur, heure d'édition, texte d'une liste vide) ; `ExportFormat`.
+- `app/bll/bll_export.py` : `BllExport` construit les trois rapports **en appelant `BllTrainingSession.list`, `BllParticipant.enrollments` et `BllParticipant.record`**, donc avec leurs droits, leurs fiches supprimées écartées et le retrait de NIF, CIN et téléphone (`SEES_PERSONAL_DATA`) : un export ne peut pas montrer plus que l'écran. Il refuse une fiche supprimée (`DeletedRecordError`, 410), même à l'administrateur ; lit le nom de l'auteur (`DalUser`) ; met en forme NIF (`000-000-000-0`) et téléphone (`phonenumbers`, international) comme le frontend ; date du jour et heure d'édition dans le fuseau de l'AAN.
+- `app/bll/bll_report_file.py` : `render(report, fmt)` → `to_xlsx` (openpyxl : en-tête, ligne de titres en gras sur fond, `auto_filter`, `freeze_panes`, dates en cellules date `DD/MM/YYYY`, largeurs d'après le contenu) ou `to_pdf` (fpdf2 : `header()` et `footer()` sur chaque page, `pdf.table()` dont les titres se répètent après un saut de page, largeurs selon `weight`, « Page N / {nb} ») ; `file_slug` (NFKD, ASCII, tirets) et `file_name`.
+- `app/api/v1/exports.py` ; **inclus dans le routeur avant `training_sessions`**, sinon `/training-sessions/export` serait pris pour `/training-sessions/{session_id}` et refusé comme identifiant invalide.
+
+### Frontend
+
+- `shared/ui/ExportButtons.tsx` : un groupe nommé « Exporter … » et deux liens `download` ; `shared/ui/exportUrl.ts` construit l'adresse (le cookie de session part avec le lien, comme pour les documents de cours).
+- Placés dans `pages/sessions/ui/SessionSearchView.tsx` (avec `searchQuery`, la requête de la recherche affichée), `pages/session/ui/ParticipantsSection.tsx` et `pages/participants/ui/ParticipantPage.tsx` ; masqués quand la fiche est supprimée.
+
+### Tests
+
+- `tests/unit/test_bll_export.py` : colonnes et données personnelles selon le rôle, retirés écartés, fiche supprimée refusée, noms de fichiers ; Excel relu avec openpyxl (dates de type date) ; PDF relu avec pypdf (A4 paysage, accents, « Page N / M », titres de colonnes répétés sur chaque page).
+- `tests/integration/test_exports.py` : les trois routes sur PostgreSQL, numéros selon le rôle, formateur refusé, journal inchangé ; `tests/unit/test_session_search_route.py` : formats et 422 ; `tests/unit/test_route_permissions.py`.
+- Frontend : `tests/rendered/exports.test.tsx` (adresses des liens, filtres compris ; pas de boutons sur une fiche supprimée).
