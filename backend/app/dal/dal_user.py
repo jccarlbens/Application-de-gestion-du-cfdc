@@ -10,6 +10,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
     select,
+    update,
 )
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship, sessionmaker
@@ -19,7 +20,7 @@ from app.dal.dal_audit import AuditPolicy
 from app.dal.dal_auth import close_user_sessions
 from app.dal.database import Base, SessionLocal
 from app.entities.ent_auth import EntLoginRecord
-from app.entities.ent_user import EntNewUser, EntUser, Role
+from app.entities.ent_user import EntNewUser, EntUsedLink, EntUser, LinkPurpose, Role
 
 
 class UserModel(Base):
@@ -70,6 +71,8 @@ class PasswordTokenModel(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # `setup` (premier mot de passe) ou `reset` (mot de passe oublié, US-006).
+    purpose: Mapped[str] = mapped_column(String(10), default=LinkPurpose.SETUP.value, server_default="setup")
 
 
 def _to_entity(model: UserModel) -> EntUser:
@@ -228,6 +231,18 @@ class DalUser:
             session.refresh(model)
             return _to_entity(model)
 
+    def rename_badges(self, new_badges: dict[uuid.UUID, str]) -> list[EntUser]:
+        """Change les badges en une seule transaction : tous, ou aucun. Chaque
+        changement passe par le journal ; les sessions ouvertes restent valables."""
+        with self._sessions() as session:
+            models = [session.get(UserModel, user_id) for user_id in new_badges]
+            for model in models:
+                model.badge = new_badges[model.id]
+            session.commit()
+            for model in models:
+                session.refresh(model)
+            return [_to_entity(m) for m in models]
+
     def get_user_by_badge(self, badge: str) -> EntUser:
         with self._sessions() as session:
             model = session.scalars(select(UserModel).where(UserModel.badge == badge)).one_or_none()
@@ -235,9 +250,45 @@ class DalUser:
                 raise UserNotFoundError("Aucun compte n'a ce numéro de badge.")
             return _to_entity(model)
 
-    def use_password_token(self, token_hash: str, password_hash: str, now: datetime) -> bool:
-        """Enregistre le mot de passe si le lien est valable, et le consomme.
-        Renvoie False si le lien est inconnu, expiré ou déjà utilisé.
+    def issue_reset_token(self, user_id: uuid.UUID, token_hash: str, expires_at: datetime, now: datetime) -> None:
+        """Un lien de réinitialisation (US-006). Les liens encore valables du
+        compte sont annulés : leur expiration est ramenée à maintenant."""
+        with self._sessions() as session:
+            session.execute(
+                update(PasswordTokenModel)
+                .where(
+                    PasswordTokenModel.user_id == user_id,
+                    PasswordTokenModel.used_at.is_(None),
+                    PasswordTokenModel.expires_at > now,
+                )
+                .values(expires_at=now)
+            )
+            session.add(
+                PasswordTokenModel(
+                    user_id=user_id,
+                    token_hash=token_hash,
+                    expires_at=expires_at,
+                    created_at=now,
+                    purpose=LinkPurpose.RESET.value,
+                )
+            )
+            session.commit()
+
+    def last_reset_issued_at(self, user_id: uuid.UUID) -> datetime | None:
+        """L'heure du dernier lien de réinitialisation du compte (son
+        `created_at` est l'heure de la BLL, posée par `issue_reset_token`)."""
+        with self._sessions() as session:
+            return session.scalar(
+                select(func.max(PasswordTokenModel.created_at)).where(
+                    PasswordTokenModel.user_id == user_id,
+                    PasswordTokenModel.purpose == LinkPurpose.RESET.value,
+                )
+            )
+
+    def use_password_token(self, token_hash: str, password_hash: str, now: datetime) -> EntUsedLink | None:
+        """Enregistre le mot de passe si le lien est valable, et le consomme ;
+        ferme les sessions ouvertes du compte (US-006). Renvoie None si le
+        lien est inconnu, expiré, annulé ou déjà utilisé.
 
         Une mise à jour ordinaire, et non « en bloc » : le journal ne voit que
         les modifications faites par les objets (US-003). Le verrou de ligne
@@ -253,9 +304,11 @@ class DalUser:
                 .with_for_update()
             ).one_or_none()
             if token is None:
-                return False
+                return None
             token.used_at = now
             user = session.get(UserModel, token.user_id)
             user.password_hash = password_hash
+            close_user_sessions(session, user.id, now)
             session.commit()
-            return True
+            session.refresh(user)
+            return EntUsedLink(user=_to_entity(user), purpose=LinkPurpose(token.purpose), used_at=now)

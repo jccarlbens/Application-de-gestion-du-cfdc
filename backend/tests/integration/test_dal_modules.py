@@ -28,10 +28,10 @@ def _account(users: BllUser, badge: str, first: str, last: str, role: str):
 @pytest.fixture
 def setup(session_factory):
     users = BllUser(dal=DalUser(session_factory), email=FakeEmail(), clock=lambda: datetime(2026, 11, 20, tzinfo=UTC))
-    secretary = _account(users, "Q11-11", "Sonia", "Saintil", "secretary")
-    admin = _account(users, "Q12-12", "Ada", "Admin", "it_admin")
-    paul = _account(users, "Q13-13", "Paul", "Michel", "trainer")
-    rose = _account(users, "Q14-14", "Rose", "Pierre", "trainer")
+    secretary = _account(users, "B11-11", "Sonia", "Saintil", "secretary")
+    admin = _account(users, "B12-12", "Ada", "Admin", "it_admin")
+    paul = _account(users, "B13-13", "Paul", "Michel", "trainer")
+    rose = _account(users, "B14-14", "Rose", "Pierre", "trainer")
     bll = BllTraining(DalTraining(session_factory))
     as_secretary = EntActor(user_id=secretary.id, roles=frozenset({Role.SECRETARY}))
     as_admin = EntActor(user_id=admin.id, roles=frozenset({Role.IT_ADMIN}))
@@ -65,7 +65,7 @@ def test_module_changes_are_told_in_the_history_of_the_training(setup) -> None:
     entries = s["history"].history(s["secretary"], "trainings", str(s["training"].id))
     modules = [e for e in entries if e.table_name == "modules"]
     assert [e.action.value for e in modules] == ["create", "update", "update"]
-    assert [e.actor_name for e in modules] == ["Sonia Saintil (Q11-11)", "Sonia Saintil (Q11-11)", "Ada Admin (Q12-12)"]
+    assert [e.actor_name for e in modules] == ["Sonia Saintil (B11-11)", "Sonia Saintil (B11-11)", "Ada Admin (B12-12)"]
     assert modules[1].after["trainer_id"] == str(s["paul"].id)
     assert modules[2].before["trainer_id"] == str(s["paul"].id)
 
@@ -75,7 +75,7 @@ def test_a_deactivated_trainer_stays_on_the_module_and_is_flagged(setup) -> None
     module = s["bll"].add_module(s["secretary"], s["training"].id, "Vitesses", None, s["paul"].id)
     s["users"].set_active(EntActor(user_id=s["admin_entity"].id, roles=frozenset({Role.IT_ADMIN})), s["paul"].id, False)
     [listed] = [m for m in s["bll"].list_modules(s["secretary"], s["training"].id) if m.id == module.id]
-    assert (listed.trainer.badge, listed.trainer.is_active, listed.trainer.is_trainer) == ("Q13-13", False, True)
+    assert (listed.trainer.badge, listed.trainer.is_active, listed.trainer.is_trainer) == ("B13-13", False, True)
     assert s["paul"].id not in {t.id for t in s["bll"].list_trainers(s["secretary"])}
 
 

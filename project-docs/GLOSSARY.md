@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T15:50:26Z
+updated: 2026-12-03T14:52:08Z
 ---
 
 # GLOSSARY.md — CUFDC
@@ -89,7 +89,7 @@ updated: 2026-12-02T15:50:26Z
 | **Données personnelles** | Le NIF, le CIN et le téléphone d'un participant. Visibles seulement du coordonnateur et de l'administrateur après saisie |
 | **NIF / CIN** | Numéro d'identification fiscale (10 chiffres, écrit 000-000-000-0) / carte d'identification nationale (10 chiffres, sans tiret). Au moins l'un des deux est obligatoire ; chacun est unique et sert à reconnaître une même personne d'une session à l'autre |
 | **Langage aéroportuaire** | *Termes à ajouter plus tard, fournis par l'utilisateur.* |
-| **Badge AAN** | Le numéro de badge du personnel, au format `A00-00`, qui sert d'identifiant de connexion |
+| **Badge AAN** | Le numéro de badge du personnel, au format `B00-00` (il commence toujours par B), qui sert d'identifiant de connexion |
 
 > **Questions à se poser :**
 > 1. Quels noms récurrents ou noms de processus une personne extérieure interpréterait-elle de travers sans définition ?

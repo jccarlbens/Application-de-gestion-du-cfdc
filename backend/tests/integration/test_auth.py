@@ -10,6 +10,7 @@ from app.core.exceptions import (
     AccountBlockedError,
     AccountUnavailableError,
     InvalidCredentialsError,
+    InvalidPasswordLinkError,
     SessionExpiredError,
 )
 from app.dal.dal_audit import DalAudit
@@ -104,3 +105,25 @@ def test_attempts_and_sessions_keep_no_password_and_no_raw_token(world) -> None:
     assert [tuple(a) for a in attempts] == [("B07-42", False, "wrong_password"), ("B07-42", True, "success")]
     assert PASSWORD not in str(attempts)
     assert len(stored) == 1 and stored[0][0] != token and len(stored[0][0]) == 64
+
+
+def test_a_reset_link_cancels_the_old_ones_and_closes_sessions_on_postgresql(world) -> None:
+    """Mot de passe oublié (US-006), sur la vraie base."""
+    auth, accounts, user, clock, session_factory = world
+    token = auth.login("B07-42", PASSWORD).token
+    first = accounts.request_password_reset("B07-42")
+    clock["now"] = START + timedelta(minutes=2)
+    assert accounts.request_password_reset("B07-42") is None  # moins de 5 minutes
+    clock["now"] = START + timedelta(minutes=6)
+    second = accounts.request_password_reset("B07-42")
+
+    with pytest.raises(InvalidPasswordLinkError):
+        accounts.set_password_with_link(first.token, "nouveau2027")
+    used = accounts.set_password_with_link(second.token, "nouveau2027")
+
+    assert used.purpose.value == "reset" and used.user.id == user.id
+    with pytest.raises(SessionExpiredError):
+        auth.authenticate(token)
+    assert auth.login("B07-42", "nouveau2027").user.id == user.id
+    entry = DalAudit(session_factory).history("users", str(user.id))[-1]
+    assert entry.actor_label == "Titulaire du compte (lien de mot de passe)"

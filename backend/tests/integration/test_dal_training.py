@@ -26,7 +26,7 @@ PROTOCOL = uuid.UUID("0b1e0c3a-0000-4000-8000-000000000021")
 def setup(session_factory):
     # Un administrateur réel, pour que le journal puisse le nommer.
     users = BllUser(dal=DalUser(session_factory), email=FakeEmail())
-    admin = users.create_user(None, AccountInput("Q42-42", "Ada", "Admin", f"{uuid.uuid4()}@example.test", None, ["it_admin"]))
+    admin = users.create_user(None, AccountInput("B42-42", "Ada", "Admin", f"{uuid.uuid4()}@example.test", None, ["it_admin"]))
     actor = EntActor(user_id=admin.id, roles=frozenset({Role.IT_ADMIN}))
     return BllTraining(DalTraining(session_factory)), BllHistory(DalAudit(session_factory)), actor, session_factory
 
@@ -52,7 +52,7 @@ def test_a_training_is_recorded_updated_and_logged_with_its_author(setup) -> Non
 
     entries = history.history(actor, "trainings", str(training.id))
     assert [e.action.value for e in entries] == ["create", "update"]
-    assert {e.actor_name for e in entries} == {"Ada Admin (Q42-42)"}
+    assert {e.actor_name for e in entries} == {"Ada Admin (B42-42)"}
     assert entries[1].after["title"] == title + " bis"
     assert entries[1].before["subdomain_id"] == str(RAMP)
 
@@ -87,7 +87,7 @@ def test_the_starting_list_has_no_journal_entries(setup) -> None:
 def test_a_command_line_entry_has_no_author_name(setup) -> None:
     _, history, actor, session_factory = setup
     with session_factory() as session:
-        user_id = session.scalar(text("SELECT id FROM users WHERE badge = 'Q42-42'"))
+        user_id = session.scalar(text("SELECT id FROM users WHERE badge = 'B42-42'"))
     entries = history.history(EntActor(user_id=user_id, roles=frozenset({Role.IT_ADMIN})), "users", str(user_id))
     assert entries[0].actor_name is None
     assert entries[0].actor_label == "Ligne de commande (administrateur)"

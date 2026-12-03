@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-02T16:42:38Z
+updated: 2026-12-03T14:52:08Z
 ---
 
 # backend — API de l'application CUFDC
@@ -37,6 +37,8 @@ Copiez `.env.example` en `.env`.
 | `SMTP_STARTTLS` | Chiffrer la connexion (`true` pour Brevo) | `false` |
 | `EMAIL_SENDER` | Expéditeur des emails | `CUFDC <no-reply@cfdc.local>` |
 | `PASSWORD_LINK_HOURS` | Validité du lien pour choisir son mot de passe | `48` |
+| `PASSWORD_RESET_MINUTES` | Validité du lien « mot de passe oublié » | `60` |
+| `PASSWORD_RESET_COOLDOWN_MINUTES` | Délai minimal entre deux emails « mot de passe oublié » pour un même compte | `5` |
 | `SESSION_IDLE_MINUTES` | Fermeture de la session après ce temps sans activité | `15` |
 | `MAX_FAILED_LOGINS` | Échecs de connexion consécutifs avant blocage du compte | `5` |
 | `SESSION_COOKIE_SECURE` | Le cookie de session ne voyage qu'en HTTPS. **Ne jamais mettre `false` sur un serveur** : seuls les tests automatiques, en http, le font | `true` |
@@ -51,7 +53,8 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/users/by-badge/{numéro}` | Un compte, par son numéro de badge (administrateur, coordonnateur) ; 404 si inconnu |
 | `PUT /api/v1/users/{id}/roles` | Change les rôles (administrateur) |
 | `POST /api/v1/users/{id}/deactivate`, `/reactivate` | Désactive ou réactive un compte (administrateur) |
-| `POST /api/v1/password/setup` | Choisit son mot de passe avec le jeton du lien, sans connexion |
+| `POST /api/v1/password/setup` | Choisit son mot de passe avec le jeton du lien, sans connexion ; après un lien « mot de passe oublié », ferme les sessions du compte et envoie l'email « mot de passe changé » |
+| `POST /api/v1/password/forgot` | Mot de passe oublié : envoie un lien valable 1 heure à un compte actif ; répond toujours `202` et le même message |
 | `GET /api/v1/history/{genre}/{id}` | L'historique d'une fiche, dans l'ordre, avec le nom de chaque auteur (`actor_name`). Genres : `users` (administrateur, coordonnateur), `trainings`, `domains`, `subdomains` (tous sauf le formateur) |
 | `POST /api/v1/auth/login` | Connexion par numéro de badge et mot de passe ; pose le cookie de session `cfdc_session` |
 | `POST /api/v1/auth/logout` | Ferme la session et efface le cookie |
@@ -115,7 +118,7 @@ Sans cookie de session, les routes protégées répondent `401 Vous n'êtes pas 
 Un compte se crée sans mot de passe ; la personne reçoit par email un lien, valable 48 heures, pour choisir le sien. En attendant l'écran des comptes (US-009), deux commandes créent aussi les comptes (l'écran « Comptes » de US-009 le fait depuis le navigateur) :
 
 ```bash
-uv run python -m app.cli create-admin --badge A01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
+uv run python -m app.cli create-admin --badge B01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
 ```
 
 ```bash
@@ -125,11 +128,18 @@ uv run python -m app.cli create-user --badge B07-42 --first-name Marie --last-na
 - `create-admin` crée le **premier** administrateur et refuse de servir une seconde fois.
 - `unblock-user --badge B07-42` débloque un compte bloqué après 5 échecs de connexion. L'écran « Comptes » (US-009) le fait aussi.
 - `create-user` accepte un ou plusieurs `--role` parmi `secretary`, `coordinator`, `service_head`, `trainer`, `it_admin`, `direction`.
+- **Tous les badges ont la forme `B00-00`** (la lettre B, deux chiffres, un tiret, deux chiffres). `rename-badges` passe à cette forme les badges qui n'y sont pas, une fois par base : par défaut seule la lettre devient B (`A09-09` → `B09-09`) ; chaque changement est journalisé et le titulaire reçoit l'email « CUFDC — Votre numéro de badge a changé » ; son mot de passe et ses sessions ne changent pas.
+  - **Tout ou rien :** si deux comptes devaient finir avec le même badge (`D01-01` et `S01-01` → `B01-01`), rien ne change et la commande les liste ; choisissez alors le badge de l'un d'eux avec `--map ANCIEN=NOUVEAU` (répétable), puis relancez.
+  - Un email qui ne part pas n'annule rien : la commande le signale (« email NON envoyé, prévenez la personne »).
+
+```bash
+uv run python -m app.cli rename-badges --map S01-01=B01-11
+```
 
 **Sur le serveur de test**, le plan gratuit de Render n'a pas de terminal : lancez la commande **depuis votre poste**, avec l'adresse de la base Neon et les réglages Brevo, pour que l'email parte vraiment et que le lien mène au serveur de test :
 
 ```bash
-DATABASE_URL='postgresql://…neon.tech/…' APP_BASE_URL=https://cfdc-frontend.onrender.com SMTP_HOST=smtp-relay.brevo.com SMTP_PORT=587 SMTP_STARTTLS=true SMTP_USERNAME='…' SMTP_PASSWORD='…' EMAIL_SENDER='CUFDC <adresse vérifiée>' uv run python -m app.cli create-admin --badge A01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
+DATABASE_URL='postgresql://…neon.tech/…' APP_BASE_URL=https://cfdc-frontend.onrender.com SMTP_HOST=smtp-relay.brevo.com SMTP_PORT=587 SMTP_STARTTLS=true SMTP_USERNAME='…' SMTP_PASSWORD='…' EMAIL_SENDER='CUFDC <adresse vérifiée>' uv run python -m app.cli create-admin --badge B01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
 ```
 
 Le serveur de test ne reçoit **que des données fictives** ; utilisez des adresses email que vous lisez vous-même.

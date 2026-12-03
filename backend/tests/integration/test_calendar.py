@@ -33,9 +33,9 @@ def test_calendar_period_domain_and_trainer_slots(session_factory) -> None:
         user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
         return user, EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    _, admin = account("Q71-71", "it_admin")
-    paul, as_paul = account("Q72-72", "trainer")
-    rose, as_rose = account("Q73-73", "trainer")
+    _, admin = account("B71-71", "it_admin")
+    paul, as_paul = account("B72-72", "trainer")
+    rose, as_rose = account("B73-73", "trainer")
     trainings = BllTraining(DalTraining(session_factory))
     ramp = trainings.create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     welcome = trainings.create_training(admin, f"Accueil {uuid.uuid4().hex[:6]}", None, PROTOCOL)

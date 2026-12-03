@@ -14,7 +14,7 @@ import { RequestsPage } from '../pages/requests'
 import { SessionPage } from '../pages/session'
 import { NewSessionPage } from '../pages/session-new'
 import { SessionsPage } from '../pages/sessions'
-import { SetPasswordPage } from '../pages/set-password'
+import { ForgotPasswordPage, SetPasswordPage } from '../pages/set-password'
 import { MyModulesPage, MySessionsPage } from '../pages/trainer-space'
 import { TrainingPage } from '../pages/training'
 import { NewTrainingPage } from '../pages/training-new'
@@ -55,4 +55,5 @@ export const router = createBrowserRouter([
   // Pages ouvertes.
   { path: '/connexion', element: <LoginPage /> },
   { path: '/mot-de-passe', element: <SetPasswordPage /> },
+  { path: '/mot-de-passe-oublie', element: <ForgotPasswordPage /> },
 ])

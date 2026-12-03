@@ -33,8 +33,8 @@ def test_slots_overlap_shift_and_removal(session_factory) -> None:
         user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
         return user, EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    _, admin = account("Q61-61", "it_admin")
-    paul, _ = account("Q62-62", "trainer")
+    _, admin = account("B61-61", "it_admin")
+    paul, _ = account("B62-62", "trainer")
     trainings = BllTraining(DalTraining(session_factory))
     t1 = trainings.create_training(admin, f"Rampe A {uuid.uuid4().hex[:6]}", None, RAMP)
     t2 = trainings.create_training(admin, f"Rampe B {uuid.uuid4().hex[:6]}", None, RAMP)
@@ -51,7 +51,7 @@ def test_slots_overlap_shift_and_removal(session_factory) -> None:
 
     week = bll.add(admin, s1.id, date(2026, 12, 1), date(2026, 12, 4), True, time(8), time(12), m1.id)
     assert [s.day.day for s in week.slots] == [1, 2, 3, 4]
-    assert week.slots[0].trainer_name == "Prénom Q62-62 (Q62-62)"
+    assert week.slots[0].trainer_name == "Prénom B62-62 (B62-62)"
 
     # Le même formateur, le 2, de 10 h à 11 h, dans l'autre session : un avertissement.
     other = bll.add(admin, s2.id, date(2026, 12, 2), None, False, time(10), time(11), m2.id)

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T13:10:34Z
+updated: 2026-12-03T14:52:08Z
 ---
 
 # PRD.md — CUFDC
@@ -147,7 +147,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Se connecter | L'utilisateur fournit son **numéro de badge AAN** (format `A00-00`) et son mot de passe, puis le code de **double authentification** reçu par email ou par SMS, selon son choix ; l'email est le canal par défaut | Il accède aux écrans de son rôle |
+| Se connecter | L'utilisateur fournit son **numéro de badge AAN** (format `B00-00`) et son mot de passe, puis le code de **double authentification** reçu par email ou par SMS, selon son choix ; l'email est le canal par défaut | Il accède aux écrans de son rôle |
 | Créer un compte | L'admin ou le coordonnateur renseigne une personne et son rôle | Un compte est créé ; il n'y a pas d'inscription libre |
 
 **Formations, modules et documents**
@@ -238,7 +238,7 @@ L'application ne doit **jamais** :
 **Obtenir l'accès.** Il n'y a pas d'inscription libre. L'administrateur informatique ou le coordonnateur crée le compte d'un membre du personnel du CUFDC (§2).
 
 **Se connecter.** L'utilisateur se connecte avec :
-- son numéro de badge AAN (format `A00-00`) ;
+- son numéro de badge AAN (format `B00-00`) ;
 - son mot de passe ;
 - un code de double authentification, reçu par email (par défaut) ou par SMS, selon son choix.
 
