@@ -40,3 +40,25 @@ def test_the_route_passes_the_training_and_a_single_bound() -> None:
     assert spy.calls[0]["period"] == (date(2026, 6, 1), None)
     assert spy.calls[1]["period"] == (None, date(2026, 6, 30))
     assert spy.calls[2]["period"] is None
+
+
+def test_the_export_routes_answer_a_file_and_refuse_an_unknown_format() -> None:
+    from app.api.v1.exports import get_bll_export
+    from app.bll.bll_export import BllExport
+    from tests.unit.test_bll_export import FakeParticipants, FakeSessions, FakeTrainings, FakeUsers
+
+    bll = BllExport(FakeSessions(), FakeParticipants(), FakeTrainings(), FakeUsers())
+    app.dependency_overrides[get_current_actor] = lambda: actor(Role.SECRETARY)
+    app.dependency_overrides[get_bll_export] = lambda: bll
+    try:
+        client = TestClient(app)
+        xlsx = client.get("/api/v1/training-sessions/export?format=xlsx&from=2026-06-01")
+        pdf = client.get("/api/v1/training-sessions/export?format=pdf")
+        bad = client.get("/api/v1/training-sessions/export?format=docx")
+    finally:
+        app.dependency_overrides.clear()
+    assert xlsx.status_code == 200
+    assert xlsx.headers["content-type"] == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    assert xlsx.headers["content-disposition"].startswith('attachment; filename="sessions-')
+    assert pdf.headers["content-type"] == "application/pdf" and pdf.content.startswith(b"%PDF")
+    assert bad.status_code == 422

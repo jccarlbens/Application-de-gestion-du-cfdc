@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, corrections, deletions, documents, health, history, overview, participants, password, session_slots, training_requests, training_sessions, trainings, users
+from app.api.v1 import auth, corrections, deletions, documents, exports, health, history, overview, participants, password, session_slots, training_requests, training_sessions, trainings, users
 
 router = APIRouter()
 
@@ -13,6 +13,8 @@ router.include_router(auth.router)
 router.include_router(trainings.router)
 router.include_router(documents.router)
 router.include_router(training_requests.router)
+# Avant les sessions : « /training-sessions/export » n'est pas un identifiant.
+router.include_router(exports.router)
 router.include_router(training_sessions.router)
 router.include_router(session_slots.router)
 router.include_router(participants.router)
