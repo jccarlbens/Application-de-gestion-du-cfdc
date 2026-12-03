@@ -162,11 +162,14 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const admin = isAdmin(viewer.roles)
   const planner = canPlanSession(viewer.roles)
   const canReschedule = planner && (s.status === 'planned' || (s.status === 'finished' && admin))
-  const created = (location.state as { created?: boolean } | null)?.created
+  const state = location.state as { created?: boolean; back?: string } | null
+  const created = state?.created
+  // Venue de la liste de recherche (US-028) : le lien y ramène, filtres compris.
+  const back = state?.back?.startsWith('/sessions?') ? state.back : '/sessions'
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link to="/sessions" className="text-brand-700 underline">Sessions</Link>
+        <Link to={back} className="text-brand-700 underline">Sessions</Link>
       </p>
       {created && mode === 'view' && (
         <p role="status" className="mb-4 rounded-md bg-brand-50 px-3 py-2 font-medium text-brand-900">Session planifiée.</p>

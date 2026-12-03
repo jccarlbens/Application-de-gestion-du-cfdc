@@ -48,7 +48,7 @@ class FakeDal:
     def list(self, training_id=None, request_id=None, period=None, domain_id=None):
         rows = [r for r in self.rows.values() if (training_id is None or r.training_id == training_id) and (request_id is None or r.request_id == request_id)]
         if period is not None:
-            rows = [r for r in rows if r.starts_on <= period[1] and r.ends_on >= period[0]]
+            rows = [r for r in rows if (period[1] is None or r.starts_on <= period[1]) and (period[0] is None or r.ends_on >= period[0])]
         return sorted(rows, key=lambda r: r.starts_on)
 
     def get(self, session_id):
@@ -225,3 +225,12 @@ def test_the_calendar_reads_a_period_and_filters_deduced_statuses(bll) -> None:
         bll.list(actor(Role.SECRETARY), statuses={"perdue"})
     with pytest.raises(InvalidInputError, match="période"):
         bll.list(actor(Role.SECRETARY), period=(date(2026, 11, 30), date(2026, 11, 1)))
+
+
+def test_the_search_accepts_a_period_open_on_one_side(bll) -> None:
+    october = _plan(bll, start=date(2026, 10, 5), end=date(2026, 10, 6))
+    december = _plan(bll, start=date(2026, 12, 2), end=date(2026, 12, 3))
+    since = bll.list(actor(Role.SECRETARY), period=(date(2026, 11, 1), None))
+    until = bll.list(actor(Role.SECRETARY), period=(None, date(2026, 11, 1)))
+    assert [s.id for s in since] == [december.id]
+    assert [s.id for s in until] == [october.id]

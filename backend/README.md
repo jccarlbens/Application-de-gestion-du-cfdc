@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-03T15:56:04Z
+updated: 2026-12-03T16:16:27Z
 ---
 
 # backend — API de l'application CUFDC
@@ -82,7 +82,7 @@ Copiez `.env.example` en `.env`.
 | `POST /api/v1/training-requests` | Enregistre une demande, « en attente » (secrétaire, coordonnateur, chef de service, administrateur) |
 | `PUT /api/v1/training-requests/{id}` | Ajuste une demande, tous les champs sauf le statut (secrétaire, coordonnateur, administrateur) |
 | `POST /api/v1/training-requests/{id}/decision` | Valide ou refuse (motif obligatoire) une demande en attente (coordonnateur, administrateur) ; corrige une décision prise (administrateur) |
-| `GET /api/v1/training-sessions`, `GET /api/v1/training-sessions/{id}` | Les sessions, à venir d'abord ; statut `planned`, `finished` (déduit) ou `cancelled`. Filtres du calendrier (US-017) : `from` et `to` (les sessions qui touchent la période, même à cheval), `domain_id`, `status` (répétable) (tous sauf le formateur) |
+| `GET /api/v1/training-sessions`, `GET /api/v1/training-sessions/{id}` | Les sessions, à venir d'abord ; statut `planned`, `finished` (déduit) ou `cancelled`. Filtres du calendrier (US-017) et de la recherche (US-028) : `from` et `to` (les sessions qui touchent la période, même à cheval ; une borne seule laisse l'autre côté ouvert), `training_id`, `domain_id`, `status` (répétable). Chaque session porte `enrolled`, ses inscrits non retirés (tous sauf le formateur) |
 | `GET /api/v1/trainings/{id}/sessions`, `GET /api/v1/training-requests/{id}/sessions` | Les sessions d'une formation, d'une demande |
 | `POST /api/v1/training-sessions` | Planifie une session, depuis une formation ou une demande **validée** (coordonnateur, administrateur) |
 | `PUT /api/v1/training-sessions/{id}/dates`, `POST /api/v1/training-sessions/{id}/cancel` | Reporte (pas une session terminée, sauf l'administrateur), annule avec motif (coordonnateur, administrateur) |

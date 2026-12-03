@@ -16,6 +16,7 @@ type Dto = {
   domain_id?: string | null
   domain_name?: string | null
   request_expected_participants?: number | null
+  enrolled?: number
   deleted_at?: string | null
   deletion_reason?: string | null
 }
@@ -35,6 +36,7 @@ const toSession = (d: Dto): TrainingSession => ({
   domainId: d.domain_id ?? null,
   domainName: d.domain_name ?? null,
   requestExpectedParticipants: d.request_expected_participants ?? null,
+  enrolled: d.enrolled ?? 0,
   deletedAt: d.deleted_at ?? null,
   deletionReason: d.deletion_reason ?? null,
 })
@@ -86,6 +88,11 @@ export async function fetchCalendarSessions(from: string, to: string, domainId: 
   if (domainId) query.set('domain_id', domainId)
   for (const status of statuses) query.append('status', status)
   return (await apiGet<Dto[]>(`/training-sessions?${query.toString()}`)).map(toSession)
+}
+
+/** La recherche de sessions (US-028), avec la requête de `searchQuery`. */
+export async function searchTrainingSessions(query: string): Promise<TrainingSession[]> {
+  return (await apiGet<Dto[]>(`/training-sessions${query ? `?${query}` : ''}`)).map(toSession)
 }
 
 /** Une session du formateur connecté, ses créneaux à lui et les seuls noms

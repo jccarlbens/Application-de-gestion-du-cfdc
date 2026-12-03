@@ -9,6 +9,7 @@ import {
   SessionList,
   fetchCalendarSessions,
   formatDayLong,
+  isListView,
   monthBounds,
   monthGrid,
   monthLabel,
@@ -20,10 +21,12 @@ import {
   type StatusFilter,
   type TrainingSession,
 } from '../../../entities/training-session'
-import { canPlanSession, canSeeCatalogue, type Viewer } from '../../../entities/viewer'
+import { canSeeCatalogue, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
+import { SessionSearchView } from './SessionSearchView'
+import { SessionsHeader } from './SessionsHeader'
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
 
@@ -118,14 +121,7 @@ function Calendar({ viewer }: { viewer: Viewer }) {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold text-brand-900">Sessions et calendrier</h1>
-        {canPlanSession(viewer.roles) && (
-          <Link to="/sessions/nouvelle" className="rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">
-            Planifier une session
-          </Link>
-        )}
-      </div>
+      <SessionsHeader viewer={viewer} view="calendar" />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => goTo(shiftMonth(month, -1))} className="rounded-md border border-brand-100 px-3 py-1.5 text-sm text-brand-900 hover:border-brand-600">
@@ -231,13 +227,19 @@ function Calendar({ viewer }: { viewer: Viewer }) {
   )
 }
 
+/** Le calendrier, ou la liste de recherche (US-028) si l'adresse dit `vue=liste`. */
+function SessionsView({ viewer }: { viewer: Viewer }) {
+  const [params] = useSearchParams()
+  return isListView(params) ? <SessionSearchView viewer={viewer} /> : <Calendar viewer={viewer} />
+}
+
 export function SessionsPage() {
   return (
     <AppShell>
       {(viewer) =>
         canSeeCatalogue(viewer.roles) ? (
           <div className="max-w-5xl">
-            <Calendar viewer={viewer} />
+            <SessionsView viewer={viewer} />
           </div>
         ) : (
           <AccessDenied />

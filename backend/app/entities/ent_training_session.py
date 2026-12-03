@@ -36,6 +36,8 @@ class EntTrainingSession:
     domain_name: str | None = None
     # Le nombre de participants prévu par sa demande, s'il y en a une (US-018).
     request_expected_participants: int | None = None
+    # Les inscrits non retirés, participant non supprimé (US-028).
+    enrolled: int = 0
 
     def is_finished(self, today: date) -> bool:
         return self.status is SessionStatus.PLANNED and self.ends_on < today

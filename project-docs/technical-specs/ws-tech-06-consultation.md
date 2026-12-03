@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T15:56:04Z
+updated: 2026-12-03T16:16:27Z
 ---
 
 # WS-06 — Consultation : implémentation
 
 **Répond à :** comment la vue d'ensemble est-elle calculée et servie ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027. La recherche (US-028) et les exports (US-029, US-030) s'ajouteront ici.
+> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028. Les exports (US-029, US-030) s'ajouteront ici.
 
 **Comportement :** `functional-specs/ws-func-06-consultation.md`.
 
@@ -47,3 +47,29 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 - `tests/unit/test_bll_overview.py` : les rôles, la période par défaut, le refus, les 30 jours.
 - `tests/unit/test_route_permissions.py` : la route et ses quatre rôles.
 - Frontend : `tests/pure/overviewPeriod.test.ts`, `tests/rendered/overview.test.tsx`.
+
+## La recherche des sessions (US-028)
+
+**Aucune nouvelle route :** `GET /api/v1/training-sessions` (WS-03) gagne le filtre `training_id` et accepte une borne seule.
+
+### Backend
+
+- `app/dal/dal_training_session.py` :
+  - `_enrolled()` : une sous-requête corrélée (inscriptions non retirées, participant non supprimé) ajoutée à `_select()`, donc à **toutes** les lectures de sessions ; `EnrollmentModel` y est importé dans la fonction, parce que `dal_participant` importe déjà ce module ;
+  - `list(period=(from, to))` : chaque borne peut être `None`.
+- `app/bll/bll_training_session.py` : le refus d'un début après la fin ne s'applique qu'avec les deux bornes.
+- `EntTrainingSession.enrolled` et `TrainingSessionResponse.enrolled` (0 par défaut).
+- `app/api/v1/training_sessions.py` : `period = (from, to) if from or to` ; avant US-028, une borne seule était ignorée sans un mot.
+
+### Frontend
+
+- `entities/training-session/model/search.ts` : `SessionSearch`, `searchFromParams` / `searchToParams` (l'adresse), `searchQuery` (la requête de l'API), `searchError`, `isListView` ; `api/trainingSessions.ts` : `searchTrainingSessions(query)`.
+- `pages/sessions/ui/SessionsHeader.tsx` (le titre, « Calendrier / Liste », « Planifier une session »), `SessionSearchView.tsx` (la vue « Liste ») ; `SessionsPage` choisit la vue d'après `vue=liste`.
+- **Le retour depuis une session :** les liens de la liste passent `state.back` (l'adresse de la recherche) ; `pages/session` le reprend pour son lien « Sessions », seulement s'il commence par `/sessions?`.
+- Un changement de filtre remplace l'entrée d'historique (`replace`) : le retour du navigateur saute les étapes de la recherche.
+
+### Tests
+
+- `tests/integration/test_session_search.py` (formation, bornes seules, à cheval, inscrits) ; `tests/integration/world.py` : les fiches posées directement en base, partagées avec `test_overview.py`.
+- `tests/unit/test_bll_training_session.py` (borne seule), `tests/unit/test_session_search_route.py` (la route transmet formation et borne seule).
+- Frontend : `tests/pure/sessionSearch.test.ts`, `tests/rendered/sessionSearch.test.tsx` ; `renderApp` accepte désormais une entrée avec `state`.

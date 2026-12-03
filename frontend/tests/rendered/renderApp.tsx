@@ -21,7 +21,11 @@ function LoginSpy() {
 /** Rend une page à une adresse, avec de fausses réponses de l'API par chemin. */
 export function renderApp(
   page: ReactNode,
-  { at = '/', path = '/', responses }: { at?: string; path?: string; responses: Record<string, (init?: RequestInit) => Response> },
+  { at = '/', path = '/', responses }: {
+    at?: string | { pathname: string; search?: string; state?: unknown }
+    path?: string
+    responses: Record<string, (init?: RequestInit) => Response>
+  },
 ) {
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
     // Le chemin le plus long qui convient : « /history/trainings/t-1 » ne doit

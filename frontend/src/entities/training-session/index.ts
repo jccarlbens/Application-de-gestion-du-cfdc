@@ -7,6 +7,7 @@ export {
   planTrainingSession,
   rescheduleTrainingSession,
   restoreTrainingSession,
+  searchTrainingSessions,
   type MySession,
   type SessionPlan,
   type SessionScope,
@@ -51,3 +52,12 @@ export {
   type MonthKey,
   type StatusFilter,
 } from './model/calendar'
+export {
+  EMPTY_SEARCH,
+  isListView,
+  searchError,
+  searchFromParams,
+  searchQuery,
+  searchToParams,
+  type SessionSearch,
+} from './model/search'

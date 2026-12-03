@@ -62,15 +62,16 @@ class BllTrainingSession:
         actor: EntActor,
         training_id: UUID | None = None,
         request_id: UUID | None = None,
-        period: tuple[date, date] | None = None,
+        period: tuple[date | None, date | None] | None = None,
         domain_id: UUID | None = None,
         statuses: set[str] | None = None,
     ) -> list[EntTrainingSession]:
         """À venir d'abord (les plus proches en tête), puis les passées, les plus
         récentes en tête (US-015, décision 7A). Le calendrier (US-017) passe une
-        période, un domaine et des statuts (« terminée » se déduit ici)."""
+        période, un domaine et des statuts (« terminée » se déduit ici) ; la
+        recherche (US-028), une formation et une période ouverte d'un côté."""
         self._require(actor, READERS, "Votre rôle ne permet pas de voir les sessions.")
-        if period is not None and period[1] < period[0]:
+        if period is not None and None not in period and period[1] < period[0]:
             raise InvalidInputError("La fin de la période ne peut pas précéder son début.")
         if statuses and not statuses <= {"planned", "finished", "cancelled"}:
             raise InvalidInputError("Ce statut n'existe pas.")
