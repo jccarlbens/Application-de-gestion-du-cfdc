@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-03T15:14:23Z
+updated: 2026-12-03T15:19:03Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -154,3 +154,19 @@ Ce qui manque encore à l'accès pour passer en production. *Prévu le 2026-11-1
 | US-024 | Renvoyer vers la connexion après le premier mot de passe | ✅ Terminé | [US-024.md](epic-007-pre-production-security/US-024.md) |
 | US-025 | Prévenir puis annoncer le blocage du compte | ✅ Terminé | [US-025.md](epic-007-pre-production-security/US-025.md) |
 | US-026 | Email à chaque connexion, sans double authentification | ✅ Terminé | [US-026.md](epic-007-pre-production-security/US-026.md) |
+
+---
+
+## Epic 6 — Vue d'ensemble, recherche et export
+
+**Dossier :** `epic-006-overview-search-export/`
+**Workstream :** WS-06 Consultation
+**Milestone GitHub :** « Epic 6 — Vue d'ensemble, recherche et export »
+**Statut :** ⏳ Pas démarré — créé le 2026-12-03, après la clôture de l'Epic 7 ; le dernier Epic de la V1
+
+La vue d'ensemble de l'unité, la recherche (par formation et par période ; un participant se retrouve déjà par son nom ou son numéro depuis l'Epic 4) et l'export Excel et PDF (`PRD.md` §6 « Consultation », §10). **Objectif :** retrouver l'historique d'une formation ou d'un participant en moins de 2 minutes, et sortir un bilan pour la direction. Comportement et implémentation, à écrire : `functional-specs/ws-func-06-*.md` et `technical-specs/ws-tech-06-*.md`.
+
+**Affinage :** à faire, dans `epic-006-overview-search-export/epic-006-refinement.md`.
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
