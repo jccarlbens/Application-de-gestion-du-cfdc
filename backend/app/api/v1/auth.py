@@ -1,17 +1,38 @@
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 
 from app.api.v1.dto.dto_auth import LoginRequest, MeResponse
 from app.api.v1.security import ANY_ROLE, SESSION_COOKIE, get_bll_auth, public_route, require_roles
 from app.bll.bll_auth import BllAuth
+from app.bll.bll_login_notice import BllLoginNotice
 from app.core.config import settings
 from app.entities.ent_user import EntActor
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def get_bll_login_notice() -> BllLoginNotice:
+    return BllLoginNotice()
+
+
 @router.post("/login", response_model=MeResponse, dependencies=[Depends(public_route)])
-def login(body: LoginRequest, response: Response, bll: BllAuth = Depends(get_bll_auth)) -> MeResponse:
+def login(
+    body: LoginRequest,
+    request: Request,
+    response: Response,
+    background: BackgroundTasks,
+    bll: BllAuth = Depends(get_bll_auth),
+    notice: BllLoginNotice = Depends(get_bll_login_notice),
+) -> MeResponse:
     result = bll.login(body.badge, body.password)
+    # L'email de connexion part après la réponse : la connexion n'attend pas
+    # le serveur SMTP, et un échec d'envoi ne l'empêche pas (US-026).
+    background.add_task(
+        notice.send,
+        result.user,
+        result.logged_in_at,
+        request.client.host if request.client else None,
+        request.headers.get("user-agent"),
+    )
     # Pas de durée sur le cookie : c'est le serveur qui décide de l'expiration
     # (15 minutes sans activité), et le cookie disparaît à la fermeture du navigateur.
     response.set_cookie(

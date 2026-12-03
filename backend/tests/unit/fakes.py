@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 from app.core.exceptions import DuplicateBadgeError, DuplicateEmailError, EmailDeliveryError, UserNotFoundError
 from app.entities.ent_auth import EntLoginRecord, LoginOutcome
-from app.entities.ent_user import EntActor, EntNewUser, EntUser, Role, TwoFactorChannel
+from app.entities.ent_user import EntActor, EntNewUser, EntUser, Role
 
 
 class FakeEmail:
@@ -42,7 +42,6 @@ class FakeDalUser:
             email=new_user.email,
             phone=new_user.phone,
             roles=new_user.roles,
-            two_factor_channel=TwoFactorChannel.EMAIL,
             is_active=True,
             is_blocked=False,
             has_password=False,
@@ -102,7 +101,7 @@ class FakeDalUser:
     def add_user_with_password(self, badge: str, password_hash: str, roles=(Role.SECRETARY,)) -> EntUser:
         user = EntUser(
             id=uuid.uuid4(), badge=badge, first_name="Marie", last_name="Joseph", email=f"{badge}@example.test",
-            phone=None, roles=frozenset(roles), two_factor_channel=TwoFactorChannel.EMAIL, is_active=True,
+            phone=None, roles=frozenset(roles), is_active=True,
             is_blocked=False, has_password=True, created_at=datetime.now(UTC),
         )
         self.users[user.id] = user

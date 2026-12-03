@@ -1,9 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.api.v1.auth import get_bll_login_notice
 from app.api.v1.security import SESSION_COOKIE, get_bll_auth
 from app.api.v1.users import get_bll_user
 from app.bll.bll_auth import BllAuth
+from app.bll.bll_login_notice import BllLoginNotice
 from app.bll.bll_password import hash_password
 from app.bll.bll_user import BllUser
 from app.core.config import settings
@@ -15,12 +17,18 @@ PASSWORD = "formation2026"
 
 
 @pytest.fixture
-def world():
+def notices():
+    return FakeEmail()
+
+
+@pytest.fixture
+def world(notices):
     users, auth = FakeDalUser(), FakeDalAuth()
     users.auth = auth
     admin = users.add_user_with_password("A01-01", hash_password(PASSWORD), roles=(Role.IT_ADMIN,))
     app.dependency_overrides[get_bll_auth] = lambda: BllAuth(dal_user=users, dal_auth=auth)
     app.dependency_overrides[get_bll_user] = lambda: BllUser(dal=users, email=FakeEmail())
+    app.dependency_overrides[get_bll_login_notice] = lambda: BllLoginNotice(email=notices)
     yield TestClient(app), users, admin
     app.dependency_overrides.clear()
 
@@ -37,6 +45,37 @@ def test_login_sets_a_protected_session_cookie(world, monkeypatch) -> None:
     for attribute in ("HttpOnly", "Secure", "SameSite=strict", "Path=/"):
         assert attribute in cookie
     assert "Max-Age" not in cookie and "expires" not in cookie.lower()
+
+
+def test_a_successful_login_sends_the_login_email(world, notices) -> None:
+    client, *_ = world
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"badge": "A01-01", "password": PASSWORD},
+        headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0"},
+    )
+    assert response.status_code == 200
+    assert [m["subject"] for m in notices.sent] == ["CUFDC — Nouvelle connexion à votre compte"]
+    body = notices.sent[0]["body"]
+    assert "Navigateur : Firefox sur Linux" in body
+    assert "Adresse IP : testclient" in body  # l'hôte que TestClient annonce
+
+
+def test_a_refused_login_sends_no_email(world, notices) -> None:
+    client, users, admin = world
+    client.post("/api/v1/auth/login", json={"badge": "A01-01", "password": "mauvais-mot-2"})
+    client.post("/api/v1/auth/login", json={"badge": "Z99-99", "password": PASSWORD})
+    users.block(admin.id, None)
+    client.post("/api/v1/auth/login", json={"badge": "A01-01", "password": PASSWORD})
+    assert notices.sent == []
+
+
+def test_the_login_succeeds_even_when_the_email_cannot_leave(world) -> None:
+    client, *_ = world
+    app.dependency_overrides[get_bll_login_notice] = lambda: BllLoginNotice(email=FakeEmail(fails=True))
+    response = client.post("/api/v1/auth/login", json={"badge": "A01-01", "password": PASSWORD})
+    assert response.status_code == 200
+    assert client.get("/api/v1/auth/me").status_code == 200
 
 
 def test_wrong_credentials_are_401_with_the_generic_message(world) -> None:

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T13:34:01Z
+updated: 2026-12-03T13:55:13Z
 ---
 
 # WS-01 — Comptes et accès : implémentation
@@ -27,14 +27,14 @@ updated: 2026-12-03T13:34:01Z
 
 | Table | Contenu | Journal |
 |---|---|---|
-| `users` | `badge` (6 caractères, unique), `first_name`, `last_name`, `email` (unique), `phone`, canal de double authentification, `is_active`, `is_blocked`, `password_hash` (Argon2id, nul tant que non choisi), `failures_counted_since` | journalisée ; `password_hash` est **secret** |
+| `users` | `badge` (6 caractères, unique), `first_name`, `last_name`, `email` (unique), `phone` (facultatif ; ne sert à aucun envoi), `is_active`, `is_blocked`, `password_hash` (Argon2id, nul tant que non choisi), `failures_counted_since` | journalisée ; `password_hash` est **secret** |
 | `user_roles` | une ligne par rôle (`user_id`, `role`), unique par compte | journalisée **sous le compte** |
 | `password_tokens` | **empreinte SHA-256** du jeton de lien, expiration, date d'usage | exemptée |
 | `login_attempts` | heure, badge saisi, compte s'il existe, réussite, motif ; **jamais le mot de passe** | exemptée |
 | `auth_sessions` | **empreinte** du jeton du cookie, dernière activité, expiration, fermeture | exemptée |
 
 - **Rôles :** les valeurs en base sont `secretary`, `coordinator`, `service_head`, `trainer`, `it_admin` et `direction` (`Role`, `app/entities/ent_user.py`).
-- **Migrations :** `79d719cfde12` (comptes), `bb45920184ad` (journal), `8ec5285434bc` (connexion).
+- **Migrations :** `79d719cfde12` (comptes), `bb45920184ad` (journal), `8ec5285434bc` (connexion), `7a0486945ad9` (retrait de `two_factor_channel`, jamais utilisée, US-026 ; le retour arrière la recrée à `email`).
 
 ## Règles dans la BLL
 
@@ -94,6 +94,12 @@ updated: 2026-12-03T13:34:01Z
 - Sur le serveur de test, ils partent par Brevo, avec les identifiants saisis dans Render, jamais dans le dépôt.
 - **Sur Render, le port est 2525.** Depuis septembre 2025, l'offre gratuite de Render bloque l'envoi par les ports 25, 465 et 587 ; Brevo accepte aussi 2525. Constaté le 2026-11-23 : c'était le premier email envoyé par le serveur de test lui-même, puisque jusque-là les commandes partaient du poste de l'administrateur.
 - Certains réseaux filtrent les ports SMTP (587, 2525) : une connexion qui s'ouvre puis ne répond plus vient du réseau, pas du code.
+
+### L'email de connexion (US-026)
+
+- **`app/bll/bll_login_notice.py`** : `describe_browser` (nom simple tiré du `User-Agent`, par expressions régulières, dans un ordre qui compte : Edge et Opera avant Chrome, Chrome avant Safari ; Android avant Linux, iOS avant macOS), `format_local_moment` (fuseau `LOCAL_TIMEZONE`, jours et mois écrits en français sans dépendre de la locale du système), `BllLoginNotice.send`, qui **ne lève jamais** : toute erreur est journalisée (`login_notice_failed`, avec l'identifiant du compte, jamais l'adresse ni le badge).
+- **La route `POST /auth/login`** ajoute l'envoi en `BackgroundTasks` après une connexion réussie : il part après la réponse. `BllAuth.login` renvoie l'heure de la connexion (`LoginResult.logged_in_at`). La dépendance `get_bll_login_notice` se remplace dans les tests.
+- **L'adresse IP** est `request.client.host`, que uvicorn tire de `X-Forwarded-For` (`--proxy-headers --forwarded-allow-ips='*'`, `backend/Dockerfile`), posé par Nginx. Avec tous les relais acceptés, c'est la valeur la plus à gauche, que le poste peut écrire lui-même : **elle informe, elle ne prouve rien**. Sans proxy, en local, on voit `127.0.0.1`.
 
 ## Commandes
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T13:34:01Z
+updated: 2026-12-03T13:55:13Z
 ---
 
 # WS-01 — Comptes et accès : comportement
@@ -46,7 +46,13 @@ Réservé à l'administrateur et au coordonnateur.
 
 ## La connexion
 
-- **On se connecte avec son numéro de badge et son mot de passe.**
+- **On se connecte avec son numéro de badge et son mot de passe**, sans code à saisir : la double authentification a été abandonnée le 2026-12-03 (US-026).
+- **À chaque connexion réussie, un email prévient le titulaire** (US-026) :
+  - objet « CUFDC — Nouvelle connexion à votre compte » ;
+  - « Bonjour Marie, une connexion à votre compte (badge B07-42) a eu lieu le jeudi 3 décembre 2026 à 9 h 42. Navigateur : Chrome sur Windows. Adresse IP : 10.0.3.15. Si ce n'est pas vous, contactez l'administrateur informatique. » L'heure est celle de l'AAN ; un navigateur non reconnu s'appelle « navigateur inconnu » ;
+  - **il ne retarde ni n'empêche la connexion** : s'il ne part pas, l'échec est noté dans les journaux du serveur ;
+  - aucun email pour une connexion refusée ;
+  - l'adresse IP et le navigateur ne sont conservés nulle part ailleurs que dans l'email.
 - **Des identifiants faux** affichent toujours « Numéro de badge ou mot de passe incorrect. », sans dire lequel des deux est faux. Un numéro de badge inconnu prend le même temps de réponse qu'un mot de passe faux.
 - **Un compte bloqué ou désactivé** n'est annoncé comme tel qu'à la personne qui a donné le bon mot de passe.
 - **Blocage :** au **5e échec consécutif**, le compte est bloqué.

@@ -19,7 +19,7 @@ from app.dal.dal_audit import AuditPolicy
 from app.dal.dal_auth import close_user_sessions
 from app.dal.database import Base, SessionLocal
 from app.entities.ent_auth import EntLoginRecord
-from app.entities.ent_user import EntNewUser, EntUser, Role, TwoFactorChannel
+from app.entities.ent_user import EntNewUser, EntUser, Role
 
 
 class UserModel(Base):
@@ -32,7 +32,6 @@ class UserModel(Base):
     last_name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(254), unique=True)
     phone: Mapped[str | None] = mapped_column(String(30))
-    two_factor_channel: Mapped[str] = mapped_column(String(10), default=TwoFactorChannel.EMAIL.value)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     is_blocked: Mapped[bool] = mapped_column(Boolean, default=False)
     password_hash: Mapped[str | None] = mapped_column(String(255))
@@ -82,7 +81,6 @@ def _to_entity(model: UserModel) -> EntUser:
         email=model.email,
         phone=model.phone,
         roles=frozenset(Role(r.role) for r in model.roles),
-        two_factor_channel=TwoFactorChannel(model.two_factor_channel),
         is_active=model.is_active,
         is_blocked=model.is_blocked,
         has_password=model.password_hash is not None,

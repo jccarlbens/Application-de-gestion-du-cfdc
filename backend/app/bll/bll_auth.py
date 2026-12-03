@@ -36,6 +36,7 @@ def _hash_token(token: str) -> str:
 class LoginResult:
     token: str
     user: EntUser
+    logged_in_at: datetime
 
 
 class BllAuth:
@@ -83,7 +84,7 @@ class BllAuth:
         token = secrets.token_urlsafe(32)
         self._auth.open_session(user.id, _hash_token(token), now, self._expiry(now))
         self._auth.record_attempt(badge, user.id, LoginOutcome.SUCCESS, now)
-        return LoginResult(token=token, user=user)
+        return LoginResult(token=token, user=user, logged_in_at=now)
 
     def authenticate(self, token: str | None) -> EntActor:
         """L'utilisateur d'un cookie de session ; prolonge la session."""
