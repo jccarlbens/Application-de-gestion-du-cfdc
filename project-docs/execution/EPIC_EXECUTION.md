@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-03T15:14:23Z
+updated: 2026-12-03T15:28:40Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -154,3 +154,25 @@ Ce qui manque encore à l'accès pour passer en production. *Prévu le 2026-11-1
 | US-024 | Renvoyer vers la connexion après le premier mot de passe | ✅ Terminé | [US-024.md](epic-007-pre-production-security/US-024.md) |
 | US-025 | Prévenir puis annoncer le blocage du compte | ✅ Terminé | [US-025.md](epic-007-pre-production-security/US-025.md) |
 | US-026 | Email à chaque connexion, sans double authentification | ✅ Terminé | [US-026.md](epic-007-pre-production-security/US-026.md) |
+
+---
+
+## Epic 6 — Vue d'ensemble, recherche et export
+
+**Dossier :** `epic-006-overview-search-export/`
+**Workstream :** WS-06 Consultation
+**Milestone GitHub :** « Epic 6 — Vue d'ensemble, recherche et export »
+**Statut :** 🟡 En cours — affiné le 2026-12-03 ; le dernier Epic de la V1
+
+La vue d'ensemble de l'unité, la recherche (par formation et par période ; un participant se retrouve déjà par son nom ou son numéro depuis l'Epic 4) et l'export Excel et PDF (`PRD.md` §6 « Consultation », §10). **Objectif :** retrouver l'historique d'une formation ou d'un participant en moins de 2 minutes, et sortir un bilan pour la direction. Comportement et implémentation, à écrire : `functional-specs/ws-func-06-*.md` et `technical-specs/ws-tech-06-*.md`.
+
+**Affinage :** [epic-006-refinement.md](epic-006-overview-search-export/epic-006-refinement.md), du 2026-12-03 : questions tranchées, lot de user stories validé.
+
+**Ordre de construction :** US-027 et US-028 en parallèle ; puis US-029 ; US-030 en dernier.
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| US-027 | Voir la vue d'ensemble de l'unité | 🔲 À faire | [US-027.md](epic-006-overview-search-export/US-027.md) |
+| US-028 | Rechercher les sessions par formation et par période | 🔲 À faire | [US-028.md](epic-006-overview-search-export/US-028.md) |
+| US-029 | Exporter une liste en Excel ou en PDF | 🔲 À faire | [US-029.md](epic-006-overview-search-export/US-029.md) |
+| US-030 | Exporter le bilan de la vue d'ensemble | 🔲 À faire | [US-030.md](epic-006-overview-search-export/US-030.md) |
