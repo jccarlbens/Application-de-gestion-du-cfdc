@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-11-30T15:58:03Z
+updated: 2026-12-03T13:10:34Z
 ---
 
 # WS-03 — Demandes et planification : comportement
@@ -28,7 +28,7 @@ updated: 2026-11-30T15:58:03Z
 
 ## Demandes de formation
 
-Attention à l'homonyme : une **demande de formation** n'est pas une demande de correction (Epic 5).
+Attention à l'homonyme : une **demande de formation** n'est pas une demande de correction (`ws-func-05-traceability.md`).
 
 - **Elle s'enregistre dès sa réception**, au statut **en attente**. Champs :
   - **service demandeur**, en texte libre (150 caractères), avec une case **interne à l'AAN / entreprise externe** : la liste des services n'a pas encore été fournie ;

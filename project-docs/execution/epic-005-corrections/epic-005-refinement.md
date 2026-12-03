@@ -1,15 +1,15 @@
 ---
 created: 2026-12-02T00:00:00Z
-updated: 2026-12-02T15:50:26Z
+updated: 2026-12-03T13:10:34Z
 ---
 
 # Affinage de l'Epic 005 — Demandes de correction
 
-**Statut :** 🟡 Ouvert — affinage confirmé le 2026-12-02 ; user stories US-021 à US-023 créées.
+**Statut :** ✅ Clos le 2026-12-02 avec l'Epic ([epic-005-closeout.md](epic-005-closeout.md)). Ce fichier reste comme l'histoire de l'affinage ; **ses règles ont déménagé** (voir la fin).
 **Workstream :** WS-05 Corrections et traçabilité.
 **Milestone GitHub :** « Epic 5 — Demandes de correction »
 
-> Tant que l'Epic est ouvert, **ses règles vivent ici**. À la clôture, chacune part vers le document qui possède les règles de son genre.
+> Tant que l'Epic était ouvert, ses règles vivaient ici. Depuis la clôture, **ce fichier n'est plus la référence** : voir « Où sont allées les règles ».
 
 ## Périmètre
 
@@ -63,3 +63,21 @@ Attention à l'homonyme : une **demande de correction** n'est pas une **demande 
 | 3 | US-023 Supprimer une fiche | Suppression par l'administrateur (directe ou à la suite d'une demande) : la fiche est masquée, jamais effacée ; seulement sans dépendances ; listes et historique | US-022 pour le lien avec une demande |
 
 **Ordre de construction à deux :** US-021 d'abord ; puis US-022 et US-023 en parallèle (le lien entre une suppression et une demande se branche en dernier).
+
+## Où sont allées les règles
+
+*Clôture du 2026-12-02.*
+
+| Règle | Document qui la porte désormais |
+|---|---|
+| Q1 — l'administrateur corrige aussi directement | `PRD.md` §2 ; `AGENTS.md` § Conventions ; `functional-specs/ws-func-05-traceability.md` § Corriger |
+| Q2 — texte libre lié à la fiche, rien d'automatique, valider ou refuser | `SOLUTION_DESIGN.md` §6 ; `functional-specs/ws-func-05-traceability.md` § Corriger |
+| Q3 — les fiches visées ; le formateur : ses modules et ses sessions | `PRD.md` §5 ; `functional-specs/ws-func-05-traceability.md` § Corriger |
+| Q4 — supprimer masque, jamais n'efface ; dépendances qui bloquent ; restauration | `PRD.md` §5 et §6 ; `GLOSSARY.md` (Fiche supprimée) ; `SOLUTION_DESIGN.md` §6 ; `AGENTS.md` ; `functional-specs/ws-func-05-traceability.md` § Supprimer |
+| Q5 — « Mes demandes de correction », écran de l'administrateur | `PRD.md` §6 ; `functional-specs/ws-func-01-accounts-and-access.md` (menus) ; `functional-specs/ws-func-05-traceability.md` |
+| Q6 — pas de notification ; compteur sur l'accueil de l'administrateur | `functional-specs/ws-func-05-traceability.md` § Corriger |
+| Q7, Q8 — l'historique dit le fait ; le texte se lit par l'auteur, l'administrateur, le coordonnateur | `functional-specs/ws-func-05-traceability.md` ; `technical-specs/ws-tech-05-traceability.md` |
+| Q9 — annuler sa demande en attente | `PRD.md` §6 ; `functional-specs/ws-func-05-traceability.md` § Corriger |
+| E5-8 — `correction_requests` contre l'homonyme | `technical-specs/ws-tech-05-traceability.md` |
+| Décisions des user stories (US-021 à US-023), dont « seules les inscriptions actives bloquent un participant » | la paire WS-05 |
+

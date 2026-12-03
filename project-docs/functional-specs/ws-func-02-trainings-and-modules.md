@@ -1,6 +1,6 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-11-30T16:39:22Z
+updated: 2026-12-03T13:10:34Z
 ---
 
 # WS-02 — Formations et modules : comportement
@@ -23,7 +23,7 @@ updated: 2026-11-30T16:39:22Z
 | Ouvrir une version remplacée | — | — | — | — | ✅ | — |
 | « Mes modules » | — | — | — | ✅ | — | — |
 
-**Rien ne se supprime** : ni domaine, ni formation, ni module, ni document. En attendant les demandes de correction (Epic 5), **seul l'administrateur modifie** ce qui est déjà enregistré, et chaque modification est journalisée.
+**Rien ne s'efface** : ni domaine, ni formation, ni module, ni document. **Seul l'administrateur modifie** ce qui est déjà enregistré, directement ou à la suite d'une demande de correction ; il peut aussi **supprimer** une formation ou un module (masqués, jamais effacés) depuis l'Epic 5 (`ws-func-05-traceability.md`). Chaque modification est journalisée.
 
 Une personne qui a plusieurs rôles cumule leurs droits : par exemple, à la fois direction et formateur, elle voit le catalogue **et** « Mes modules ».
 
