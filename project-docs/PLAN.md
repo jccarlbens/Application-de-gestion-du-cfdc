@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T13:27:11Z
+updated: 2026-12-03T15:14:23Z
 ---
 
 # PLAN.md — CUFDC
@@ -30,7 +30,7 @@ updated: 2026-12-03T13:27:11Z
 | 3 | `epic-003-requests-and-sessions` — Epic 3 — Demandes et planification | WS-03 | Must | ✅ Terminé — clos le 2026-11-30, voir `execution/EPIC_EXECUTION.md` |
 | 4 | `epic-004-participants-and-tracking` — Epic 4 — Participants et suivi | WS-04 | Must | ✅ Terminé — clos le 2026-12-02, voir `execution/EPIC_EXECUTION.md` |
 | 5 | `epic-005-corrections` — Epic 5 — Demandes de correction | WS-05 | Must | ✅ Terminé — clos le 2026-12-02, voir `execution/EPIC_EXECUTION.md` |
-| 6 | `epic-007-pre-production-security` — Epic 7 — Sécurité avant la mise en service | WS-01 | Must | 🟡 En cours — avancé avant l'Epic 6 le 2026-12-03 |
+| 6 | `epic-007-pre-production-security` — Epic 7 — Sécurité avant la mise en service | WS-01 | Must | ✅ Terminé — clos le 2026-12-03 (avancé avant l'Epic 6), voir `execution/EPIC_EXECUTION.md` |
 | 7 | `epic-006-overview-search-export` | WS-06 | Must | ⏳ Pas démarré |
 
 **L'Epic 7 a été ajouté le 2026-11-17, à la clôture de l'Epic 1.** La double authentification par email (US-005), le mot de passe oublié (US-006) et le SMS (US-008) y sont reportés pour avancer sur le métier. Il devait venir en dernier ; **le 2026-12-03, l'utilisateur l'a avancé avant l'Epic 6**, et la double authentification y a été remplacée par un email à chaque connexion (`execution/epic-007-pre-production-security/epic-007-refinement.md`). Il doit être terminé avant la mise en service.
@@ -60,12 +60,12 @@ Repris de `PRD.md` §4, qui reste la source.
 > 2. Quel est le coût de s'être trompé sur quelque chose marqué indispensable et qui se révèle inutile ?
 > 3. Y a-t-il quelque chose marqué exclu dont on risque quand même de vous parler — et qui vaut d'être énoncé explicitement plutôt qu'abandonné en silence ?
 
-Il n'y a pas de MVP (`PRD.md` §11) : **toutes les capacités du PRD sont Must**, avec une exception.
+Il n'y a pas de MVP (`PRD.md` §11) : **toutes les capacités du PRD sont Must**.
 
 | Priorité | Contenu |
 |---|---|
-| **Must** | Toutes les capacités de `PRD.md` §6, la double authentification **par email** comprise |
-| **Should** | La double authentification **par SMS** (Digicel, Natcom). Elle dépend du budget et des opérateurs (`SOLUTION_DESIGN.md` §15, Q2) ; l'email seul suffit pour la mise en service |
+| **Must** | Toutes les capacités de `PRD.md` §6, dont l'email à chaque connexion et le mot de passe oublié |
+| **Abandonné** | La double authentification, par email (Must) et par SMS (Should), abandonnée le 2026-12-03 au profit d'un email à chaque connexion (Epic 7) |
 | **Won't (V1)** | Le mode hors ligne, une application mobile, les comptes et convocations des participants, les notes, évaluations, attestations et certificats, les notifications, les liens avec d'autres systèmes de l'AAN, l'accès depuis internet (`PRD.md` §13) |
 
 ## Détail par Epic
@@ -93,14 +93,13 @@ A livré les demandes de correction (demander, suivre, annuler ; valider ou refu
 ### `epic-006-overview-search-export` — Must
 Livre la vue d'ensemble de l'unité, la recherche (par formation et par période ; un participant se retrouve déjà par son nom ou son numéro depuis l'Epic 4) et l'export Excel et PDF. **Objectif :** retrouver l'historique d'une formation ou d'un participant en moins de 2 minutes, et sortir un bilan pour la direction.
 
-### `epic-007-pre-production-security` — Must — 🟡 en cours, avant l'Epic 6
-Livre le renvoi vers la connexion après le premier mot de passe (US-024), l'avertissement et l'annonce du blocage (US-025), un email à chaque connexion à la place de la double authentification, abandonnée le 2026-12-03 (US-026, qui remplace US-005 et US-008), et le mot de passe oublié (US-006). **Objectif :** l'accès est assez sûr pour recevoir les vraies données de l'AAN ; rien ne passe en production avant.
+### `epic-007-pre-production-security` — Must — ✅ clos le 2026-12-03
+A livré, avant l'Epic 6, le renvoi vers la connexion après le premier mot de passe (US-024), l'avertissement et l'annonce du blocage (US-025), un email à chaque connexion à la place de la double authentification, abandonnée le 2026-12-03 (US-026, qui remplace US-005 et US-008), et le mot de passe oublié (US-006) ; les badges ont tous la forme `B00-00`. Bilan : `execution/epic-007-pre-production-security/epic-007-closeout.md` ; comportement : `functional-specs/ws-func-01-accounts-and-access.md`.
 
 ## Prochaines étapes immédiates
 
-> 1. Construire l'Epic 7 : US-024 et US-026, puis US-025, puis US-006 (affinage : `execution/epic-007-pre-production-security/epic-007-refinement.md`).
-2. Puis créer et affiner l'Epic 6, vue d'ensemble, recherche et export (`epic-006-overview-search-export`, WS-06).
-3. Poser au service informatique de l'AAN les questions Q1 et Q3 de `SOLUTION_DESIGN.md` §15 (Docker, système des serveurs, sortie vers internet) : elles conditionnent la mise en service.
-4. Ne pas mettre en service avant la fin de l'Epic 7.
+> 1. Créer et affiner l'Epic 6, vue d'ensemble, recherche et export (`epic-006-overview-search-export`, WS-06), le dernier de la V1.
+2. Poser au service informatique de l'AAN les questions Q1 et Q3 de `SOLUTION_DESIGN.md` §15 (Docker, système des serveurs, sortie vers internet pour les emails) : elles conditionnent la mise en service.
+3. Avant la mise en service, lancer `rename-badges` sur la base de production si des badges y ont été créés avant la règle `B00-00` (`backend/README.md`).
 
 ---

@@ -1,11 +1,11 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T14:18:04Z
+updated: 2026-12-03T15:14:23Z
 ---
 
 # Affinage de l'Epic 007 — Sécurité avant la mise en service
 
-**Statut :** 🟡 Affiné le 2026-12-03 ; lot validé par l'utilisateur le même jour.
+**Statut :** ✅ Clos le 2026-12-03 avec l'Epic ; ses règles ont déménagé (voir la fin). Ce fichier reste comme l'histoire de l'affinage.
 **Workstream :** WS-01 Comptes et accès.
 **Milestone GitHub :** « Epic 7 — Sécurité avant la mise en service »
 
@@ -32,7 +32,7 @@ L'Epic 7 était placé en dernier. Le 2026-12-03, après la fusion de l'Epic 5, 
 | E7-2 | **Le blocage arrive au 5ᵉ échec**, mais `bll_auth.py` renvoie encore « badge ou mot de passe incorrect » à ce 5ᵉ essai ; « compte bloqué » ne paraît qu'à l'essai suivant | Résolu — D3 |
 | E7-3 | **L'envoi d'emails existe** (`dal_email.DalEmail`, Mailpit en local, Brevo sur le port 2525 sur Render) depuis US-002 (lien de premier mot de passe). Un échec lève `EmailDeliveryError` | Constat |
 | E7-4 | **`users.two_factor_channel`** et `TwoFactorChannel` existent depuis l'Epic 1 et ne servent à rien : la double authentification n'a jamais été construite | Résolu — D5 |
-| E7-5 | **La double authentification est décrite comme prévue** dans `PRD.md` (§6, §7, §9…), `NFR.md` (fiabilité, coûts des SMS, dépendances), `SOLUTION_DESIGN.md` (§2, §5, §7, §15 Q2), `GLOSSARY.md` et les specs WS-01. Tout cela devient faux | À corriger à la clôture |
+| E7-5 | **La double authentification est décrite comme prévue** dans `PRD.md` (§6, §7, §9…), `NFR.md` (fiabilité, coûts des SMS, dépendances), `SOLUTION_DESIGN.md` (§2, §5, §7, §15 Q2), `GLOSSARY.md` et les specs WS-01. Tout cela devient faux | Corrigé à la clôture (2026-12-03) |
 | E7-6 | **Le téléphone du compte** (`users.phone`, facultatif) n'avait d'autre usage prévu que le SMS | Q1 |
 | E7-7 | **Envoyer par SMTP prend du temps** (jusqu'à 15 s de délai) : l'email de connexion ne doit pas retarder la réponse | Décision technique : envoi après la réponse (`BackgroundTasks`) |
 
@@ -70,3 +70,26 @@ L'Epic 7 était placé en dernier. Le 2026-12-03, après la fusion de l'Epic 5, 
 **Ordre de construction à deux :** US-024 et US-026 en parallèle ; US-025 après US-026, dont elle reprend l'envoi non bloquant ; US-006 en dernier.
 
 **À la clôture :** corriger E7-5 dans tous les documents nommés ; ajouter à `NFR.md` § Risques le risque accepté par US-025 (les messages d'avertissement et de blocage révèlent qu'un badge existe).
+
+## Ajouté pendant l'Epic
+
+**Tous les badges AAN commencent par B** (demandé par l'utilisateur le 2026-12-03, livré avec US-006) : règle `B00-00` à la création ; les badges existants passent à cette forme par la commande `rename-badges` (tout ou rien en cas de doublon, `--map ANCIEN=NOUVEAU`, journal, email au titulaire).
+
+## Où sont allées les règles
+
+*Clôture du 2026-12-03.*
+
+| Règle | Document qui la porte désormais |
+|---|---|
+| D2 — après le premier mot de passe, la connexion avec le bandeau vert | `functional-specs/ws-func-01-accounts-and-access.md` § Les comptes ; `technical-specs/ws-tech-01-accounts-and-access.md` § Frontend |
+| D3 — avertissement à la 4e erreur, annonce du blocage dès la 5e | `functional-specs/ws-func-01-accounts-and-access.md` § La connexion ; `technical-specs/ws-tech-01-accounts-and-access.md` § Les emails de sécurité |
+| D4 — email à chaque connexion, non bloquant ; rien n'est conservé de l'IP et du navigateur | `PRD.md` §6 et §9 ; `SOLUTION_DESIGN.md` §7 ; `GLOSSARY.md` (Email de connexion) ; la paire WS-01 |
+| D5 — `two_factor_channel` retirée ; le journal garde les anciennes valeurs | `technical-specs/ws-tech-01-accounts-and-access.md` § Données |
+| Abandon de la double authentification et des SMS (D1, E7-5) | `PRD.md` §6, §9, §10, §12, §13 ; `NFR.md` § Fiabilité, Sécurité, Risques, Dépendances ; `SOLUTION_DESIGN.md` §2, §3, §5, §6, §7, §12, ADR 4, §15 Q2 et Q3 ; `GLOSSARY.md` ; `PLAN.md` § MoSCoW |
+| D6 — Epic 7 avant l'Epic 6 | `PLAN.md` § Vue d'ensemble |
+| Q1 — le téléphone du compte reste, sans aucun envoi | `technical-specs/ws-tech-01-accounts-and-access.md` § Données |
+| Q2 — email au blocage du compte | `PRD.md` §9 ; la paire WS-01 |
+| Risque accepté de US-025 (les messages révèlent qu'un badge existe) | `NFR.md` § Risques ; `functional-specs/ws-func-01-accounts-and-access.md` |
+| Risque accepté de la clôture (service d'emails en panne : plus de mot de passe oublié) | `NFR.md` § Fiabilité et § Risques |
+| US-006 — mot de passe oublié (1 heure, comptes actifs, un lien à la fois, 5 minutes, sessions fermées, email « changé ») | la paire WS-01 ; `backend/README.md` (variables) |
+| Badges `B00-00` et `rename-badges` | `PRD.md` §9 ; `GLOSSARY.md` (Badge AAN) ; `SOLUTION_DESIGN.md` §6 ; la paire WS-01 ; `backend/README.md` |
