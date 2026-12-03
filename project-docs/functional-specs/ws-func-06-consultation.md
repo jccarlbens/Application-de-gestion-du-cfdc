@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T20:08:43Z
+updated: 2026-12-03T20:24:23Z
 ---
 
 # WS-06 — Consultation : comportement
 
 **Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** (US-027) **la recherche des sessions** (US-028) et **les exports de listes** (US-029) ont été construits par l'Epic 6. Le bilan de la vue d'ensemble (US-030) s'ajoutera ici à sa livraison.
+> **Où commence cette spécification.** **La vue d'ensemble** (US-027), **la recherche des sessions** (US-028), **les exports de listes** (US-029) et **le bilan de la vue d'ensemble** (US-030) ont été construits par l'Epic 6.
 
 **Implémentation :** `technical-specs/ws-tech-06-consultation.md`.
 
@@ -78,3 +78,19 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 - **L'Excel :** une feuille ; le titre, l'en-tête et la ligne « Édité le … » au-dessus ; une ligne de titres en gras, avec un filtre automatique et figée au défilement ; les dates sont de vraies dates (`JJ/MM/AAAA`), le nombre d'inscrits un nombre.
 - **Les noms de fichiers**, sans accents ni espaces : `sessions-AAAA-MM-JJ` (date du jour), `participants-<formation>-<début de la session>`, `historique-<nom>-<prénom>`, en `.xlsx` ou `.pdf`.
 - **Un export n'écrit rien au journal**, comme toute lecture.
+
+## Exporter le bilan de la vue d'ensemble (US-030)
+
+**Où :** deux boutons « Excel » et « PDF », précédés de « Exporter : », au-dessus des chiffres de la vue d'ensemble. Ils donnent le bilan de la **période affichée**. **Qui :** les rôles qui voient la vue d'ensemble (coordonnateur, chef de service, administrateur, direction) ; le serveur refuse la secrétaire et le formateur.
+
+- **Le bilan reprend tout l'écran, dans son ordre et avec les mêmes chiffres :**
+  1. « Chiffres de la période » : Indicateur, Total, Internes, Externes. Les lignes : sessions tenues, personnes formées, inscriptions, demandes reçues, demandes en attente. Puis la note de définition.
+  2. « Par domaine » : Domaine, Sessions tenues, Personnes formées, Inscriptions, avec sa note.
+  3. « Demandes en attente au JJ/MM/AAAA ».
+  4. « Sessions en cours et à venir au JJ/MM/AAAA (30 jours) ».
+- **Les deux dernières sections sont celles du jour de l'édition**, quelle que soit la période, comme à l'écran. **Leur titre porte cette date**, pour qu'on ne les prenne pas pour celles de la période dans le bilan d'un trimestre passé.
+- La période est rappelée en tête : « Période : du JJ/MM/AAAA au JJ/MM/AAAA ». Un début après la fin est refusé ; les boutons ne s'affichent pas tant que la période est en erreur.
+- **Le PDF :** A4 **portrait**, avec l'en-tête « AAN — CUFDC », « Édité le … par … » et « Page N / M » des listes (US-029). Chaque section a son titre ; sans graphique ni logo.
+- **L'Excel :** **une feuille**, les sections à la suite. Chacune a son titre, sa ligne de titres en gras et sa note. Pas de filtre automatique : une feuille n'en a qu'un.
+- **Le nom du fichier :** `bilan-AAAA-MM-JJ-au-AAAA-MM-JJ.xlsx` ou `.pdf`, d'après les dates de la période.
+- Rien n'est écrit au journal.

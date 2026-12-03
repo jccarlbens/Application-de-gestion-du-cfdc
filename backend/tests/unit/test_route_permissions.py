@@ -127,6 +127,7 @@ EXPECTED = {
     ("GET", "/api/v1/training-sessions/{session_id}/enrollments/export"): CATALOGUE,
     ("GET", "/api/v1/participants/{participant_id}/export"): CATALOGUE,
     ("GET", "/api/v1/overview"): {Role.COORDINATOR, Role.SERVICE_HEAD, Role.IT_ADMIN, Role.DIRECTION},
+    ("GET", "/api/v1/overview/export"): {Role.COORDINATOR, Role.SERVICE_HEAD, Role.IT_ADMIN, Role.DIRECTION},
 }
 
 

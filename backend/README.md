@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-03T20:08:43Z
+updated: 2026-12-03T20:24:23Z
 ---
 
 # backend — API de l'application CUFDC
@@ -112,6 +112,7 @@ Copiez `.env.example` en `.env`.
 | `POST /api/v1/deleted-records` | Supprime une fiche : `target_type` (`training`, `module`, `training_request`, `training_session`, `participant`), `target_id`, `reason` ; refusé si quelque chose en dépend (administrateur) |
 | `POST /api/v1/deleted-records/{type}/{id}/restore` | Restaure une fiche (`reason`), après sa fiche parente (administrateur) |
 | `GET /api/v1/participants/search?q=` | Jusqu'à 10 personnes dont le nom ou le prénom contient `q` (2 lettres au moins, sans accents ni majuscules) (mêmes rôles) |
+| `GET /api/v1/overview/export?format=xlsx\|pdf&from=&to=` | Exporte le bilan de la période : les chiffres, la répartition par domaine, puis les demandes en attente et les sessions à venir du jour (US-030 ; mêmes rôles que la vue d'ensemble) |
 | `GET /api/v1/overview?from=&to=` | La vue d'ensemble de la période (le mois en cours par défaut) : sessions tenues, personnes formées (distinctes), inscriptions, demandes reçues, par domaine et interne / externe ; les demandes en attente et les sessions en cours ou des 30 prochains jours (coordonnateur, chef de service, administrateur, direction) |
 | `GET /docs` | Documentation interactive de l'API |
 

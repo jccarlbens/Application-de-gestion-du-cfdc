@@ -1,4 +1,4 @@
-"""Les exports sur un vrai PostgreSQL (US-029) : ils passent par les lectures
+"""Les exports sur un vrai PostgreSQL (US-029, US-030) : ils passent par les lectures
 de l'écran, donc les données personnelles suivent le rôle ; rien au journal."""
 
 import io
@@ -11,11 +11,13 @@ from pypdf import PdfReader
 from sqlalchemy import func, select
 
 from app.bll.bll_export import BllExport
+from app.bll.bll_overview import BllOverview
 from app.bll.bll_participant import BllParticipant
 from app.bll.bll_report_file import to_pdf, to_xlsx
 from app.bll.bll_training_session import BllTrainingSession
 from app.core.exceptions import ForbiddenError
 from app.dal.dal_audit import AuditLogModel
+from app.dal.dal_overview import DalOverview
 from app.dal.dal_participant import DalParticipant
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
@@ -66,5 +68,47 @@ def test_exports_follow_the_role_and_write_nothing_to_the_journal(session_factor
 
     with pytest.raises(ForbiddenError):
         bll.enrollments(as_(Role.TRAINER), session.id)
+    with session_factory() as db:
+        assert db.scalar(select(func.count()).select_from(AuditLogModel)) == before
+
+
+def test_the_overview_report_has_the_figures_of_the_screen(session_factory) -> None:
+    """US-030 : le bilan reprend exactement `BllOverview.overview`."""
+    world = World(session_factory, "B85-85")
+    as_ = lambda role: EntActor(user_id=world.user.id, roles=frozenset({role}))  # noqa: E731
+    ramp = world.training(RAMP)
+    held = world.session(ramp, date(2031, 6, 1), date(2031, 6, 3))
+    world.enroll(held, world.person())
+    world.enroll(held, world.person(external=True))
+    world.session(ramp, date(2031, 6, 20), date(2031, 6, 21))
+    world.request(ramp, date(2031, 6, 10))
+    with session_factory() as db:
+        before = db.scalar(select(func.count()).select_from(AuditLogModel))
+
+    overview = BllOverview(DalOverview(session_factory), today=lambda: TODAY)
+    bll = BllExport(object(), object(), DalTraining(session_factory), DalUser(session_factory),
+                    clock=lambda: datetime(2031, 6, 15, 9, 0), overview=overview)
+    june = (date(2031, 6, 1), date(2031, 6, 30))
+    report = bll.overview(as_(Role.DIRECTION), *june)
+    screen = overview.overview(as_(Role.DIRECTION), *june)
+    f = screen.figures
+    figures, domains, pending, upcoming = report.sections
+    assert [r[1:] for r in figures.rows] == [
+        [f.sessions_held, None, None],
+        [f.people_trained, f.people_trained_internal, f.people_trained_external],
+        [f.enrollments, None, None],
+        [f.requests_received, f.requests_received_internal, f.requests_received_external],
+        [len(screen.pending_requests), None, None],
+    ]
+    assert (f.sessions_held, f.people_trained_internal, f.people_trained_external) >= (1, 1, 1)
+    assert domains.rows == [[d.domain_name, d.sessions_held, d.people_trained, d.enrollments] for d in f.by_domain]
+    assert [r[0] for r in pending.rows] == [r.training_title for r in screen.pending_requests]
+    assert [r[3] for r in upcoming.rows] == [s.starts_on for s in screen.upcoming_sessions]
+    assert date(2031, 6, 20) in [r[3] for r in upcoming.rows]
+    assert "Bilan de la vue d'ensemble" in "".join(p.extract_text() for p in PdfReader(io.BytesIO(to_pdf(report))).pages)
+    load_workbook(io.BytesIO(to_xlsx(report)))
+
+    with pytest.raises(ForbiddenError):
+        bll.overview(as_(Role.SECRETARY), *june)
     with session_factory() as db:
         assert db.scalar(select(func.count()).select_from(AuditLogModel)) == before

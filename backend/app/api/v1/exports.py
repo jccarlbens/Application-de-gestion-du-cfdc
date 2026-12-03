@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query, Response
 
 from app.api.v1.security import require_roles
 from app.bll.bll_export import BllExport
+from app.bll.bll_overview import OVERVIEW_READERS
 from app.bll.bll_report_file import MEDIA_TYPES, file_name, render
 from app.bll.bll_training import CATALOGUE_READERS
 from app.entities.ent_report import EntReport, ExportFormat
@@ -59,3 +60,15 @@ def export_participant(
     participant_id: UUID, format: ExportFormat, actor: EntActor = Depends(READ), bll: BllExport = Depends(get_bll_export)
 ):
     return _file(bll.participant(actor, participant_id), format)
+
+
+@router.get("/overview/export")
+def export_overview(
+    format: ExportFormat,
+    from_: date | None = Query(default=None, alias="from"),
+    to: date | None = None,
+    actor: EntActor = Depends(require_roles(*OVERVIEW_READERS)),
+    bll: BllExport = Depends(get_bll_export),
+):
+    """Le bilan de la vue d'ensemble (US-030), mêmes rôles qu'elle."""
+    return _file(bll.overview(actor, from_, to), format)

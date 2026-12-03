@@ -59,6 +59,25 @@ describe("La vue d'ensemble (US-027)", () => {
     expect(screen.getByRole('link', { name: 'Voir le calendrier des sessions' })).toHaveAttribute('href', '/sessions')
   })
 
+  it('exporte le bilan de la période affichée (US-030)', async () => {
+    page(['direction'], '/vue-ensemble', {
+      '/overview?from=2026-10-01&to=2026-12-31': () => json(overview({ period_from: '2026-10-01' })),
+    })
+    const group = await screen.findByRole('group', { name: 'Exporter le bilan de la période' })
+    expect(within(group).getByRole('link', { name: 'PDF' })).toHaveAttribute('href', '/api/v1/overview/export?format=pdf&from=2026-12-01&to=2026-12-31')
+    await userEvent.click(screen.getByRole('button', { name: 'Trimestre' }))
+    await vi.waitFor(() =>
+      expect(within(screen.getByRole('group', { name: 'Exporter le bilan de la période' })).getByRole('link', { name: 'Excel' }))
+        .toHaveAttribute('href', '/api/v1/overview/export?format=xlsx&from=2026-10-01&to=2026-12-31'),
+    )
+  })
+
+  it('n’offre pas l’export quand le serveur refuse la période', async () => {
+    page(['direction'], '/vue-ensemble', { '/overview?from=2026-12-01&to=2026-12-31': () => json({ detail: 'Refusée.' }, 400) })
+    await screen.findByRole('alert')
+    expect(screen.queryByRole('group', { name: 'Exporter le bilan de la période' })).not.toBeInTheDocument()
+  })
+
   it("passe au trimestre, puis au trimestre précédent, et l'écrit dans l'adresse", async () => {
     const fetchMock = page(['coordinator'], '/vue-ensemble', {
       '/overview?from=2026-10-01&to=2026-12-31': () => json(overview({ period_from: '2026-10-01' })),
