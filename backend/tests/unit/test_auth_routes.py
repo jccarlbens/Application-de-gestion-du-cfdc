@@ -78,6 +78,47 @@ def test_the_login_succeeds_even_when_the_email_cannot_leave(world) -> None:
     assert client.get("/api/v1/auth/me").status_code == 200
 
 
+def _wrong(client):
+    return client.post(
+        "/api/v1/auth/login",
+        json={"badge": "A01-01", "password": "mauvais-mot-2"},
+        headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0"},
+    )
+
+
+def test_the_fourth_failure_warns_and_the_fifth_blocks_with_one_email(world, notices) -> None:
+    client, users, admin = world
+    for _ in range(3):
+        assert _wrong(client).json()["detail"] == "Numéro de badge ou mot de passe incorrect."
+    fourth = _wrong(client)
+    assert fourth.status_code == 401
+    assert fourth.json()["detail"].endswith("Attention : encore une tentative erronée et votre compte sera bloqué.")
+    assert notices.sent == []
+
+    fifth = _wrong(client)
+    assert fifth.status_code == 403
+    assert fifth.json()["detail"].startswith("Votre compte est bloqué après 5 tentatives erronées consécutives.")
+    assert "set-cookie" not in fifth.headers
+    assert [m["subject"] for m in notices.sent] == ["CUFDC — Votre compte est bloqué"]
+    assert "Navigateur : Firefox sur Linux" in notices.sent[0]["body"]
+    assert users.users[admin.id].is_blocked
+
+    # Les tentatives suivantes, mot de passe juste ou faux : le même message, aucun nouvel email.
+    assert _wrong(client).status_code == 403
+    again = client.post("/api/v1/auth/login", json={"badge": "A01-01", "password": PASSWORD})
+    assert again.status_code == 403 and again.json() == fifth.json()
+    assert len(notices.sent) == 1
+
+
+def test_the_block_holds_even_when_its_email_cannot_leave(world) -> None:
+    client, users, admin = world
+    app.dependency_overrides[get_bll_login_notice] = lambda: BllLoginNotice(email=FakeEmail(fails=True))
+    for _ in range(4):
+        _wrong(client)
+    assert _wrong(client).status_code == 403
+    assert users.users[admin.id].is_blocked
+
+
 def test_wrong_credentials_are_401_with_the_generic_message(world) -> None:
     client, *_ = world
     response = client.post("/api/v1/auth/login", json={"badge": "A01-01", "password": "mauvais-mot-2"})

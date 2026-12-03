@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from app.bll.bll_password import burn_verification_time, verify_password
 from app.core.config import settings
 from app.core.exceptions import (
+    AccountBlockedError,
     AccountUnavailableError,
     InvalidCredentialsError,
     NotAuthenticatedError,
@@ -22,7 +23,14 @@ from app.entities.ent_user import EntActor, EntUser
 # Le seul message pour un numéro de badge inconnu ou un mot de passe faux :
 # il ne dit pas lequel des deux est faux (US-004).
 WRONG_CREDENTIALS = "Numéro de badge ou mot de passe incorrect."
-BLOCKED = "Votre compte est bloqué : contactez l'administrateur informatique."
+BLOCKED = (
+    f"Votre compte est bloqué après {settings.max_failed_logins} tentatives erronées consécutives. "
+    "Contactez l'administrateur informatique pour le débloquer."
+)
+# À l'avant-dernière erreur (US-025).
+LAST_TRY_WARNING = (
+    f"{WRONG_CREDENTIALS} Attention : encore une tentative erronée et votre compte sera bloqué."
+)
 DEACTIVATED = "Votre compte est désactivé : contactez l'administrateur informatique."
 NOT_CONNECTED = "Vous n'êtes pas connecté."
 EXPIRED = "Votre session a expiré, reconnectez-vous."
@@ -66,11 +74,19 @@ class BllAuth:
         user = record.user
         if not verify_password(record.password_hash, password):
             self._auth.record_attempt(badge, user.id, LoginOutcome.WRONG_PASSWORD, now)
-            if user.is_active and not user.is_blocked:
+            # Un compte bloqué le dit, quel que soit le mot de passe ; un compte
+            # désactivé ne le dit qu'avec le bon (US-025, risque accepté :
+            # ces messages révèlent qu'un badge existe).
+            if user.is_active and user.is_blocked:
+                raise AccountUnavailableError(BLOCKED)
+            if user.is_active:
                 failures = self._auth.consecutive_failures(user.id, record.failures_counted_since)
                 if failures >= settings.max_failed_logins:
                     with acting_as(EntAuditActor(user_id=None, label=AUTO_BLOCK_LABEL)):
                         self._users.block(user.id, now)
+                    raise AccountBlockedError(BLOCKED, user=user, blocked_at=now)
+                if failures == settings.max_failed_logins - 1:
+                    raise InvalidCredentialsError(LAST_TRY_WARNING)
             raise InvalidCredentialsError(WRONG_CREDENTIALS)
 
         # Le mot de passe est bon : on peut dire pourquoi l'accès est refusé.

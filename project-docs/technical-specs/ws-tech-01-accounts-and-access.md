@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T13:55:13Z
+updated: 2026-12-03T14:18:04Z
 ---
 
 # WS-01 — Comptes et accès : implémentation
@@ -95,10 +95,12 @@ updated: 2026-12-03T13:55:13Z
 - **Sur Render, le port est 2525.** Depuis septembre 2025, l'offre gratuite de Render bloque l'envoi par les ports 25, 465 et 587 ; Brevo accepte aussi 2525. Constaté le 2026-11-23 : c'était le premier email envoyé par le serveur de test lui-même, puisque jusque-là les commandes partaient du poste de l'administrateur.
 - Certains réseaux filtrent les ports SMTP (587, 2525) : une connexion qui s'ouvre puis ne répond plus vient du réseau, pas du code.
 
-### L'email de connexion (US-026)
+### Les emails de sécurité : connexion (US-026) et blocage (US-025)
 
 - **`app/bll/bll_login_notice.py`** : `describe_browser` (nom simple tiré du `User-Agent`, par expressions régulières, dans un ordre qui compte : Edge et Opera avant Chrome, Chrome avant Safari ; Android avant Linux, iOS avant macOS), `format_local_moment` (fuseau `LOCAL_TIMEZONE`, jours et mois écrits en français sans dépendre de la locale du système), `BllLoginNotice.send`, qui **ne lève jamais** : toute erreur est journalisée (`login_notice_failed`, avec l'identifiant du compte, jamais l'adresse ni le badge).
 - **La route `POST /auth/login`** ajoute l'envoi en `BackgroundTasks` après une connexion réussie : il part après la réponse. `BllAuth.login` renvoie l'heure de la connexion (`LoginResult.logged_in_at`). La dépendance `get_bll_login_notice` se remplace dans les tests.
+- **Le blocage** (`BllAuth.login`) : avec un mauvais mot de passe, un compte actif et bloqué reçoit `AccountUnavailableError(BLOCKED)` ; un compte actif compte ses échecs : `max_failed_logins − 1` → `InvalidCredentialsError(LAST_TRY_WARNING)`, `max_failed_logins` → blocage puis **`AccountBlockedError`** (sous-classe d'`AccountUnavailableError`, donc `403`), qui porte le compte et l'heure. Un compte désactivé et un badge inconnu gardent `WRONG_CREDENTIALS`.
+- **La route rattrape `AccountBlockedError`** et rend elle-même le `403` (`JSONResponse` avec `BackgroundTask(notice.send_blocked, …)`) : levée, l'erreur passerait par le gestionnaire d'exceptions, qui n'exécute pas les tâches de fond. Les tentatives suivantes lèvent un simple `AccountUnavailableError` : l'email ne part qu'une fois. Échec d'envoi : `blocked_notice_failed`.
 - **L'adresse IP** est `request.client.host`, que uvicorn tire de `X-Forwarded-For` (`--proxy-headers --forwarded-allow-ips='*'`, `backend/Dockerfile`), posé par Nginx. Avec tous les relais acceptés, c'est la valeur la plus à gauche, que le poste peut écrire lui-même : **elle informe, elle ne prouve rien**. Sans proxy, en local, on voit `127.0.0.1`.
 
 ## Commandes

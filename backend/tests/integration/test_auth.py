@@ -6,7 +6,12 @@ from sqlalchemy import text
 
 from app.bll.bll_auth import BllAuth
 from app.bll.bll_user import AccountInput, BllUser
-from app.core.exceptions import AccountUnavailableError, InvalidCredentialsError, SessionExpiredError
+from app.core.exceptions import (
+    AccountBlockedError,
+    AccountUnavailableError,
+    InvalidCredentialsError,
+    SessionExpiredError,
+)
 from app.dal.dal_audit import DalAudit
 from app.dal.dal_auth import DalAuth
 from app.dal.dal_user import DalUser
@@ -34,8 +39,9 @@ def world(session_factory):
 
 
 def _fail(auth, times: int) -> None:
+    """Jusqu'à 4 refus ; la 5e erreur bloque le compte (US-025)."""
     for _ in range(times):
-        with pytest.raises(InvalidCredentialsError):
+        with pytest.raises((InvalidCredentialsError, AccountBlockedError)):
             auth.login("B07-42", "mauvais-mot-2")
 
 
