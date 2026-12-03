@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T15:14:23Z
+updated: 2026-12-03T15:26:47Z
 ---
 
 # SOLUTION_DESIGN.md — CUFDC
@@ -77,7 +77,7 @@ Navigateur (Chrome / Edge, réseau interne AAN)
 | Composant | Ce qu'il possède | Point d'entrée |
 |---|---|---|
 | `frontend` | L'interface React, servie en fichiers statiques | `https://<serveur>/` |
-| `backend` | L'API FastAPI : sessions, droits, règles métier, journal, exports, envoi des codes | `https://<serveur>/api/v1/` |
+| `backend` | L'API FastAPI : sessions, droits, règles métier, journal, exports, envoi des emails | `https://<serveur>/api/v1/` |
 | `db` | La base PostgreSQL, source de vérité | interne aux conteneurs, jamais exposée |
 | volume `documents` | Les fichiers des documents de cours | lu et écrit par `backend` seulement |
 

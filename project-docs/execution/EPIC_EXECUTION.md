@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-03T15:19:03Z
+updated: 2026-12-03T15:26:47Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -166,7 +166,7 @@ Ce qui manque encore à l'accès pour passer en production. *Prévu le 2026-11-1
 
 La vue d'ensemble de l'unité, la recherche (par formation et par période ; un participant se retrouve déjà par son nom ou son numéro depuis l'Epic 4) et l'export Excel et PDF (`PRD.md` §6 « Consultation », §10). **Objectif :** retrouver l'historique d'une formation ou d'un participant en moins de 2 minutes, et sortir un bilan pour la direction. Comportement et implémentation, à écrire : `functional-specs/ws-func-06-*.md` et `technical-specs/ws-tech-06-*.md`.
 
-**Affinage :** à faire, dans `epic-006-overview-search-export/epic-006-refinement.md`.
+**Affinage :** en cours depuis le 2026-12-03, [epic-006-refinement.md](epic-006-overview-search-export/epic-006-refinement.md) : questions tranchées, lot de user stories proposé.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
