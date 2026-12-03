@@ -1,11 +1,11 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T15:26:47Z
+updated: 2026-12-03T15:28:40Z
 ---
 
 # Affinage de l'Epic 006 — Vue d'ensemble, recherche et export
 
-**Statut :** 🟡 Affiné le 2026-12-03 : questions tranchées par l'utilisateur ; lot de user stories proposé, à valider.
+**Statut :** 🟡 Affiné le 2026-12-03 ; lot validé par l'utilisateur le même jour, user stories créées (#53 à #56).
 **Workstream :** WS-06 Consultation.
 **Milestone GitHub :** « Epic 6 — Vue d'ensemble, recherche et export »
 
@@ -49,9 +49,9 @@ updated: 2026-12-03T15:26:47Z
 | Q7 | **Qui exporte ?** | Tout rôle qui voit la liste ou le bilan ; **pas le formateur** en V1 | ✅ Oui (2026-12-03) |
 | Q8 | **L'apparence du PDF** | A4, en-tête « AAN — CUFDC », titre, période, « Édité le … par … », pagination ; **sans logo** tant qu'aucun fichier n'est fourni | ✅ Oui (2026-12-03) |
 
-## Lot de user stories proposé
+## Lot de user stories
 
-*Proposé le 2026-12-03, à valider.* Les numéros continuent ceux du projet (dernier : US-026).
+*Validé par l'utilisateur le 2026-12-03.* Les numéros continuent ceux du projet (dernier : US-026).
 
 | Ordre | User story | Périmètre en une ligne | Dépend de |
 |---|---|---|---|
