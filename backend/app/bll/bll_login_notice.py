@@ -1,6 +1,7 @@
-"""L'email envoyé au titulaire à chaque connexion réussie (US-026).
+"""Les emails de sécurité envoyés au titulaire : à chaque connexion réussie
+(US-026), et quand son compte se bloque (US-025).
 
-Il remplace la double authentification, abandonnée le 2026-12-03 : une
+L'email de connexion remplace la double authentification, abandonnée le 2026-12-03 : une
 connexion qui n'est pas la sienne se remarque tout de suite. L'envoi ne doit
 jamais empêcher la connexion : toute erreur est rattrapée et journalisée.
 L'adresse IP et le navigateur ne vont que dans l'email ; rien n'est conservé.
@@ -19,6 +20,7 @@ from app.entities.ent_user import EntUser
 logger = structlog.get_logger(__name__)
 
 SUBJECT = "CUFDC — Nouvelle connexion à votre compte"
+BLOCKED_SUBJECT = "CUFDC — Votre compte est bloqué"
 UNKNOWN_BROWSER = "navigateur inconnu"
 
 _WEEKDAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
@@ -67,13 +69,28 @@ def format_local_moment(moment: datetime) -> str:
     )
 
 
+def _origin(ip_address: str | None, user_agent: str | None) -> str:
+    return f"Navigateur : {describe_browser(user_agent)}\nAdresse IP : {ip_address or 'inconnue'}\n\n"
+
+
 def compose_body(user: EntUser, moment: datetime, ip_address: str | None, user_agent: str | None) -> str:
     return (
         f"Bonjour {user.first_name},\n\n"
         f"Une connexion à votre compte (badge {user.badge}) a eu lieu le {format_local_moment(moment)}.\n\n"
-        f"Navigateur : {describe_browser(user_agent)}\n"
-        f"Adresse IP : {ip_address or 'inconnue'}\n\n"
+        f"{_origin(ip_address, user_agent)}"
         "Si ce n'est pas vous, contactez l'administrateur informatique.\n"
+    )
+
+
+def compose_blocked_body(user: EntUser, moment: datetime, ip_address: str | None, user_agent: str | None) -> str:
+    return (
+        f"Bonjour {user.first_name},\n\n"
+        f"Votre compte (badge {user.badge}) a été bloqué le {format_local_moment(moment)}, "
+        f"après {settings.max_failed_logins} tentatives de connexion erronées consécutives.\n\n"
+        "Dernière tentative :\n"
+        f"{_origin(ip_address, user_agent)}"
+        "Si ce n'est pas vous, contactez l'administrateur informatique. "
+        "Seul l'administrateur peut débloquer votre compte.\n"
     )
 
 
@@ -82,9 +99,17 @@ class BllLoginNotice:
         self._email = email or DalEmail()
 
     def send(self, user: EntUser, moment: datetime, ip_address: str | None, user_agent: str | None) -> None:
-        """Envoie l'email ; ne lève jamais. Appelé après la réponse (tâche de fond)."""
+        """L'email de connexion ; ne lève jamais. Appelé après la réponse (tâche de fond)."""
+        self._deliver(user, SUBJECT, compose_body(user, moment, ip_address, user_agent), "login_notice_failed")
+
+    def send_blocked(self, user: EntUser, moment: datetime, ip_address: str | None, user_agent: str | None) -> None:
+        """L'email de blocage ; ne lève jamais. Appelé après la réponse (tâche de fond)."""
+        body = compose_blocked_body(user, moment, ip_address, user_agent)
+        self._deliver(user, BLOCKED_SUBJECT, body, "blocked_notice_failed")
+
+    def _deliver(self, user: EntUser, subject: str, body: str, failure_event: str) -> None:
         try:
-            self._email.send(to=user.email, subject=SUBJECT, body=compose_body(user, moment, ip_address, user_agent))
-        except Exception as error:  # noqa: BLE001 — la connexion est déjà faite : rien ne doit remonter.
+            self._email.send(to=user.email, subject=subject, body=body)
+        except Exception as error:  # noqa: BLE001 — la réponse est déjà partie : rien ne doit remonter.
             # Jamais l'adresse ni le badge dans les journaux.
-            logger.error("login_notice_failed", user_id=str(user.id), error_type=type(error).__name__)
+            logger.error(failure_event, user_id=str(user.id), error_type=type(error).__name__)

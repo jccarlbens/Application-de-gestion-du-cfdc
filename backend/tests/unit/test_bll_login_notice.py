@@ -91,3 +91,31 @@ def test_a_failed_send_never_raises_and_is_logged_without_the_address(user, emai
     output = caplog.text
     assert "login_notice_failed" in output
     assert "example.test" not in output and "B07-42" not in output
+
+
+def test_the_blocked_email_says_when_from_where_and_who_unblocks(user) -> None:
+    email = FakeEmail()
+    BllLoginNotice(email=email).send_blocked(
+        user, datetime(2026, 12, 3, 14, 42, tzinfo=UTC), "10.0.3.15", CHROME_WINDOWS
+    )
+    assert email.sent == [{
+        "to": "B07-42@example.test",
+        "subject": "CUFDC — Votre compte est bloqué",
+        "body": (
+            "Bonjour Marie,\n\n"
+            "Votre compte (badge B07-42) a été bloqué le jeudi 3 décembre 2026 à 9 h 42, "
+            "après 5 tentatives de connexion erronées consécutives.\n\n"
+            "Dernière tentative :\n"
+            "Navigateur : Chrome sur Windows\n"
+            "Adresse IP : 10.0.3.15\n\n"
+            "Si ce n'est pas vous, contactez l'administrateur informatique. "
+            "Seul l'administrateur peut débloquer votre compte.\n"
+        ),
+    }]
+
+
+def test_a_failed_blocked_email_never_raises(user, caplog) -> None:
+    BllLoginNotice(email=FakeEmail(fails=True)).send_blocked(
+        user, datetime(2026, 12, 3, 14, 42, tzinfo=UTC), None, None
+    )
+    assert "blocked_notice_failed" in caplog.text and "example.test" not in caplog.text

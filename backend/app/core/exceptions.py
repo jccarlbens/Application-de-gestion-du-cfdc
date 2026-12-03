@@ -72,7 +72,17 @@ class InvalidCredentialsError(AppError):
 
 
 class AccountUnavailableError(AppError):
-    """Le mot de passe est bon, mais le compte est bloqué ou désactivé."""
+    """Le compte est bloqué, ou désactivé et le mot de passe est bon."""
+
+
+class AccountBlockedError(AccountUnavailableError):
+    """Le compte vient d'être bloqué par cette tentative (US-025) : la route
+    s'en sert pour prévenir le titulaire. Porte le compte et l'heure."""
+
+    def __init__(self, message: str, user, blocked_at) -> None:  # noqa: ANN001 — entité, sans import circulaire
+        super().__init__(message)
+        self.user = user
+        self.blocked_at = blocked_at
 
 
 class SessionExpiredError(AppError):

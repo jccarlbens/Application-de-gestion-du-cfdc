@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T13:27:11Z
+updated: 2026-12-03T14:18:04Z
 ---
 
 # Affinage de l'Epic 007 — Sécurité avant la mise en service
@@ -69,4 +69,4 @@ L'Epic 7 était placé en dernier. Le 2026-12-03, après la fusion de l'Epic 5, 
 
 **Ordre de construction à deux :** US-024 et US-026 en parallèle ; US-025 après US-026, dont elle reprend l'envoi non bloquant ; US-006 en dernier.
 
-**À la clôture :** corriger E7-5 dans tous les documents nommés.
+**À la clôture :** corriger E7-5 dans tous les documents nommés ; ajouter à `NFR.md` § Risques le risque accepté par US-025 (les messages d'avertissement et de blocage révèlent qu'un badge existe).

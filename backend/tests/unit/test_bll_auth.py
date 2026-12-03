@@ -3,10 +3,11 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.bll import bll_auth
-from app.bll.bll_auth import BLOCKED, DEACTIVATED, EXPIRED, WRONG_CREDENTIALS, BllAuth
+from app.bll.bll_auth import BLOCKED, DEACTIVATED, EXPIRED, LAST_TRY_WARNING, WRONG_CREDENTIALS, BllAuth
 from app.bll.bll_password import hash_password
 from app.bll.bll_user import BllUser
 from app.core.exceptions import (
+    AccountBlockedError,
     AccountUnavailableError,
     ForbiddenError,
     InvalidCredentialsError,
@@ -32,10 +33,14 @@ def world():
     return bll, users, auth, clock, user
 
 
-def _fail(bll, times: int, badge="B07-42") -> None:
+def _fail(bll, times: int, badge="B07-42") -> list[str]:
+    """Échoue `times` fois et rend les messages reçus (refus ou blocage)."""
+    messages = []
     for _ in range(times):
-        with pytest.raises(InvalidCredentialsError):
+        with pytest.raises((InvalidCredentialsError, AccountUnavailableError)) as error:
             bll.login(badge, "mauvais-mot-2")
+        messages.append(str(error.value))
+    return messages
 
 
 def test_good_credentials_open_a_session_for_that_account(world) -> None:
@@ -73,22 +78,46 @@ def test_an_account_without_password_yet_cannot_log_in(world) -> None:
         bll.login("C01-01", PASSWORD)
 
 
-def test_the_fifth_consecutive_failure_blocks_the_account(world) -> None:
+def test_the_fourth_failure_warns_and_the_fifth_blocks_and_says_so(world) -> None:
     bll, users, _, _, user = world
-    _fail(bll, 4)
+    assert _fail(bll, 3) == [WRONG_CREDENTIALS] * 3
+    assert _fail(bll, 1) == [LAST_TRY_WARNING]
+    assert LAST_TRY_WARNING == (
+        "Numéro de badge ou mot de passe incorrect. "
+        "Attention : encore une tentative erronée et votre compte sera bloqué."
+    )
     assert not users.users[user.id].is_blocked
-    _fail(bll, 1)
+
+    with pytest.raises(AccountBlockedError) as error:
+        bll.login("B07-42", "mauvais-mot-2")
+    assert str(error.value) == BLOCKED == (
+        "Votre compte est bloqué après 5 tentatives erronées consécutives. "
+        "Contactez l'administrateur informatique pour le débloquer."
+    )
+    assert error.value.user.id == user.id and error.value.blocked_at == START
     assert users.users[user.id].is_blocked
-    with pytest.raises(AccountUnavailableError) as error:
-        bll.login("B07-42", PASSWORD)
-    assert str(error.value) == BLOCKED
 
 
-def test_a_blocked_account_with_a_wrong_password_still_gets_the_generic_message(world) -> None:
+@pytest.mark.parametrize("password", [PASSWORD, "encore-faux-3"])
+def test_once_blocked_every_attempt_says_so_without_blocking_again(world, password) -> None:
     bll, *_ = world
     _fail(bll, 5)
-    with pytest.raises(InvalidCredentialsError):
-        bll.login("B07-42", "encore-faux-3")
+    with pytest.raises(AccountUnavailableError) as error:
+        bll.login("B07-42", password)
+    assert str(error.value) == BLOCKED
+    assert not isinstance(error.value, AccountBlockedError)  # pas un second email
+
+
+def test_an_unknown_badge_never_gets_the_warning_nor_the_block(world) -> None:
+    bll, *_ = world
+    assert _fail(bll, 7, badge="Z99-99") == [WRONG_CREDENTIALS] * 7
+
+
+def test_a_deactivated_account_with_a_wrong_password_gets_the_generic_message(world) -> None:
+    bll, users, _, clock, user = world
+    BllUser(dal=users, email=FakeEmail(), clock=lambda: clock["now"]).set_active(actor(Role.IT_ADMIN), user.id, False)
+    assert _fail(bll, 6) == [WRONG_CREDENTIALS] * 6
+    assert not users.users[user.id].is_blocked
 
 
 def test_a_success_resets_the_count(world) -> None:

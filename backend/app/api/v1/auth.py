@@ -1,10 +1,13 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
+from fastapi.responses import JSONResponse
+from starlette.background import BackgroundTask
 
 from app.api.v1.dto.dto_auth import LoginRequest, MeResponse
 from app.api.v1.security import ANY_ROLE, SESSION_COOKIE, get_bll_auth, public_route, require_roles
 from app.bll.bll_auth import BllAuth
 from app.bll.bll_login_notice import BllLoginNotice
 from app.core.config import settings
+from app.core.exceptions import AccountBlockedError
 from app.entities.ent_user import EntActor
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -14,7 +17,16 @@ def get_bll_login_notice() -> BllLoginNotice:
     return BllLoginNotice()
 
 
-@router.post("/login", response_model=MeResponse, dependencies=[Depends(public_route)])
+def _origin(request: Request) -> tuple[str | None, str | None]:
+    return (request.client.host if request.client else None, request.headers.get("user-agent"))
+
+
+@router.post(
+    "/login",
+    response_model=MeResponse,
+    dependencies=[Depends(public_route)],
+    responses={403: {"description": "Compte bloqué ou désactivé"}},
+)
 def login(
     body: LoginRequest,
     request: Request,
@@ -22,17 +34,18 @@ def login(
     background: BackgroundTasks,
     bll: BllAuth = Depends(get_bll_auth),
     notice: BllLoginNotice = Depends(get_bll_login_notice),
-) -> MeResponse:
-    result = bll.login(body.badge, body.password)
+) -> MeResponse | JSONResponse:
+    try:
+        result = bll.login(body.badge, body.password)
+    except AccountBlockedError as blocked:
+        # Une erreur levée passerait par le gestionnaire d'exceptions, qui
+        # n'exécute pas les tâches de fond : la route rend elle-même le 403,
+        # avec l'email de blocage, envoyé une seule fois (US-025).
+        task = BackgroundTask(notice.send_blocked, blocked.user, blocked.blocked_at, *_origin(request))
+        return JSONResponse(status_code=403, content={"detail": str(blocked)}, background=task)
     # L'email de connexion part après la réponse : la connexion n'attend pas
     # le serveur SMTP, et un échec d'envoi ne l'empêche pas (US-026).
-    background.add_task(
-        notice.send,
-        result.user,
-        result.logged_in_at,
-        request.client.host if request.client else None,
-        request.headers.get("user-agent"),
-    )
+    background.add_task(notice.send, result.user, result.logged_in_at, *_origin(request))
     # Pas de durée sur le cookie : c'est le serveur qui décide de l'expiration
     # (15 minutes sans activité), et le cookie disparaît à la fermeture du navigateur.
     response.set_cookie(

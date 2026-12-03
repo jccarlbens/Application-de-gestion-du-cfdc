@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T13:55:13Z
+updated: 2026-12-03T14:18:04Z
 ---
 
 # WS-01 — Comptes et accès : comportement
@@ -54,8 +54,12 @@ Réservé à l'administrateur et au coordonnateur.
   - aucun email pour une connexion refusée ;
   - l'adresse IP et le navigateur ne sont conservés nulle part ailleurs que dans l'email.
 - **Des identifiants faux** affichent toujours « Numéro de badge ou mot de passe incorrect. », sans dire lequel des deux est faux. Un numéro de badge inconnu prend le même temps de réponse qu'un mot de passe faux.
-- **Un compte bloqué ou désactivé** n'est annoncé comme tel qu'à la personne qui a donné le bon mot de passe.
-- **Blocage :** au **5e échec consécutif**, le compte est bloqué.
+- **Un compte désactivé** n'est annoncé comme tel qu'à la personne qui a donné le bon mot de passe.
+- **Blocage :** au **5e échec consécutif**, le compte est bloqué (US-025).
+  - **À la 4e erreur**, un avertissement : « Numéro de badge ou mot de passe incorrect. Attention : encore une tentative erronée et votre compte sera bloqué. »
+  - **Dès la 5e**, et ensuite **quel que soit le mot de passe** : « Votre compte est bloqué après 5 tentatives erronées consécutives. Contactez l'administrateur informatique pour le débloquer. »
+  - **Un email part au titulaire, une seule fois**, au moment du blocage : objet « CUFDC — Votre compte est bloqué » ; la date et l'heure, le navigateur et l'adresse IP de la dernière tentative ; « Si ce n'est pas vous, contactez l'administrateur informatique. Seul l'administrateur peut débloquer votre compte. » Comme l'email de connexion, il ne retarde ni n'empêche rien.
+  - **Ces messages révèlent qu'un badge existe** (un badge inconnu garde toujours le message générique) : risque accepté le 2026-12-03, sur le réseau interne, un badge n'étant pas un secret. Jusque-là, un compte bloqué ne s'annonçait qu'à qui donnait le bon mot de passe.
   - Seul l'administrateur le débloque, depuis la fiche du compte ou par `unblock-user`.
   - Une connexion réussie ou un déblocage remettent le compteur à zéro.
   - Il n'y a **pas de limite par adresse IP**. C'est un risque accepté pour la V1 (`NFR.md` § Risques).
