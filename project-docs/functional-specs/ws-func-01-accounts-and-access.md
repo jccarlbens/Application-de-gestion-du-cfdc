@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T14:38:48Z
+updated: 2026-12-03T14:52:08Z
 ---
 
 # WS-01 — Comptes et accès : comportement
@@ -16,7 +16,7 @@ updated: 2026-12-03T14:38:48Z
   - Le coordonnateur peut donner tous les rôles **sauf** « Administrateur informatique » : la case ne lui est même pas proposée.
   - Aucun autre rôle ne crée de compte.
 - **Ce qu'on saisit :**
-  - **numéro de badge** : une lettre majuscule, deux chiffres, un tiret, deux chiffres, par exemple `B07-42`. Il est saisi en minuscules ou en majuscules et enregistré en majuscules ; il est unique ;
+  - **numéro de badge** : **la lettre B**, deux chiffres, un tiret, deux chiffres, par exemple `B07-42` (précisé le 2026-12-03 : tous les badges AAN commencent par B ; avant, toute lettre était admise). Il est saisi en minuscules ou en majuscules et enregistré en majuscules ; il est unique ;
   - **prénom et nom**, séparés ;
   - **email**, obligatoire et unique ;
   - **téléphone**, facultatif ;
@@ -37,6 +37,7 @@ updated: 2026-12-03T14:38:48Z
 - **Le premier administrateur** se crée par la commande `create-admin`, une seule fois : elle refuse de s'exécuter si un administrateur existe déjà.
   - `create-user` crée d'autres comptes en ligne de commande.
   - `unblock-user` débloque un compte en ligne de commande.
+  - `rename-badges` passe une fois pour toutes à la forme `B00-00` les badges créés avant la règle : seule la lettre devient B, sauf choix contraire (`--map`) ; rien ne change si deux comptes devaient finir avec le même badge. Chaque changement est au journal, et le titulaire reçoit l'email « CUFDC — Votre numéro de badge a changé » (nouveau et ancien badge ; « votre mot de passe ne change pas »). Ses sessions ouvertes restent valables.
 
 ## L'écran des comptes
 

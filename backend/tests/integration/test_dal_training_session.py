@@ -32,7 +32,7 @@ def test_a_session_from_an_approved_request_is_moved_cancelled_and_told(session_
         user = users.create_user(None, AccountInput(badge, "Rose", "Test", f"{uuid.uuid4()}@example.test", None, [role]))
         return EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    coordinator = account("Q51-51", "coordinator")
+    coordinator = account("B51-51", "coordinator")
     trainings = DalTraining(session_factory)
     requests_dal = DalTrainingRequest(session_factory)
     training = BllTraining(trainings).create_training(coordinator, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
@@ -44,7 +44,7 @@ def test_a_session_from_an_approved_request_is_moved_cancelled_and_told(session_
     bll = BllTrainingSession(DalTrainingSession(session_factory), trainings, requests_dal, today=lambda: TODAY)
     group_a = bll.plan(coordinator, None, request.id, "Groupe A", date(2026, 12, 2), date(2026, 12, 5))
     group_b = bll.plan(coordinator, None, request.id, "Groupe B", date(2026, 12, 9), date(2026, 12, 12))
-    assert (group_a.training_id, group_a.request_service, group_a.planned_by_name) == (training.id, "Sûreté", "Rose Test (Q51-51)")
+    assert (group_a.training_id, group_a.request_service, group_a.planned_by_name) == (training.id, "Sûreté", "Rose Test (B51-51)")
     assert [s.label for s in bll.list(coordinator, request_id=request.id)] == ["Groupe A", "Groupe B"]
     assert {s.id for s in bll.list(coordinator, training_id=training.id)} == {group_a.id, group_b.id}
 

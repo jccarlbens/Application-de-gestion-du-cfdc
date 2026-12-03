@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T14:38:48Z
+updated: 2026-12-03T14:52:08Z
 ---
 
 # WS-01 — Comptes et accès : implémentation
@@ -38,7 +38,7 @@ updated: 2026-12-03T14:38:48Z
 
 ## Règles dans la BLL
 
-- **`bll_user.py`** : les règles du badge (`[A-Z]\d{2}-\d{2}`, mis en majuscules), de l'email et des rôles, `_GRANTABLE_ROLES` (qui peut donner quel rôle), le dernier administrateur actif (`_refuse_if_last_admin`) et le déblocage.
+- **`bll_user.py`** : les règles du badge (`B\d{2}-\d{2}`, mis en majuscules ; `[A-Z]` avant le 2026-12-03), de l'email et des rôles, `_GRANTABLE_ROLES` (qui peut donner quel rôle), le dernier administrateur actif (`_refuse_if_last_admin`) et le déblocage.
 - **Création atomique :** le compte, son lien et l'**envoi de l'email** se font dans une seule transaction. L'email part dans un rappel `before_commit` de la DAL ; s'il échoue, rien n'est enregistré et l'API répond `502`. **Ne pas sortir l'envoi de la transaction.**
 - **Lien de mot de passe :** jeton `secrets.token_urlsafe(32)`, dont seule l'empreinte est stockée ; il est valable `PASSWORD_LINK_HOURS` (48 h).
   - `use_password_token` est une mise à jour ordinaire, avec un verrou de ligne (`FOR UPDATE`), pour que le journal la voie et que le lien ne serve pas deux fois.
@@ -110,7 +110,9 @@ updated: 2026-12-03T14:38:48Z
 
 ## Commandes
 
-`app/cli.py` contient `create-admin`, `create-user` et `unblock-user --badge …`. Elles se lancent depuis le poste de l'administrateur, avec `DATABASE_URL` pointant sur Neon, puisque le plan gratuit de Render n'a pas de terminal. Au journal, leur auteur est « Ligne de commande (administrateur) ».
+`app/cli.py` contient `create-admin`, `create-user`, `unblock-user --badge …` et `rename-badges [--map ANCIEN=NOUVEAU …]`.
+- **`rename-badges`** : `BllUser.rename_badges` calcule tous les nouveaux badges, refuse le tout (`BadgeRenameError`, avec la liste `problems`) si un badge choisi est mal formé, si un ancien badge choisi n'est pas à renommer, ou si deux comptes finiraient avec le même badge ; sinon `DalUser.rename_badges` change tout en une transaction, au nom de la ligne de commande (journal : avant et après). Les emails partent ensuite, un par compte, par `BllLoginNotice.send_badge_changed`, qui rend `False` au lieu de lever (`badge_notice_failed`). Les sessions et les tentatives de connexion tiennent au compte (`user_id`), pas au badge : rien d'autre ne change.
+ Elles se lancent depuis le poste de l'administrateur, avec `DATABASE_URL` pointant sur Neon, puisque le plan gratuit de Render n'a pas de terminal. Au journal, leur auteur est « Ligne de commande (administrateur) ».
 
 ## Frontend
 

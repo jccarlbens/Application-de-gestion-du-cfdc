@@ -31,6 +31,14 @@ class EntUser:
 
 
 @dataclass(frozen=True)
+class EntBadgeChange:
+    """Un compte renommé par `rename-badges` : son ancien badge et le compte tel qu'il est devenu."""
+
+    old_badge: str
+    user: EntUser
+
+
+@dataclass(frozen=True)
 class EntNewUser:
     """Ce qu'il faut pour créer un compte, déjà validé par la BLL."""
 

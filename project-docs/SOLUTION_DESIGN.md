@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-02T16:42:38Z
+updated: 2026-12-03T14:52:08Z
 ---
 
 # SOLUTION_DESIGN.md — CUFDC
@@ -132,7 +132,7 @@ La pile reprend celle de `fds-pay` et la recommandation de `_ARCHITECTURE_EXPLAI
 
 | Fiche | Contenu principal |
 |---|---|
-| **Utilisateur** (`users`, `user_roles`) | numéro de badge (une lettre majuscule, deux chiffres, un tiret, deux chiffres : `[A-Z]\d{2}-\d{2}`, unique), prénom et nom séparés, email (obligatoire, unique), téléphone (facultatif), rôles (un ou plusieurs, une ligne par rôle dans `user_roles`), canal de double authentification, actif ou désactivé, bloqué ou non, mot de passe haché en **Argon2id** (vide tant que la personne ne l'a pas choisi). Tables d'accès associées : `password_tokens` (liens de mot de passe, empreinte seulement), `login_attempts` (tentatives de connexion), `auth_sessions` (sessions de connexion). Détail : `technical-specs/ws-tech-01-accounts-and-access.md` |
+| **Utilisateur** (`users`, `user_roles`) | numéro de badge (la lettre B, deux chiffres, un tiret, deux chiffres : `B\d{2}-\d{2}`, unique ; précisé le 2026-12-03, avant : une lettre quelconque), prénom et nom séparés, email (obligatoire, unique), téléphone (facultatif), rôles (un ou plusieurs, une ligne par rôle dans `user_roles`), canal de double authentification, actif ou désactivé, bloqué ou non, mot de passe haché en **Argon2id** (vide tant que la personne ne l'a pas choisi). Tables d'accès associées : `password_tokens` (liens de mot de passe, empreinte seulement), `login_attempts` (tentatives de connexion), `auth_sessions` (sessions de connexion). Détail : `technical-specs/ws-tech-01-accounts-and-access.md` |
 | **Formation** (`trainings`) | intitulé (200 caractères au plus), `title_key` (l'intitulé sans majuscules ni espaces en trop, **unique**), description (facultative, 2 000 caractères au plus), sous-domaine. Journalisée (US-010) |
 | **Domaine** et **sous-domaine** (`domains`, `subdomains`) | deux niveaux de classement : un domaine (nom unique) contient des sous-domaines (nom unique dans son domaine) ; une formation se range dans un sous-domaine. Journalisés ; la liste de départ est chargée par la migration `b88262b5a722`, donc hors du journal (US-010) |
 | **Module** (`modules`) | formation, titre (200 caractères au plus, `title_key` **unique dans la formation**), description (facultative), formateur (un **utilisateur** ayant le rôle formateur, ou vide : « Formateur à désigner » ; les formateurs ont un compte limité à leurs modules, `PRD.md` §5), date d'ajout (`clock_timestamp()`, qui fixe l'ordre). Journalisé **sous sa formation** (US-011) |

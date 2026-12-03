@@ -10,6 +10,7 @@ from app.bll.bll_password import check_strength, hash_password
 from app.core.config import settings
 from app.core.exceptions import (
     AdminAlreadyExistsError,
+    BadgeRenameError,
     ForbiddenError,
     InvalidInputError,
     InvalidPasswordLinkError,
@@ -24,10 +25,11 @@ from app.entities.ent_audit import (
     SIGNED_IN_LABEL,
     EntAuditActor,
 )
-from app.entities.ent_user import EntActor, EntNewUser, EntResetLink, EntUsedLink, EntUser, Role
+from app.entities.ent_user import EntActor, EntBadgeChange, EntNewUser, EntResetLink, EntUsedLink, EntUser, Role
 
-# Une lettre majuscule, deux chiffres, un tiret, deux chiffres (US-002, décision 2B).
-BADGE_PATTERN = re.compile(r"^[A-Z]\d{2}-\d{2}$")
+# La lettre B, deux chiffres, un tiret, deux chiffres : tous les badges AAN
+# commencent par B (précisé le 2026-12-03 ; avant : une lettre quelconque, US-002).
+BADGE_PATTERN = re.compile(r"^B\d{2}-\d{2}$")
 _EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 # Qui peut créer un compte, et avec quels rôles (PRD.md §5 ; US-002, décision 4A).
@@ -97,7 +99,7 @@ class BllUser:
     def _validate(self, account: AccountInput) -> EntNewUser:
         badge = account.badge.strip().upper()
         if not BADGE_PATTERN.match(badge):
-            raise InvalidInputError("Le badge doit avoir la forme A00-00 : une lettre, deux chiffres, un tiret, deux chiffres.")
+            raise InvalidInputError("Le badge doit avoir la forme B00-00 : la lettre B, deux chiffres, un tiret, deux chiffres.")
         first_name, last_name = account.first_name.strip(), account.last_name.strip()
         if not first_name or not last_name:
             raise InvalidInputError("Le nom et le prénom sont obligatoires.")
@@ -170,6 +172,40 @@ class BllUser:
             self._require_admin(actor)
         with acting_as(audit_actor(actor)):
             return self._dal.unblock(user_id, self._clock())
+
+    def rename_badges(self, chosen: dict[str, str] | None = None) -> list[EntBadgeChange]:
+        """Passe au format B00-00 tous les badges qui n'y sont pas (commande
+        `rename-badges`, 2026-12-03). Par défaut, seule la lettre devient B ;
+        `chosen` donne à la main le nouveau badge d'un compte (ANCIEN → NOUVEAU).
+
+        Tout ou rien : un badge choisi mal formé, un ancien badge inconnu, ou deux
+        comptes qui finiraient avec le même badge, et rien ne change."""
+        chosen = {old.strip().upper(): new.strip().upper() for old, new in (chosen or {}).items()}
+        users = sorted(self._dal.list_users(), key=lambda u: u.badge)
+        to_rename = [u for u in users if not BADGE_PATTERN.match(u.badge)]
+        problems = [
+            f"{old} : aucun compte à renommer ne porte ce badge." for old in sorted(chosen)
+            if old not in {u.badge for u in to_rename}
+        ]
+        new_badges = {u.id: chosen.get(u.badge, "B" + u.badge[1:]) for u in to_rename}
+        problems += [
+            f"{u.badge} → {new_badges[u.id]} : ce badge n'a pas la forme B00-00."
+            for u in to_rename if not BADGE_PATTERN.match(new_badges[u.id])
+        ]
+        holders: dict[str, list[str]] = {u.badge: [u.badge] for u in users if u.id not in new_badges}
+        for u in to_rename:
+            holders.setdefault(new_badges[u.id], []).append(u.badge)
+        problems += [
+            f"{badge} serait porté par {' et '.join(olds)} : donnez un autre badge avec --map ANCIEN=NOUVEAU."
+            for badge, olds in sorted(holders.items()) if len(olds) > 1
+        ]
+        if problems:
+            raise BadgeRenameError(problems)
+        if not new_badges:
+            return []
+        with acting_as(audit_actor(None)):
+            renamed = {u.id: u for u in self._dal.rename_badges(new_badges)}
+        return [EntBadgeChange(old_badge=u.badge, user=renamed[u.id]) for u in to_rename]
 
     def get_by_badge(self, actor: EntActor, badge: str) -> EntUser:
         """Un compte, pour sa page (US-009) : ceux qui voient la liste des comptes."""

@@ -52,7 +52,7 @@ export function LoginPage() {
           <input
             className={inputClass}
             autoComplete="username"
-            placeholder="A00-00"
+            placeholder="B00-00"
             value={badge}
             onChange={(e) => edit(setBadge)(e.target.value)}
           />

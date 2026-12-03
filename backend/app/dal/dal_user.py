@@ -231,6 +231,18 @@ class DalUser:
             session.refresh(model)
             return _to_entity(model)
 
+    def rename_badges(self, new_badges: dict[uuid.UUID, str]) -> list[EntUser]:
+        """Change les badges en une seule transaction : tous, ou aucun. Chaque
+        changement passe par le journal ; les sessions ouvertes restent valables."""
+        with self._sessions() as session:
+            models = [session.get(UserModel, user_id) for user_id in new_badges]
+            for model in models:
+                model.badge = new_badges[model.id]
+            session.commit()
+            for model in models:
+                session.refresh(model)
+            return [_to_entity(m) for m in models]
+
     def get_user_by_badge(self, badge: str) -> EntUser:
         with self._sessions() as session:
             model = session.scalars(select(UserModel).where(UserModel.badge == badge)).one_or_none()

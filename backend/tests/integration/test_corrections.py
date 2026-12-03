@@ -40,12 +40,12 @@ def test_requests_on_every_record_with_the_trainer_limits(session_factory) -> No
         user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
         return user, EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    _, admin = account("R11-11", "it_admin")
-    _, secretary = account("R12-12", "secretary")
-    _, coordinator = account("R13-13", "coordinator")
-    _, direction = account("R14-14", "direction")
-    paul, paul_actor = account("R15-15", "trainer")
-    rose, rose_actor = account("R16-16", "trainer")
+    _, admin = account("B11-11", "it_admin")
+    _, secretary = account("B12-12", "secretary")
+    _, coordinator = account("B13-13", "coordinator")
+    _, direction = account("B14-14", "direction")
+    paul, paul_actor = account("B15-15", "trainer")
+    rose, rose_actor = account("B16-16", "trainer")
 
     trainings = BllTraining(DalTraining(session_factory))
     title = f"Rampe {uuid.uuid4().hex[:6]}"
@@ -128,8 +128,8 @@ def test_the_admin_decides_and_the_coordinator_reads(session_factory) -> None:
         user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
         return EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    admin, secretary = account("R21-21", "it_admin"), account("R22-22", "secretary")
-    coordinator, direction = account("R23-23", "coordinator"), account("R24-24", "direction")
+    admin, secretary = account("B21-21", "it_admin"), account("B22-22", "secretary")
+    coordinator, direction = account("B23-23", "coordinator"), account("B24-24", "direction")
     training = BllTraining(DalTraining(session_factory)).create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     bll = BllCorrection(DalCorrection(session_factory), BllCorrection.targets_for(session_factory),
                         clock=lambda: datetime(2026, 12, 3, 15, tzinfo=UTC))
@@ -144,7 +144,7 @@ def test_the_admin_decides_and_the_coordinator_reads(session_factory) -> None:
     # Valider avec un mot ; refuser avec un motif ; une suppression se valide par « Supprimer la fiche et valider » (US-023) ; la décision est définitive.
     done = bll.decide(admin, first.id, "corrected", "ignoré", "  Intitulé corrigé.  ")
     assert (done.status.value, done.decision_note, done.decision_reason, done.decided_by_name) == (
-        "corrected", "Intitulé corrigé.", None, "Prénom R21-21 (R21-21)")
+        "corrected", "Intitulé corrigé.", None, "Prénom B21-21 (B21-21)")
     with pytest.raises(InvalidInputError, match="motif"):
         bll.decide(admin, second.id, "refused", " ", None)
     assert bll.decide(admin, second.id, "refused", "La description est voulue.", None).decision_reason == "La description est voulue."

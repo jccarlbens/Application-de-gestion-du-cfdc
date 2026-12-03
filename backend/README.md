@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-03T14:38:48Z
+updated: 2026-12-03T14:52:08Z
 ---
 
 # backend — API de l'application CUFDC
@@ -118,7 +118,7 @@ Sans cookie de session, les routes protégées répondent `401 Vous n'êtes pas 
 Un compte se crée sans mot de passe ; la personne reçoit par email un lien, valable 48 heures, pour choisir le sien. En attendant l'écran des comptes (US-009), deux commandes créent aussi les comptes (l'écran « Comptes » de US-009 le fait depuis le navigateur) :
 
 ```bash
-uv run python -m app.cli create-admin --badge A01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
+uv run python -m app.cli create-admin --badge B01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
 ```
 
 ```bash
@@ -128,11 +128,18 @@ uv run python -m app.cli create-user --badge B07-42 --first-name Marie --last-na
 - `create-admin` crée le **premier** administrateur et refuse de servir une seconde fois.
 - `unblock-user --badge B07-42` débloque un compte bloqué après 5 échecs de connexion. L'écran « Comptes » (US-009) le fait aussi.
 - `create-user` accepte un ou plusieurs `--role` parmi `secretary`, `coordinator`, `service_head`, `trainer`, `it_admin`, `direction`.
+- **Tous les badges ont la forme `B00-00`** (la lettre B, deux chiffres, un tiret, deux chiffres). `rename-badges` passe à cette forme les badges qui n'y sont pas, une fois par base : par défaut seule la lettre devient B (`A09-09` → `B09-09`) ; chaque changement est journalisé et le titulaire reçoit l'email « CUFDC — Votre numéro de badge a changé » ; son mot de passe et ses sessions ne changent pas.
+  - **Tout ou rien :** si deux comptes devaient finir avec le même badge (`D01-01` et `S01-01` → `B01-01`), rien ne change et la commande les liste ; choisissez alors le badge de l'un d'eux avec `--map ANCIEN=NOUVEAU` (répétable), puis relancez.
+  - Un email qui ne part pas n'annule rien : la commande le signale (« email NON envoyé, prévenez la personne »).
+
+```bash
+uv run python -m app.cli rename-badges --map S01-01=B01-11
+```
 
 **Sur le serveur de test**, le plan gratuit de Render n'a pas de terminal : lancez la commande **depuis votre poste**, avec l'adresse de la base Neon et les réglages Brevo, pour que l'email parte vraiment et que le lien mène au serveur de test :
 
 ```bash
-DATABASE_URL='postgresql://…neon.tech/…' APP_BASE_URL=https://cfdc-frontend.onrender.com SMTP_HOST=smtp-relay.brevo.com SMTP_PORT=587 SMTP_STARTTLS=true SMTP_USERNAME='…' SMTP_PASSWORD='…' EMAIL_SENDER='CUFDC <adresse vérifiée>' uv run python -m app.cli create-admin --badge A01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
+DATABASE_URL='postgresql://…neon.tech/…' APP_BASE_URL=https://cfdc-frontend.onrender.com SMTP_HOST=smtp-relay.brevo.com SMTP_PORT=587 SMTP_STARTTLS=true SMTP_USERNAME='…' SMTP_PASSWORD='…' EMAIL_SENDER='CUFDC <adresse vérifiée>' uv run python -m app.cli create-admin --badge B01-01 --first-name Jean --last-name Paul --email jean.paul@example.test
 ```
 
 Le serveur de test ne reçoit **que des données fictives** ; utilisez des adresses email que vous lisez vous-même.

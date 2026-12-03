@@ -27,7 +27,7 @@ def test_my_modules_follow_the_current_trainer(session_factory, tmp_path) -> Non
     def account(badge, role):
         return users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
 
-    admin_user, paul_user, rose_user = account("Q31-31", "it_admin"), account("Q32-32", "trainer"), account("Q33-33", "trainer")
+    admin_user, paul_user, rose_user = account("B31-31", "it_admin"), account("B32-32", "trainer"), account("B33-33", "trainer")
     admin = EntActor(user_id=admin_user.id, roles=frozenset({Role.IT_ADMIN}))
     paul = EntActor(user_id=paul_user.id, roles=frozenset({Role.TRAINER}))
     rose = EntActor(user_id=rose_user.id, roles=frozenset({Role.TRAINER}))

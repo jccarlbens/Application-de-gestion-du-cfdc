@@ -43,8 +43,8 @@ def test_enroll_find_withdraw_and_reenroll(session_factory) -> None:
         user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
         return EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    admin, secretary = account("Q71-71", "it_admin"), account("Q72-72", "secretary")
-    coordinator = account("Q73-73", "coordinator")
+    admin, secretary = account("B71-71", "it_admin"), account("B72-72", "secretary")
+    coordinator = account("B73-73", "coordinator")
     training = BllTraining(DalTraining(session_factory)).create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     requests = BllTrainingRequest(DalTrainingRequest(session_factory), DalTraining(session_factory), today=lambda: TODAY)
     request = requests.create(admin, {"requesting_service": "Sûreté", "training_id": training.id, "expected_participants": 40})
@@ -61,7 +61,7 @@ def test_enroll_find_withdraw_and_reenroll(session_factory) -> None:
     person = {"last_name": f"Joseph{tag}", "first_name": "Hérold", "job_title": "Agent", "organization": "Sûreté",
               "nif": f"{nif[:3]}-{nif[3:6]}-{nif[6:9]}-{nif[9]}", "phone": "3700 1234"}
     first = bll.enroll(secretary, session.id, participant=person)
-    assert first.participant.nif is None and first.enrolled_by_name == "Prénom Q72-72 (Q72-72)"
+    assert first.participant.nif is None and first.enrolled_by_name == "Prénom B72-72 (B72-72)"
 
     # Retrouver par numéro, chercher sans accents ni majuscules.
     assert bll.lookup(secretary, nif, None).id == first.participant.id
@@ -98,7 +98,7 @@ def test_list_record_and_correction(session_factory) -> None:
         user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
         return EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    admin, direction = account("Q81-81", "it_admin"), account("Q82-82", "direction")
+    admin, direction = account("B81-81", "it_admin"), account("B82-82", "direction")
     training = BllTraining(DalTraining(session_factory)).create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     dal_sessions = DalTrainingSession(session_factory)
     sessions = BllTrainingSession(dal_sessions, DalTraining(session_factory), DalTrainingRequest(session_factory), today=lambda: TODAY)
@@ -119,7 +119,7 @@ def test_list_record_and_correction(session_factory) -> None:
     assert [r.participant.id for r in bll.page(direction, nif)[0]] == [me.id]
 
     record, listed = bll.record(direction, me.id)
-    assert record.created_by_name == "Prénom Q81-81 (Q81-81)"
+    assert record.created_by_name == "Prénom B81-81 (B81-81)"
     assert [s.id for s in listed] == [new.id, old.id]
 
     # Correction : un CIN déjà pris est refusé ; le nouveau nom se cherche ; le journal la garde.
@@ -139,9 +139,9 @@ def test_my_sessions_for_the_current_trainer_only(session_factory) -> None:
         user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
         return user, EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    _, admin = account("Q91-91", "it_admin")
-    paul, paul_actor = account("Q92-92", "trainer")
-    rose, rose_actor = account("Q93-93", "trainer")
+    _, admin = account("B91-91", "it_admin")
+    paul, paul_actor = account("B92-92", "trainer")
+    rose, rose_actor = account("B93-93", "trainer")
     trainings = BllTraining(DalTraining(session_factory))
     training = trainings.create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     mine = trainings.add_module(admin, training.id, "Vitesses", None, paul.id)

@@ -1,6 +1,7 @@
 """Les emails de sécurité envoyés au titulaire : à chaque connexion réussie
-(US-026), quand son compte se bloque (US-025), et pour le mot de passe
-oublié (US-006 : le lien, puis la confirmation du changement).
+(US-026), quand son compte se bloque (US-025), pour le mot de passe
+oublié (US-006 : le lien, puis la confirmation du changement), et quand son
+badge passe au format B00-00 (commande `rename-badges`).
 
 L'email de connexion remplace la double authentification, abandonnée le 2026-12-03 : une
 connexion qui n'est pas la sienne se remarque tout de suite. L'envoi ne doit
@@ -24,6 +25,7 @@ SUBJECT = "CUFDC — Nouvelle connexion à votre compte"
 BLOCKED_SUBJECT = "CUFDC — Votre compte est bloqué"
 RESET_SUBJECT = "CUFDC — Réinitialiser votre mot de passe"
 CHANGED_SUBJECT = "CUFDC — Votre mot de passe a été changé"
+BADGE_SUBJECT = "CUFDC — Votre numéro de badge a changé"
 UNKNOWN_BROWSER = "navigateur inconnu"
 
 _WEEKDAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
@@ -116,6 +118,15 @@ def compose_changed_body(user: EntUser, moment: datetime) -> str:
     )
 
 
+def compose_badge_body(user: EntUser, old_badge: str) -> str:
+    return (
+        f"Bonjour {user.first_name},\n\n"
+        f"Votre numéro de badge dans l'application CUFDC devient {user.badge} (au lieu de {old_badge}).\n"
+        f"Connectez-vous désormais avec {user.badge} ; votre mot de passe ne change pas.\n\n"
+        "Pour toute question, contactez l'administrateur informatique.\n"
+    )
+
+
 def describe_duration(minutes: int) -> str:
     """« 1 heure », « 2 heures », « 45 minutes »."""
     if minutes % 60 == 0:
@@ -146,9 +157,15 @@ class BllLoginNotice:
         """La confirmation d'une réinitialisation ; ne lève jamais (tâche de fond)."""
         self._deliver(user, CHANGED_SUBJECT, compose_changed_body(user, moment), "password_changed_notice_failed")
 
-    def _deliver(self, user: EntUser, subject: str, body: str, failure_event: str) -> None:
+    def send_badge_changed(self, user: EntUser, old_badge: str) -> bool:
+        """Le nouveau badge (commande `rename-badges`) ; ne lève jamais, dit si l'email est parti."""
+        return self._deliver(user, BADGE_SUBJECT, compose_badge_body(user, old_badge), "badge_notice_failed")
+
+    def _deliver(self, user: EntUser, subject: str, body: str, failure_event: str) -> bool:
         try:
             self._email.send(to=user.email, subject=subject, body=body)
         except Exception as error:  # noqa: BLE001 — la réponse est déjà partie : rien ne doit remonter.
             # Jamais l'adresse ni le badge dans les journaux.
             logger.error(failure_event, user_id=str(user.id), error_type=type(error).__name__)
+            return False
+        return True

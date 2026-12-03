@@ -83,7 +83,7 @@ function NewAccountForm({ viewer }: { viewer: Viewer }) {
     <form onSubmit={submit} noValidate className="space-y-4">
       <label className="block text-sm font-medium text-brand-900">
         Numéro de badge
-        <input className={inputClass} placeholder="A00-00" {...field('badge')} />
+        <input className={inputClass} placeholder="B00-00" {...field('badge')} />
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-brand-900">

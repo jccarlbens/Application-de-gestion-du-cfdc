@@ -44,7 +44,7 @@ def test_an_active_account_gets_a_one_hour_reset_link(world) -> None:
     assert [t["purpose"] for t in stored] == [LinkPurpose.RESET]
 
 
-@pytest.mark.parametrize("badge", ["Z99-99", "", "n'importe quoi"])
+@pytest.mark.parametrize("badge", ["B99-99", "", "n'importe quoi"])
 def test_an_unknown_or_malformed_badge_gets_nothing(world, badge) -> None:
     accounts, *_ = world
     assert accounts.request_password_reset(badge) is None
@@ -102,9 +102,9 @@ def test_resetting_changes_the_password_and_closes_open_sessions(world) -> None:
 
 def test_a_pending_account_can_ask_again_for_a_link(world) -> None:
     accounts, _, users, clock, _ = world
-    new_account = AccountInput("C03-33", "Léa", "Exemple", "lea@example.test", None, ["secretary"])
+    new_account = AccountInput("B03-33", "Léa", "Exemple", "lea@example.test", None, ["secretary"])
     pending = accounts.create_user(actor(Role.IT_ADMIN), new_account)
-    link = accounts.request_password_reset("C03-33")
+    link = accounts.request_password_reset("B03-33")
     assert link is not None and link.user.id == pending.id
 
 
@@ -159,7 +159,7 @@ def client():
 def test_the_answer_is_the_same_whether_the_badge_exists_or_not(client) -> None:
     http, notices = client
     known = http.post("/api/v1/password/forgot", json={"badge": "B07-42"})
-    unknown = http.post("/api/v1/password/forgot", json={"badge": "Z99-99"})
+    unknown = http.post("/api/v1/password/forgot", json={"badge": "B99-99"})
     again = http.post("/api/v1/password/forgot", json={"badge": "B07-42"})
     for response in (known, unknown, again):
         assert response.status_code == 202
@@ -182,10 +182,10 @@ def test_a_first_password_link_sends_no_changed_email(client) -> None:
     creation_mail = FakeEmail()
     users = FakeDalUser()
     app.dependency_overrides[get_bll_user] = lambda: BllUser(dal=users, email=creation_mail)
-    admin = users.add_user_with_password("A01-01", "x", roles=(Role.IT_ADMIN,))
+    admin = users.add_user_with_password("B01-01", "x", roles=(Role.IT_ADMIN,))
     app.dependency_overrides[get_current_actor] = lambda: EntActor(user_id=admin.id, roles=frozenset({Role.IT_ADMIN}))
     account = {
-        "badge": "C03-33", "first_name": "Léa", "last_name": "Exemple",
+        "badge": "B03-33", "first_name": "Léa", "last_name": "Exemple",
         "email": "lea@example.test", "phone": None, "roles": ["secretary"],
     }
     http.post("/api/v1/users", json=account)

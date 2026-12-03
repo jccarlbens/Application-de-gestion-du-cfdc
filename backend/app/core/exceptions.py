@@ -99,3 +99,11 @@ class DeletedRecordError(AppError):
 
 class DuplicateNameError(AppError):
     """Un nom ou un intitulé déjà pris (domaine, sous-domaine, formation)."""
+
+
+class BadgeRenameError(InvalidInputError):
+    """Le renommage des badges est refusé ; `problems` dit pourquoi, compte par compte."""
+
+    def __init__(self, problems: list[str]) -> None:
+        super().__init__("Aucun badge n'a été changé :\n" + "\n".join(f"- {p}" for p in problems))
+        self.problems = problems

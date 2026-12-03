@@ -98,6 +98,11 @@ class FakeDalUser:
         if self.auth:
             self.auth.close_user_sessions(user_id)
 
+    def rename_badges(self, new_badges):
+        for user_id, badge in new_badges.items():
+            self.users[user_id] = replace(self.users[user_id], badge=badge)
+        return [self.users[user_id] for user_id in new_badges]
+
     def unblock(self, user_id, now):
         self.users[user_id] = replace(self.get_user(user_id), is_blocked=False)
         self.failures_since[user_id] = now

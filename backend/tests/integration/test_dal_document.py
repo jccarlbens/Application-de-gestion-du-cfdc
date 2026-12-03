@@ -28,8 +28,8 @@ RAMP = uuid.UUID("0b1e0c3a-0000-4000-8000-000000000012")
 @pytest.fixture
 def setup(session_factory, tmp_path):
     users = BllUser(dal=DalUser(session_factory), email=FakeEmail(), clock=lambda: datetime(2026, 11, 20, tzinfo=UTC))
-    admin = users.create_user(None, AccountInput("Q21-21", "Ada", "Admin", f"{uuid.uuid4()}@example.test", None, ["it_admin"]))
-    paul = users.create_user(None, AccountInput("Q22-22", "Paul", "Michel", f"{uuid.uuid4()}@example.test", None, ["trainer"]))
+    admin = users.create_user(None, AccountInput("B21-21", "Ada", "Admin", f"{uuid.uuid4()}@example.test", None, ["it_admin"]))
+    paul = users.create_user(None, AccountInput("B22-22", "Paul", "Michel", f"{uuid.uuid4()}@example.test", None, ["trainer"]))
     as_admin = EntActor(user_id=admin.id, roles=frozenset({Role.IT_ADMIN}))
     trainings = BllTraining(DalTraining(session_factory))
     training = trainings.create_training(as_admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
@@ -45,7 +45,7 @@ def setup(session_factory, tmp_path):
 def test_upload_replace_and_open(setup) -> None:
     s = setup
     first = s["bll"].upload(s["admin"], s["module"].id, "Cours.pdf", files.pdf())
-    assert (first.uploaded_by_name, first.module_title, first.trainer_id) == ("Ada Admin (Q21-21)", "Vitesses", s["module"].trainer.id)
+    assert (first.uploaded_by_name, first.module_title, first.trainer_id) == ("Ada Admin (B21-21)", "Vitesses", s["module"].trainer.id)
     second = s["bll"].replace(s["admin"], first.id, "Cours-v2.pptx", files.pptx())
 
     listed = s["bll"].list_for_training(s["admin"], s["training"].id)
@@ -69,7 +69,7 @@ def test_uploads_are_told_in_the_history_of_the_training(setup) -> None:
     assert entries[2].after["replaced_by_id"] is not None
     # Le module figure dans chaque entrée, dès la création.
     assert {e.after["module_id"] for e in entries} == {str(s["module"].id)}
-    assert {e.actor_name for e in entries} == {"Ada Admin (Q21-21)"}
+    assert {e.actor_name for e in entries} == {"Ada Admin (B21-21)"}
 
 
 def test_no_orphan_file_when_the_record_cannot_be_saved(setup) -> None:

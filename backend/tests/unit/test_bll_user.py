@@ -54,16 +54,16 @@ def test_admin_creates_an_account_and_a_link_is_emailed(setup) -> None:
     assert "B07-42" in email.sent[0]["body"]
 
 
-@pytest.mark.parametrize("badge", ["A00-00", "B07-42", "z12-34"])
-def test_badge_accepts_any_letter_and_is_stored_in_capitals(setup, badge: str) -> None:
+@pytest.mark.parametrize("badge", ["B00-00", "B07-42", "b12-34"])
+def test_badge_starts_with_b_and_is_stored_in_capitals(setup, badge: str) -> None:
     bll, *_ = setup
     assert bll.create_user(ADMIN, _account(badge=badge)).badge == badge.upper()
 
 
-@pytest.mark.parametrize("badge", ["A0-00", "AA0-00", "A00_00", "100-00", "A00-000", ""])
+@pytest.mark.parametrize("badge", ["A00-00", "Z12-34", "B0-00", "BB0-00", "B00_00", "100-00", "B00-000", ""])
 def test_badge_with_the_wrong_format_is_refused(setup, badge: str) -> None:
     bll, *_ = setup
-    with pytest.raises(InvalidInputError, match="A00-00"):
+    with pytest.raises(InvalidInputError, match="B00-00"):
         bll.create_user(ADMIN, _account(badge=badge))
 
 
@@ -73,7 +73,7 @@ def test_badge_and_email_must_be_unique(setup) -> None:
     with pytest.raises(DuplicateBadgeError):
         bll.create_user(ADMIN, _account(email="autre@example.test"))
     with pytest.raises(DuplicateEmailError):
-        bll.create_user(ADMIN, _account(badge="C01-01", email="MARIE@example.test "))
+        bll.create_user(ADMIN, _account(badge="B03-01", email="MARIE@example.test "))
 
 
 @pytest.mark.parametrize(
@@ -95,7 +95,7 @@ def test_coordinator_creates_accounts_but_never_an_admin(setup) -> None:
     bll, *_ = setup
     assert bll.create_user(COORDINATOR, _account(roles=("trainer",))).roles == {Role.TRAINER}
     with pytest.raises(ForbiddenError):
-        bll.create_user(COORDINATOR, _account(badge="C01-01", email="c@example.test", roles=("it_admin",)))
+        bll.create_user(COORDINATOR, _account(badge="B03-01", email="c@example.test", roles=("it_admin",)))
 
 
 @pytest.mark.parametrize("role", [Role.SECRETARY, Role.SERVICE_HEAD, Role.TRAINER, Role.DIRECTION])
@@ -118,7 +118,7 @@ def test_create_first_admin_only_once(setup) -> None:
     admin = bll.create_first_admin(_account(roles=()))
     assert Role.IT_ADMIN in admin.roles
     with pytest.raises(AdminAlreadyExistsError):
-        bll.create_first_admin(_account(badge="C01-01", email="c@example.test"))
+        bll.create_first_admin(_account(badge="B03-01", email="c@example.test"))
 
 
 def test_command_line_creates_any_account(setup) -> None:
@@ -153,7 +153,7 @@ def test_only_admin_changes_roles_and_activation(setup) -> None:
 
 def test_the_last_active_admin_cannot_be_deactivated_nor_lose_the_role(setup) -> None:
     bll, *_ = setup
-    admin = bll.create_first_admin(_account(badge="A01-01", email="admin@example.test"))
+    admin = bll.create_first_admin(_account(badge="B01-01", email="admin@example.test"))
     with pytest.raises(LastAdminError):
         bll.set_active(ADMIN, admin.id, False)
     with pytest.raises(LastAdminError):
@@ -162,8 +162,8 @@ def test_the_last_active_admin_cannot_be_deactivated_nor_lose_the_role(setup) ->
 
 def test_an_admin_can_go_once_another_admin_is_active(setup) -> None:
     bll, *_ = setup
-    first = bll.create_first_admin(_account(badge="A01-01", email="admin@example.test"))
-    bll.create_user(ADMIN, _account(badge="A01-02", email="admin2@example.test", roles=("it_admin",)))
+    first = bll.create_first_admin(_account(badge="B01-01", email="admin@example.test"))
+    bll.create_user(ADMIN, _account(badge="B01-02", email="admin2@example.test", roles=("it_admin",)))
     assert bll.set_active(ADMIN, first.id, False).is_active is False
 
 

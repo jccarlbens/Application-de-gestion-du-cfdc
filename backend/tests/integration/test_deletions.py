@@ -46,9 +46,9 @@ def test_delete_block_hide_restore_and_validate(session_factory) -> None:
         user = users.create_user(None, AccountInput(badge, "Prénom", badge, f"{uuid.uuid4()}@example.test", None, [role]))
         return user, EntActor(user_id=user.id, roles=frozenset({Role(role)}))
 
-    _, admin = account("R31-31", "it_admin")
-    _, secretary = account("R32-32", "secretary")
-    paul, paul_actor = account("R33-33", "trainer")
+    _, admin = account("B31-31", "it_admin")
+    _, secretary = account("B32-32", "secretary")
+    paul, paul_actor = account("B33-33", "trainer")
     dal_training = DalTraining(session_factory)
     trainings = BllTraining(dal_training)
     title = f"Doublon {uuid.uuid4().hex[:6]}"
@@ -106,7 +106,7 @@ def test_delete_block_hide_restore_and_validate(session_factory) -> None:
     # La liste des fiches supprimées, les plus récentes d'abord.
     mine = [r for r in bll.deleted(admin) if r.target_id in (session.id, request.id, training.id)]
     assert [r.target_type for r in mine] == ["training", "training_request", "training_session"]
-    assert mine[0].label == f"Formation « {title} »" and mine[0].deleted_by_name == "Prénom R31-31 (R31-31)"
+    assert mine[0].label == f"Formation « {title} »" and mine[0].deleted_by_name == "Prénom B31-31 (B31-31)"
 
     # Restaurer : le parent d'abord ; la session revient avec ses créneaux.
     with pytest.raises(InvalidInputError, match="Restaurez d'abord la formation"):
