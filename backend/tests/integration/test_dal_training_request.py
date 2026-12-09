@@ -28,7 +28,7 @@ pytestmark = pytest.mark.integration
 RAMP = uuid.UUID("0b1e0c3a-0000-4000-8000-000000000012")
 
 
-def test_a_request_is_recorded_with_its_session_adjusted_and_cancelled(session_factory) -> None:
+def test_a_request_is_recorded_with_its_session_adjusted_and_failed(session_factory) -> None:
     users = BllUser(dal=DalUser(session_factory), email=FakeEmail(), clock=lambda: datetime(2026, 11, 24, tzinfo=UTC))
 
     def account(badge, first, role):
@@ -63,10 +63,10 @@ def test_a_request_is_recorded_with_its_session_adjusted_and_cancelled(session_f
         bll.adjust(secretary, request.id, {**data, "training_id": other.id})
     assert request.id in {r.id for r in bll.list(secretary, "planned")}
 
-    # Sa session annulée : la demande est annulée, ses dates ne changent plus.
-    sessions.cancel(coordinator, session.id, "Salle indisponible")
-    assert bll.get(secretary, request.id).state(today) is RequestState.CANCELLED
-    assert request.id in {r.id for r in bll.list(secretary, "cancelled")}
+    # Sa session échouée : la demande est échouée, ses dates ne changent plus.
+    sessions.fail(coordinator, session.id, "Salle indisponible")
+    assert bll.get(secretary, request.id).state(today) is RequestState.FAILED
+    assert request.id in {r.id for r in bll.list(secretary, "failed")}
     with pytest.raises(InvalidInputError, match="ses dates ne changent plus"):
         bll.adjust(secretary, request.id, {**data, "starts_on": date(2026, 12, 16), "ends_on": date(2026, 12, 16)})
 

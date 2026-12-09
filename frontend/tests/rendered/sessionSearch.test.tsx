@@ -7,7 +7,7 @@ import { json, me, renderApp } from './renderApp'
 function session(overrides: Record<string, unknown> = {}) {
   return {
     id: 's-1', training_id: 't-1', training_title: 'Conduite sur la rampe', request_id: null, request_service: null,
-    label: 'Groupe A', starts_on: '2026-12-02', ends_on: '2026-12-05', status: 'planned', cancel_reason: null,
+    label: 'Groupe A', starts_on: '2026-12-02', ends_on: '2026-12-05', status: 'planned', failure_reason: null,
     planned_by_name: 'Rose Pierre (B05-55)', created_at: '2026-11-24T15:00:00Z', enrolled: 3, ...overrides,
   }
 }
@@ -73,12 +73,12 @@ describe('La vue « Liste » des sessions (US-028)', () => {
 
   it("reprend les filtres de l'adresse", async () => {
     page(['coordinator'], '/sessions?vue=liste&formation=t-1&du=2026-06-01&au=2026-11-30&statut=all', {
-      '/training-sessions?training_id=t-1&from=2026-06-01&to=2026-11-30': () => json([session({ status: 'cancelled', enrolled: 0 })]),
+      '/training-sessions?training_id=t-1&from=2026-06-01&to=2026-11-30': () => json([session({ status: 'failed', enrolled: 0 })]),
     })
     expect(await screen.findByText('1 session')).toBeInTheDocument()
     expect(screen.getByLabelText('Du')).toHaveValue('2026-06-01')
     expect(screen.getByLabelText('Statut')).toHaveValue('all')
-    expect(within(screen.getByRole('table')).getByText('Annulée')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Échouée')).toBeInTheDocument()
   })
 
   it('refuse un début après la fin sans interroger le serveur', async () => {

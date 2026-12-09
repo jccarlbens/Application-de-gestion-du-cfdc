@@ -62,7 +62,7 @@ export function sessionsOn(day: string, sessions: readonly TrainingSession[]): T
   return sessions.filter((s) => s.startsOn <= day && day <= s.endsOn)
 }
 
-/** Les statuts du filtre ; par défaut, les annulées sont masquées (US-017, décision 3). */
+/** Les statuts du filtre ; par défaut, les échouées sont masquées (US-017, décision 3). */
 export type StatusFilter = 'visible' | 'all' | SessionStatus
 
 export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
@@ -70,7 +70,7 @@ export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'Toutes' },
   { value: 'planned', label: 'Planifiées' },
   { value: 'finished', label: 'Terminées' },
-  { value: 'cancelled', label: 'Annulées' },
+  { value: 'failed', label: 'Échouées' },
 ]
 
 export function statusesFor(filter: StatusFilter): SessionStatus[] {

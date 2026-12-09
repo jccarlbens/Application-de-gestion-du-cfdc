@@ -93,7 +93,7 @@ export type ParticipantSession = {
   label: string | null
   startsOn: string
   endsOn: string
-  status: 'planned' | 'finished' | 'cancelled'
+  status: 'planned' | 'finished' | 'failed'
 }
 
 export type ParticipantRecord = {

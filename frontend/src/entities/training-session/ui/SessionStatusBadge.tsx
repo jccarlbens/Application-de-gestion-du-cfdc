@@ -3,7 +3,7 @@ import { SESSION_STATUS_LABELS, type SessionStatus } from '../model/trainingSess
 const COLORS: Record<SessionStatus, string> = {
   planned: 'bg-brand-100 text-brand-900',
   finished: 'bg-green-100 text-green-900',
-  cancelled: 'bg-gray-200 text-gray-800',
+  failed: 'bg-gray-200 text-gray-800',
 }
 
 export function SessionStatusBadge({ status }: { status: SessionStatus }) {

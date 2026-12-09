@@ -6,7 +6,7 @@ import { json, me, renderApp } from './renderApp'
 function session(overrides: Record<string, unknown> = {}) {
   return {
     id: 's-1', training_id: 't-1', training_title: 'Conduite sur la rampe', request_id: null, request_service: null, label: null,
-    starts_on: '2026-12-01', ends_on: '2026-12-08', status: 'planned', cancel_reason: null, planned_by_name: 'Rose Pierre (E05-55)',
+    starts_on: '2026-12-01', ends_on: '2026-12-08', status: 'planned', failure_reason: null, planned_by_name: 'Rose Pierre (E05-55)',
     created_at: '2026-11-30T15:00:00Z', ...overrides,
   }
 }
@@ -76,8 +76,8 @@ describe('Les horaires sur la fiche d’une session', () => {
     expect(screen.getAllByRole('button', { name: 'Modifier' }).length).toBeGreaterThanOrEqual(2)
   })
 
-  it("n'ajoute rien à une session annulée", async () => {
-    page(['it_admin'], { status: 'cancelled', cancel_reason: 'Formateur absent' })
+  it("n'ajoute rien à une session échouée", async () => {
+    page(['it_admin'], { status: 'failed', failure_reason: 'Formateur absent' })
     await screen.findByRole('heading', { name: 'mercredi 2 décembre 2026' })
     expect(screen.queryByRole('button', { name: 'Ajouter un créneau' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Retirer' })).not.toBeInTheDocument()

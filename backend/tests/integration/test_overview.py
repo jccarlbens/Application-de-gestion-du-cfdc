@@ -42,11 +42,11 @@ def test_counts_sessions_held_people_and_enrollments(session_factory) -> None:
     world.enroll(other, ann)  # Ann, deux sessions : une personne, deux inscriptions
     world.enroll(other, bob, withdrawn=True)  # retirée : ne compte pas
 
-    # Ne comptent pas : annulée, pas terminée (fin aujourd'hui), fin hors période.
-    cancelled = world.session(ramp, date(2031, 6, 5), date(2031, 6, 6), status="cancelled")
+    # Ne comptent pas : échouée, pas terminée (fin aujourd'hui), fin hors période.
+    failed = world.session(ramp, date(2031, 6, 5), date(2031, 6, 6), status="failed")
     running = world.session(ramp, date(2031, 6, 10), date(2031, 6, 15))
     may = world.session(ramp, date(2031, 5, 20), date(2031, 5, 31))
-    for s in (cancelled, running, may):
+    for s in (failed, running, may):
         world.enroll(s, world.person())
 
     figures = overview(session_factory).figures
@@ -116,7 +116,7 @@ def test_upcoming_sessions_running_or_starting_within_30_days(session_factory) -
     last_day = world.session(ramp, date(2031, 7, 15), date(2031, 7, 20))  # commence au 30e jour
     world.session(ramp, date(2031, 7, 16), date(2031, 7, 17))  # au-delà
     world.session(ramp, date(2031, 6, 1), date(2031, 6, 14))  # finie hier
-    world.session(ramp, date(2031, 6, 20), date(2031, 6, 21), status="cancelled")
+    world.session(ramp, date(2031, 6, 20), date(2031, 6, 21), status="failed")
     world.enroll(running, world.person())
     world.enroll(running, world.person())
     world.enroll(running, world.person(), withdrawn=True)

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-09T18:45:03Z
+updated: 2026-12-09T20:23:39Z
 ---
 
 # WS-03 — Demandes et planification : implémentation
@@ -14,7 +14,7 @@ updated: 2026-12-09T18:45:03Z
 | Table | Contenu | Journal |
 |---|---|---|
 | `training_requests` | `requesting_service` (150), `is_external`, `received_on` (date), `training_id`, `expected_participants`, `comment` (2 000), `recorded_by`, `created_at` ; plus de `status` ni de décision depuis US-033, plus de `desired_period` ni de classement (`closed_*`) depuis US-039 | journalisée, sujet `training_requests` |
-| `training_sessions` | `training_id`, `request_id` (nullable pour les sessions d'avant US-039, toujours rempli depuis), `label` (100, plus saisi), `starts_on`, `ends_on` (dates), `status` (`planned`, `cancelled`), `cancel_reason`, `planned_by`, `created_at` | journalisée, sujet `training_sessions` |
+| `training_sessions` | `training_id`, `request_id` (nullable pour les sessions d'avant US-039, toujours rempli depuis), `label` (100, plus saisi), `starts_on`, `ends_on` (dates), `status` (`planned`, `failed` ; `cancelled` avant US-038), `failure_reason` (`cancel_reason` avant US-038), `planned_by`, `created_at` | journalisée, sujet `training_sessions` |
 | `session_slots` | `session_id`, `day` (date), `starts_at`, `ends_at` (heures), `module_id` (nullable), `added_by`, `created_at` | journalisée **sous sa session** |
 
 **Migrations :** `b7595d03451e` (demandes), `5fc32d3d2405` (sessions), `60436f85eb0e` (créneaux). Chacune a été vérifiée dans les deux sens.
@@ -24,9 +24,9 @@ updated: 2026-12-09T18:45:03Z
 - **Les noms évitent les homonymes :** `training_requests`, pas `requests` (les demandes de correction sont `correction_requests`, Epic 5) ; `training_sessions`, pas `sessions` (`auth_sessions` existe depuis US-004).
 - **Dates et heures prévues sans fuseau** (`Date`, `Time`), dans le calendrier de l'AAN ; les traces (`created_at`) restent en UTC. Règle : `SOLUTION_DESIGN.md` §6.
 - **Une demande lit sa session** (US-039) par une sous-requête `LATERAL` (`dal_training_request._main_session()`) : la première session non supprimée, par `created_at` ; elle apporte `session_id`, `starts_on`, `ends_on` et le statut. L'import de `TrainingSessionModel` est fait **dans** les fonctions, pour éviter l'import circulaire entre les deux DAL.
-- **L'état d'une demande est celui de sa session**, calculé dans l'entité (`EntTrainingRequest.state(today)`) : `cancelled`, `finished` si `ends_on < today`, sinon `planned` ; `None` pour une demande supprimée sans session vivante. Le filtre `?state=` s'applique dans la BLL, puisque « terminée » dépend d'aujourd'hui. `RequestState` porte les trois valeurs.
+- **L'état d'une demande est celui de sa session**, calculé dans l'entité (`EntTrainingRequest.state(today)`) : `failed`, `finished` si `ends_on < today`, sinon `planned` ; `None` pour une demande supprimée sans session vivante. Le filtre `?state=` s'applique dans la BLL, puisque « terminée » dépend d'aujourd'hui. `RequestState` porte les trois valeurs.
 - **Créer une demande crée sa session dans la même transaction** (`DalTrainingRequest.create(data, starts_on, ends_on, recorded_by)` : la demande, un `flush`, puis la session). **L'ajuster** passe les nouvelles dates à `dal_training_session.move_session`, qui déplace la session et décale ses créneaux, dans la transaction de la mise à jour.
-- **« Terminée » n'est jamais stocké.** `EntTrainingSession.display_status(today)` le calcule à chaque lecture : `ends_on < today` et non annulée. **Ne pas ajouter de statut `finished` en base** : il faudrait le mettre à jour chaque nuit.
+- **« Terminée » n'est jamais stocké.** `EntTrainingSession.display_status(today)` le calcule à chaque lecture : `ends_on < today` et non échouée. **Ne pas ajouter de statut `finished` en base** : il faudrait le mettre à jour chaque nuit.
 - **L'ordre** suit `created_at`, rempli par `clock_timestamp()` (même raison que les modules : `ws-tech-02-trainings-and-modules.md`).
 
 ## « Aujourd'hui »
@@ -41,16 +41,16 @@ updated: 2026-12-09T18:45:03Z
 - **`bll_training_request.py` :**
   - **constantes :** `READERS` (tous sauf le formateur), `RECORDERS` (secrétaire, coordonnateur, chef de service, administrateur), `ADJUSTERS` (secrétaire, coordonnateur, administrateur) ;
   - **dates** (`_dates`) : obligatoires, la fin pas avant le début ;
-  - **ajuster** ne change plus la formation d'une demande qui a sa session ; de nouvelles dates passent par `_check_move` : session annulée refusée, formation terminée réservée à l'administrateur (`403`), et aucun créneau décalé (du même nombre de jours que le début, lus par `DalSessionSlot`) ne doit tomber après la nouvelle fin.
+  - **ajuster** ne change plus la formation d'une demande qui a sa session ; de nouvelles dates passent par `_check_move` : session échouée refusée, formation terminée réservée à l'administrateur (`403`), et aucun créneau décalé (du même nombre de jours que le début, lus par `DalSessionSlot`) ne doit tomber après la nouvelle fin.
 - **`bll_training_session.py` :**
-  - `PLANNERS` (coordonnateur, administrateur) annulent ; **plus de `plan` ni de `reschedule`** (US-039) : une session naît de sa demande, et ses dates suivent la demande ;
-  - **remettre en « planifiée »** passe par une route à part (`/restore`), réservée à l'administrateur, plutôt que par un champ modifiable : l'historique peut ainsi dire « annulation corrigée » ;
+  - `PLANNERS` (coordonnateur, administrateur) déclarent l'échec (`fail`), refusé dès que `starts_on <= today`, administrateur compris (US-038) ; **plus de `plan` ni de `reschedule`** (US-039) : une session naît de sa demande, et ses dates suivent la demande ;
+  - **remettre en « planifiée »** passe par une route à part (`/restore`), réservée à l'administrateur, plutôt que par un champ modifiable : l'historique peut ainsi dire « échec corrigé » ;
   - **lister :** `list(actor, period, domain_id, statuses)`. Le filtre sur le statut s'applique **après** le calcul de « terminée », dans la BLL.
 - **`bll_session_slot.py` :**
   - `ARRANGERS` (coordonnateur, chef de service, administrateur) ajoutent ; l'administrateur seul modifie (`update`) ou retire (`remove`) ;
   - **heures :** au quart d'heure (`STEP_MINUTES`), entre 6 h et 22 h, la fin après le début ; **répéter :** jusqu'à `until`, `weekdays_only` en option, `MAX_DAYS` (366) au plus ;
-  - **avertissements :** `DalSessionSlot.conflicts` cherche, avec le formateur **actuel** du module, les créneaux qui chevauchent dans les sessions non annulées, et les créneaux qui se chevauchent dans la même session. Ils reviennent avec la réponse (`warnings`) ; rien n'est refusé ;
-  - **`my_upcoming(actor)`** : les créneaux des `UPCOMING_DAYS` (30) prochains jours dont l'acteur est le formateur actuel, sessions annulées exclues. Il lit l'identifiant **de la session de connexion**, jamais un identifiant envoyé par l'écran.
+  - **avertissements :** `DalSessionSlot.conflicts` cherche, avec le formateur **actuel** du module, les créneaux qui chevauchent dans les sessions non échouées, et les créneaux qui se chevauchent dans la même session. Ils reviennent avec la réponse (`warnings`) ; rien n'est refusé ;
+  - **`my_upcoming(actor)`** : les créneaux des `UPCOMING_DAYS` (30) prochains jours dont l'acteur est le formateur actuel, sessions échouées exclues. Il lit l'identifiant **de la session de connexion**, jamais un identifiant envoyé par l'écran.
 
 ## Les dates d'une session et ses créneaux
 
@@ -71,15 +71,15 @@ updated: 2026-12-09T18:45:03Z
 
 | Route | Accès (route) | Règle fine (BLL) |
 |---|---|---|
-| `GET /training-requests?state=…`, `GET /training-requests/{id}` | tous sauf formateur | `state` : `planned`, `finished`, `cancelled` ; la réponse porte `session_id`, `starts_on`, `ends_on`, `state` |
+| `GET /training-requests?state=…`, `GET /training-requests/{id}` | tous sauf formateur | `state` : `planned`, `finished`, `failed` ; la réponse porte `session_id`, `starts_on`, `ends_on`, `state` |
 | `POST /training-requests` | secrétaire, coordonnateur, chef de service, administrateur | `starts_on` et `ends_on` obligatoires ; crée la session |
 | `PUT /training-requests/{id}` | secrétaire, coordonnateur, administrateur | formation figée ; dates : limites ci-dessus |
 | `GET /training-sessions?from=&to=&domain_id=&status=` | tous sauf formateur | `from` et `to` : les sessions qui **touchent** la période ; `status` répétable, statut déduit |
 | `GET /training-sessions/{id}`, `GET /trainings/{id}/sessions`, `GET /training-requests/{id}/sessions` | tous sauf formateur | |
-| `POST /training-sessions/{id}/cancel` | coordonnateur, administrateur | motif obligatoire |
+| `POST /training-sessions/{id}/fail` | coordonnateur, administrateur | motif obligatoire ; refusé dès le premier jour de la session (US-038) |
 | `POST /training-sessions/{id}/restore` | administrateur | |
 | `GET /training-sessions/{id}/slots` | tous sauf formateur | avec module et formateur actuel |
-| `POST /training-sessions/{id}/slots` | coordonnateur, chef de service, administrateur | pas de session annulée ; renvoie `warnings` |
+| `POST /training-sessions/{id}/slots` | coordonnateur, chef de service, administrateur | pas de session échouée ; renvoie `warnings` |
 | `PUT /session-slots/{id}`, `DELETE /session-slots/{id}` | administrateur | |
 | `GET /me/slots` | formateur | les siens, 30 jours |
 
@@ -100,7 +100,7 @@ updated: 2026-12-09T18:45:03Z
     - sessions : appels, `formatPeriod`, `SessionList`, `SessionStatusBadge` ;
     - créneaux (`model/slot.ts`) : `formatTime`, `formatDayLong`, `slotsByDay`, `QUARTER_HOURS` ;
     - calendrier (`model/calendar.ts`) : `monthGrid` (semaines du lundi au dimanche), `shiftMonth`, `parseMonth`, `sessionsOn`, `statusesFor`, `MAX_PER_DAY` ;
-  - `entities/viewer` : `canAdjustRequest`, `canPlanSession` (annuler), `canArrangeHours`.
+  - `entities/viewer` : `canAdjustRequest`, `canPlanSession` (déclarer l'échec), `canArrangeHours`.
 - **Pages :** `requests`, `request-new`, `request` (les dates mènent à sa session), `sessions` (le calendrier), `session` (avec `HoursSection`) ; `session-new` est retirée (US-039) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` (devenu `trainer-space` à US-020) montre les prochains créneaux.
 - **Le calendrier** demande les sessions de **toute la grille**, jours des mois voisins compris, et garde le mois dans l'adresse (`?mois=AAAA-MM`). Sur téléphone, la grille est masquée par CSS (`md:`) au profit de la liste du mois.
 - **`shared/api.apiDelete`** sert au retrait d'un créneau.

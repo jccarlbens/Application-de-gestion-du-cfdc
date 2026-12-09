@@ -1,5 +1,5 @@
 export {
-  cancelTrainingSession,
+  failTrainingSession,
   fetchCalendarSessions,
   fetchMySessions,
   fetchTrainingSession,

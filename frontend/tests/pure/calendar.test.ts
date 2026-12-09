@@ -39,9 +39,9 @@ describe('le calendrier (US-017)', () => {
     expect(sessionsOn('2026-12-05', list).map((s) => s.id)).toEqual(['a', 'b'])
   })
 
-  it('masque les annulées par défaut', () => {
+  it('masque les échouées par défaut', () => {
     expect(statusesFor('visible')).toEqual(['planned', 'finished'])
     expect(statusesFor('all')).toEqual([])
-    expect(statusesFor('cancelled')).toEqual(['cancelled'])
+    expect(statusesFor('failed')).toEqual(['failed'])
   })
 })

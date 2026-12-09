@@ -11,8 +11,8 @@ describe('La recherche de sessions (US-028)', () => {
 
   it("n'écrit dans l'adresse que les filtres choisis", () => {
     expect(searchToParams(EMPTY_SEARCH)).toEqual({ vue: 'liste' })
-    expect(searchToParams({ ...EMPTY_SEARCH, trainingId: 't-1', from: '2026-06-01', status: 'cancelled' })).toEqual({
-      vue: 'liste', formation: 't-1', du: '2026-06-01', statut: 'cancelled',
+    expect(searchToParams({ ...EMPTY_SEARCH, trainingId: 't-1', from: '2026-06-01', status: 'failed' })).toEqual({
+      vue: 'liste', formation: 't-1', du: '2026-06-01', statut: 'failed',
     })
   })
 

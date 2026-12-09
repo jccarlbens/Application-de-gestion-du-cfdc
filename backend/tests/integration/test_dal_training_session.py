@@ -1,5 +1,5 @@
 """Les sessions sur un vrai PostgreSQL (US-015, US-039) : nées de leur demande,
-déplacées avec elle, annulées, et l'historique avec les noms."""
+déplacées avec elle, échouées, et l'historique avec les noms."""
 import uuid
 from datetime import UTC, date, datetime
 
@@ -25,7 +25,7 @@ RAMP = uuid.UUID("0b1e0c3a-0000-4000-8000-000000000012")
 TODAY = date(2026, 11, 24)
 
 
-def test_a_session_born_from_its_request_is_moved_cancelled_and_told(session_factory) -> None:
+def test_a_session_born_from_its_request_is_moved_failed_and_told(session_factory) -> None:
     users = BllUser(dal=DalUser(session_factory), email=FakeEmail(), clock=lambda: datetime(2026, 11, 24, tzinfo=UTC))
 
     def account(badge, role):
@@ -52,11 +52,11 @@ def test_a_session_born_from_its_request_is_moved_cancelled_and_told(session_fac
     assert {s.id for s in bll.list(coordinator, training_id=training.id)} == {group_a.id, group_b.id}
 
     move_request(session_factory, coordinator, first.id, date(2026, 12, 3), date(2026, 12, 6), TODAY)
-    bll.cancel(coordinator, group_b.id, "Formateur absent")
+    bll.fail(coordinator, group_b.id, "Formateur absent")
 
     entries = BllHistory(DalAudit(session_factory)).history(coordinator, "training_sessions", str(group_a.id))
     session_entries = [e for e in entries if e.table_name == "training_sessions"]
     assert [e.action.value for e in session_entries] == ["create", "update"]
     assert session_entries[1].before["starts_on"] == "2026-12-02" and session_entries[1].after["starts_on"] == "2026-12-03"
-    cancelled = BllHistory(DalAudit(session_factory)).history(coordinator, "training_sessions", str(group_b.id))[-1]
-    assert (cancelled.after["status"], cancelled.after["cancel_reason"]) == ("cancelled", "Formateur absent")
+    failed = BllHistory(DalAudit(session_factory)).history(coordinator, "training_sessions", str(group_b.id))[-1]
+    assert (failed.after["status"], failed.after["failure_reason"]) == ("failed", "Formateur absent")

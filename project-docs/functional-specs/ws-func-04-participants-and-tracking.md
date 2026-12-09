@@ -1,6 +1,6 @@
 ---
 created: 2026-12-02T00:00:00Z
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-09T20:23:39Z
 ---
 
 # WS-04 — Participants et suivi : comportement
@@ -22,7 +22,7 @@ updated: 2026-12-02T15:41:33Z
 | Corriger la fiche d'un participant | — | — | — | — | ✅ | — |
 | « Mes sessions » : ses sessions, ses créneaux, les noms des inscrits | — | — | — | ✅ | — | — |
 
-**Personne n'inscrit sur une session annulée.** Retirer un absent est la **troisième exception voulue** à la règle « seul l'administrateur modifie ce qui est enregistré » (`PRD.md` §2) ; chaque changement est journalisé.
+**Personne n'inscrit sur une session échouée.** Retirer un absent est la **troisième exception voulue** à la règle « seul l'administrateur modifie ce qui est enregistré » (`PRD.md` §2) ; chaque changement est journalisé.
 
 ## Participants
 
@@ -45,7 +45,7 @@ updated: 2026-12-02T15:41:33Z
 - **Le formulaire se vide après chaque inscription**, pour enchaîner une liste ; pas d'import de fichier.
 - **Une personne inscrite est réputée présente.** Il n'y a pas de relevé de présence.
 - **Retirer un absent** : un **motif** est obligatoire. La personne disparaît de la liste ; l'inscription reste en base, avec le motif, qui et quand ; l'historique de la session raconte « Participant inscrit : … » et « Participant retiré : … — motif ».
-- **Refus en français :** une personne déjà inscrite à la session ; un numéro qui n'a pas 10 chiffres ou déjà pris ; un téléphone invalide pour son pays ; un retrait sans motif ; une session annulée ; une session terminée, sauf pour l'administrateur ; réinscrire une personne retirée, sauf pour l'administrateur.
+- **Refus en français :** une personne déjà inscrite à la session ; un numéro qui n'a pas 10 chiffres ou déjà pris ; un téléphone invalide pour son pays ; un retrait sans motif ; une session échouée ; une session terminée, sauf pour l'administrateur ; réinscrire une personne retirée, sauf pour l'administrateur.
 
 ## L'écran « Participants »
 
@@ -58,6 +58,6 @@ updated: 2026-12-02T15:41:33Z
 ## Le formateur : « Mes sessions »
 
 - Un menu « **Mes sessions** », à côté de « Mes modules », pour le formateur seul.
-- **Ses sessions** : celles, non annulées, où il a au moins un créneau d'un module dont il est le formateur **actuel**. D'abord celles **à venir ou en cours**, de la plus proche à la plus lointaine, sans limite dans le temps ; puis celles **terminées depuis 30 jours au plus**, de la plus récente à la plus ancienne. Un créneau sans module ne compte pas.
+- **Ses sessions** : celles, non échouées, où il a au moins un créneau d'un module dont il est le formateur **actuel**. D'abord celles **à venir ou en cours**, de la plus proche à la plus lointaine, sans limite dans le temps ; puis celles **terminées depuis 30 jours au plus**, de la plus récente à la plus ancienne. Un créneau sans module ne compte pas.
 - **Pour chaque session** : formation, libellé, dates, statut ; ses créneaux à lui (date, heures, module) ; « N inscrits » et les **prénoms et noms**, triés par nom, **rien d'autre**. Un inscrit retiré n'y figure pas.
 - Il n'ouvre ni la fiche d'une session, ni la liste des participants.

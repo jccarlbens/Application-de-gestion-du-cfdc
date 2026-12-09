@@ -5,7 +5,7 @@ import { json, me, renderApp } from './renderApp'
 function session(overrides: Record<string, unknown> = {}) {
   return {
     id: 's-1', training_id: 't-1', training_title: 'Conduite sur la rampe', request_id: null, request_service: null,
-    label: 'Groupe A', starts_on: '2026-12-02', ends_on: '2026-12-05', status: 'planned', cancel_reason: null,
+    label: 'Groupe A', starts_on: '2026-12-02', ends_on: '2026-12-05', status: 'planned', failure_reason: null,
     planned_by_name: 'Rose Pierre (E05-55)', created_at: '2026-11-24T15:00:00Z', ...overrides,
   }
 }

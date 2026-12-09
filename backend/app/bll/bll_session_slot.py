@@ -2,7 +2,7 @@
 
 - Ajouter : coordonnateur, chef de service du CUFDC, administrateur (PRD.md §5,
   « Organiser les horaires ») ; à une session planifiée ou terminée, jamais
-  annulée.
+  échouée.
 - Modifier ou retirer : l'administrateur seul (tranché le 2026-11-24).
 - Heures au quart d'heure, entre 6 h et 22 h ; date dans les dates de la
   session ; module de la formation de la session.
@@ -86,8 +86,8 @@ class BllSessionSlot:
         """Un créneau, ou le même chaque jour de `day` à `until` (US-016, décision 6A)."""
         self._require(actor, ARRANGERS, "Votre rôle ne permet pas d'organiser les horaires.")
         session = not_deleted(self._sessions.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
-        if session.status is SessionStatus.CANCELLED:
-            raise InvalidInputError("Cette session est annulée : elle ne reçoit plus de créneau.")
+        if session.status is SessionStatus.FAILED:
+            raise InvalidInputError("Cette session est échouée : elle ne reçoit plus de créneau.")
         starts_at, ends_at = _check_hours(starts_at, ends_at)
         trainer_id = self._check_module(session, module_id)
         days = self._days(session, day, until, weekdays_only)
@@ -102,8 +102,8 @@ class BllSessionSlot:
         self._require(actor, {Role.IT_ADMIN}, "Seul l'administrateur informatique modifie un créneau enregistré.")
         slot = self._dal.get(slot_id)
         session = self._sessions.get(slot.session_id)
-        if session.status is SessionStatus.CANCELLED:
-            raise InvalidInputError("Cette session est annulée : ses créneaux ne se modifient plus.")
+        if session.status is SessionStatus.FAILED:
+            raise InvalidInputError("Cette session est échouée : ses créneaux ne se modifient plus.")
         starts_at, ends_at = _check_hours(starts_at, ends_at)
         trainer_id = self._check_module(session, module_id)
         days = self._days(session, day, None, False)

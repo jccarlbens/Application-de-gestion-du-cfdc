@@ -34,7 +34,7 @@ const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
 const CELL_COLORS: Record<TrainingSession['status'], string> = {
   planned: 'bg-brand-100 text-brand-900 hover:bg-brand-50',
   finished: 'bg-green-100 text-green-900 hover:bg-green-50',
-  cancelled: 'bg-gray-200 text-gray-800 line-through hover:bg-gray-100',
+  failed: 'bg-gray-200 text-gray-800 line-through hover:bg-gray-100',
 }
 
 function DayCell({

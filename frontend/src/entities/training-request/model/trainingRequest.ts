@@ -1,10 +1,10 @@
 /** L'état d'une demande est celui de sa session (US-039, décision 5). */
-export type RequestState = 'planned' | 'finished' | 'cancelled'
+export type RequestState = 'planned' | 'finished' | 'failed'
 
 export const STATE_LABELS: Record<RequestState, string> = {
   planned: 'Planifiée',
   finished: 'Terminée',
-  cancelled: 'Annulée',
+  failed: 'Échouée',
 }
 
 /** Une demande de formation (US-014) ; à ne pas confondre avec une demande de correction. */

@@ -30,7 +30,7 @@ class TrainingSessionModel(SoftDeleted, Base):
     starts_on: Mapped[date] = mapped_column(Date, index=True)
     ends_on: Mapped[date] = mapped_column(Date, index=True)
     status: Mapped[str] = mapped_column(String(10), default=SessionStatus.PLANNED.value)
-    cancel_reason: Mapped[str | None] = mapped_column(String(2000))
+    failure_reason: Mapped[str | None] = mapped_column(String(2000))
     planned_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
 
@@ -100,7 +100,7 @@ def _entity(
         starts_on=model.starts_on,
         ends_on=model.ends_on,
         status=SessionStatus(model.status),
-        cancel_reason=model.cancel_reason,
+        failure_reason=model.failure_reason,
         planned_by_name=planner,
         created_at=model.created_at,
         deleted_at=model.deleted_at,

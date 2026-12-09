@@ -3,9 +3,10 @@
 - Une session naît de sa demande de formation, et ses dates se changent en
   ajustant la demande (US-039) : il n'y a plus ni « planifier » ni « reporter »
   ici.
-- Annuler : coordonnateur et administrateur (PRD.md §5), avec un motif ; c'est
+- Déclarer l'échec : coordonnateur et administrateur (PRD.md §5), avec un
+  motif, et seulement avant le premier jour de la session (US-038) ; c'est
   l'autre exception voulue à la règle « seul l'administrateur modifie »
-  (PRD.md §2). Une session annulée ne revient à « planifiée » que par
+  (PRD.md §2). Une session échouée ne revient à « planifiée » que par
   l'administrateur.
 - « Terminée » se déduit : date de fin passée dans le calendrier de l'AAN.
 """
@@ -56,7 +57,7 @@ class BllTrainingSession:
         self._require(actor, READERS, "Votre rôle ne permet pas de voir les sessions.")
         if period is not None and None not in period and period[1] < period[0]:
             raise InvalidInputError("La fin de la période ne peut pas précéder son début.")
-        if statuses and not statuses <= {"planned", "finished", "cancelled"}:
+        if statuses and not statuses <= {"planned", "finished", "failed"}:
             raise InvalidInputError("Ce statut n'existe pas.")
         today = self._today()
         sessions = self._dal.list(training_id=training_id, request_id=request_id, period=period, domain_id=domain_id)
@@ -72,27 +73,31 @@ class BllTrainingSession:
 
     # --- Écriture --------------------------------------------------------------
 
-    def cancel(self, actor: EntActor, session_id: UUID, reason: str | None) -> EntTrainingSession:
-        self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique annulent une session.")
+    def fail(self, actor: EntActor, session_id: UUID, reason: str | None) -> EntTrainingSession:
+        """Une session qui n'aura pas lieu (US-038) : déclarée jusqu'à la veille
+        de son premier jour, administrateur compris."""
+        self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique déclarent une session échouée.")
         current = not_deleted(self._dal.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
-        if current.status is SessionStatus.CANCELLED:
-            raise InvalidInputError("Cette session est déjà annulée.")
+        if current.status is SessionStatus.FAILED:
+            raise InvalidInputError("Cette session est déjà échouée.")
+        if current.starts_on <= self._today():
+            raise InvalidInputError("Cette session a commencé : elle ne peut plus être déclarée échouée.")
         reason = (reason or "").strip()
         if not reason:
-            raise InvalidInputError("Une annulation demande un motif.")
+            raise InvalidInputError("Un échec demande un motif.")
         if len(reason) > REASON_MAX:
             raise InvalidInputError(f"Le motif ne doit pas dépasser {REASON_MAX} caractères.")
         with acting_as(audit_actor(actor)):
-            return self._dal.update(session_id, status=SessionStatus.CANCELLED.value, cancel_reason=reason)
+            return self._dal.update(session_id, status=SessionStatus.FAILED.value, failure_reason=reason)
 
     def restore(self, actor: EntActor, session_id: UUID) -> EntTrainingSession:
-        """Corriger une annulation faite par erreur : l'administrateur seul."""
-        self._require(actor, {Role.IT_ADMIN}, "Seul l'administrateur informatique remet une session annulée en « planifiée ».")
+        """Corriger un échec déclaré par erreur : l'administrateur seul."""
+        self._require(actor, {Role.IT_ADMIN}, "Seul l'administrateur informatique remet une session échouée en « planifiée ».")
         current = not_deleted(self._dal.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
-        if current.status is not SessionStatus.CANCELLED:
-            raise InvalidInputError("Cette session n'est pas annulée.")
+        if current.status is not SessionStatus.FAILED:
+            raise InvalidInputError("Cette session n'est pas échouée.")
         with acting_as(audit_actor(actor)):
-            return self._dal.update(session_id, status=SessionStatus.PLANNED.value, cancel_reason=None)
+            return self._dal.update(session_id, status=SessionStatus.PLANNED.value, failure_reason=None)
 
     # --- Validation -----------------------------------------------------------
 

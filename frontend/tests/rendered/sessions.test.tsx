@@ -7,7 +7,7 @@ import { json, me, renderApp } from './renderApp'
 function session(overrides: Record<string, unknown> = {}) {
   return {
     id: 's-1', training_id: 't-1', training_title: 'Conduite sur la rampe', request_id: 'r-1', request_service: 'Service de sûreté',
-    label: 'Groupe A', starts_on: '2026-12-02', ends_on: '2026-12-05', status: 'planned', cancel_reason: null,
+    label: 'Groupe A', starts_on: '2026-12-02', ends_on: '2026-12-05', status: 'planned', failure_reason: null,
     planned_by_name: 'Rose Pierre (E05-55)', created_at: '2026-11-24T15:00:00Z', ...overrides,
   }
 }
@@ -40,13 +40,13 @@ describe('SessionsPage, le calendrier (US-017)', () => {
         '/domains': () => json(DOMAINS),
         [`${DECEMBER}&status=planned&status=finished`]: () => json(sessions),
         [`${DECEMBER}&domain_id=dom-2&status=planned&status=finished`]: () => json([]),
-        [`${DECEMBER}&status=cancelled`]: () => json([session({ id: 's-3', status: 'cancelled', training_title: 'Protocole' })]),
+        [`${DECEMBER}&status=failed`]: () => json([session({ id: 's-3', status: 'failed', training_title: 'Protocole' })]),
         '/training-sessions?from=2026-12-28&to=2027-01-31&status=planned&status=finished': () => json([]),
       },
     })
   }
 
-  it('ouvre le mois courant, sans les annulées, et marque aujourd’hui', async () => {
+  it('ouvre le mois courant, sans les échouées, et marque aujourd’hui', async () => {
     const fetchMock = page(['secretary'])
     const grid = await screen.findByRole('table', { name: 'Calendrier de décembre 2026' })
     // Une session de quatre jours paraît chaque jour, et chaque fois mène à sa fiche.
@@ -79,7 +79,7 @@ describe('SessionsPage, le calendrier (US-017)', () => {
     await userEvent.selectOptions(screen.getByLabelText('Domaine'), 'Accueil')
     expect(await screen.findAllByText('Aucune session ce mois-ci.')).toHaveLength(1)
     await userEvent.selectOptions(screen.getByLabelText('Domaine'), '')
-    await userEvent.selectOptions(screen.getByLabelText('Statut'), 'Annulées')
+    await userEvent.selectOptions(screen.getByLabelText('Statut'), 'Échouées')
     expect(await screen.findAllByRole('link', { name: 'Protocole' })).not.toHaveLength(0)
   })
 
@@ -97,13 +97,22 @@ describe('SessionsPage, le calendrier (US-017)', () => {
 })
 
 describe('SessionPage', () => {
-  function page(roles: string[], overrides: Record<string, unknown> = {}) {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-30T15:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  function page(roles: string[], overrides: Record<string, unknown> = {}, more: Record<string, () => Response> = {}) {
     return renderApp(<SessionPage />, {
       at: '/sessions/s-1', path: '/sessions/:id',
       responses: {
         '/auth/me': () => json(me(roles)),
         '/training-sessions/s-1': () => json(session(overrides)),
         '/history/training_sessions/s-1': () => json([]),
+        ...more,
       },
     })
   }
@@ -115,15 +124,33 @@ describe('SessionPage', () => {
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
   })
 
-  it('laisse le coordonnateur annuler une session ; ses dates se changent par sa demande (US-039)', async () => {
+  it("laisse le coordonnateur déclarer l'échec ; ses dates se changent par sa demande (US-039)", async () => {
+    const fetchMock = page(['coordinator'], {}, {
+      '/training-sessions/s-1/fail': () => json(session({ status: 'failed', failure_reason: 'Formateur absent' })),
+    })
+    await userEvent.click(await screen.findByRole('button', { name: "Déclarer l'échec" }))
+    await userEvent.type(screen.getByLabelText("Motif de l'échec"), 'Formateur absent')
+    await userEvent.click(within(screen.getByRole('form', { name: "Déclarer l'échec" })).getByRole('button', { name: "Déclarer l'échec" }))
+    const sent = calls(fetchMock).find(([url]) => url.endsWith('/training-sessions/s-1/fail'))
+    expect(JSON.parse(String(sent?.[1]?.body))).toEqual({ reason: 'Formateur absent' })
+    expect(await screen.findByText('Échouée')).toBeInTheDocument()
+  })
+
+  it("ne propose plus l'échec dès le premier jour de la session (US-038)", async () => {
+    page(['it_admin'], { starts_on: '2026-11-30', ends_on: '2026-12-05' })
+    expect(await screen.findByText('du 30 novembre au 5 décembre 2026')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: "Déclarer l'échec" })).not.toBeInTheDocument()
+  })
+
+  it('renvoie aux dates de la demande (US-039)', async () => {
     page(['coordinator'])
-    expect(await screen.findByRole('button', { name: 'Annuler la session' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: "Déclarer l'échec" })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
     expect(screen.getByText('Ses dates se changent en modifiant sa demande de formation.')).toBeInTheDocument()
   })
 
-  it("propose à l'administrateur de remettre une session annulée en « planifiée »", async () => {
-    page(['it_admin'], { status: 'cancelled', cancel_reason: 'Formateur absent' })
+  it("propose à l'administrateur de remettre une session échouée en « planifiée »", async () => {
+    page(['it_admin'], { status: 'failed', failure_reason: 'Formateur absent' })
     expect(await screen.findByText('Formateur absent')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remettre en « planifiée »' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()

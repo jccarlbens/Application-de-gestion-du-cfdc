@@ -193,7 +193,7 @@ class DalParticipant:
     # --- « Mes sessions » du formateur (US-020) --------------------------------
 
     def trainer_session_ids(self, trainer_id: uuid.UUID, ending_from: date) -> list[uuid.UUID]:
-        """Les sessions non annulées, finissant à partir de `ending_from`, où ce
+        """Les sessions non échouées, finissant à partir de `ending_from`, où ce
         compte a un créneau d'un module dont il est le formateur actuel."""
         with self._sessions() as session:
             return list(session.scalars(
@@ -203,7 +203,7 @@ class DalParticipant:
                 .join(TrainingModel, TrainingModel.id == ModuleModel.training_id)
                 .where(
                     ModuleModel.trainer_id == trainer_id,
-                    TrainingSessionModel.status != "cancelled",
+                    TrainingSessionModel.status != "failed",
                     TrainingSessionModel.ends_on >= ending_from,
                     # Une session, un module ou une formation supprimés ne comptent plus (US-023).
                     TrainingSessionModel.deleted_at.is_(None),

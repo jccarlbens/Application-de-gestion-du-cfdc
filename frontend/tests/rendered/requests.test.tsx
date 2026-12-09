@@ -35,7 +35,7 @@ describe('RequestsPage', () => {
     expect(await screen.findByRole('link', { name: '20/11/2026' })).toHaveAttribute('href', '/demandes/r-1')
     expect(screen.getAllByText('Planifiée').length).toBeGreaterThan(0)
     expect([...screen.getByLabelText('État').querySelectorAll('option')].map((o) => o.textContent)).toEqual([
-      'Planifiée', 'Terminée', 'Annulée', 'Toutes',
+      'Planifiée', 'Terminée', 'Échouée', 'Toutes',
     ])
     expect(screen.queryByRole('link', { name: 'Nouvelle demande' })).not.toBeInTheDocument()
     expect(calls(fetchMock).some(([url]) => url.endsWith('/training-requests?state=planned'))).toBe(true)
@@ -127,8 +127,8 @@ describe('RequestPage', () => {
     expect(await screen.findByRole('link', { name: 'du 9 au 12 décembre 2026' })).toBeInTheDocument()
   })
 
-  it('montre une demande annulée', async () => {
-    page(['coordinator'], { state: 'cancelled' })
-    expect((await screen.findAllByText('Annulée')).length).toBeGreaterThan(0)
+  it('montre une demande échouée', async () => {
+    page(['coordinator'], { state: 'failed' })
+    expect((await screen.findAllByText('Échouée')).length).toBeGreaterThan(0)
   })
 })

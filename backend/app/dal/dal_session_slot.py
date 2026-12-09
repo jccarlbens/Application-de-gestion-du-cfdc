@@ -89,7 +89,7 @@ class DalSessionSlot:
         exclude: set[uuid.UUID],
     ) -> list[EntSlotConflict]:
         """Les créneaux qui chevauchent celui-ci : du même formateur (formateur
-        actuel du module) dans une session non annulée, ou de la même session."""
+        actuel du module) dans une session non échouée, ou de la même session."""
         with self._sessions() as session:
             query = (
                 select(SessionSlotModel, TrainingSessionModel, TrainingModel.title, ModuleModel.trainer_id)
@@ -100,7 +100,7 @@ class DalSessionSlot:
                     SessionSlotModel.day == day,
                     SessionSlotModel.starts_at < ends_at,
                     SessionSlotModel.ends_at > starts_at,
-                    TrainingSessionModel.status != SessionStatus.CANCELLED.value,
+                    TrainingSessionModel.status != SessionStatus.FAILED.value,
                     # Une session supprimée ne compte plus (US-023).
                     TrainingSessionModel.deleted_at.is_(None),
                 )
@@ -122,7 +122,7 @@ class DalSessionSlot:
 
     def trainer_slots(self, trainer_id: uuid.UUID, first: date, last: date) -> list[EntTrainerSlot]:
         """Les créneaux des modules dont ce compte est le formateur actuel, entre
-        deux dates, hors sessions annulées (US-017)."""
+        deux dates, hors sessions échouées (US-017)."""
         with self._sessions() as session:
             rows = session.execute(
                 select(SessionSlotModel, TrainingModel.title, TrainingSessionModel.label)
@@ -133,7 +133,7 @@ class DalSessionSlot:
                     ModuleModel.trainer_id == trainer_id,
                     SessionSlotModel.day >= first,
                     SessionSlotModel.day <= last,
-                    TrainingSessionModel.status != SessionStatus.CANCELLED.value,
+                    TrainingSessionModel.status != SessionStatus.FAILED.value,
                     TrainingSessionModel.deleted_at.is_(None),
                     ModuleModel.deleted_at.is_(None),
                     TrainingModel.deleted_at.is_(None),

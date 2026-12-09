@@ -9,7 +9,8 @@ import pytest
 from app.bll.bll_session_slot import BllSessionSlot
 from app.bll.bll_training import BllTraining
 from app.bll.bll_training_session import BllTrainingSession
-from app.bll.bll_user import AccountInput, BllUser
+from app.bll.bll_user import AccountInput, BllUser, audit_actor
+from app.dal.dal_audit import acting_as
 from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_session import DalTrainingSession
@@ -66,6 +67,8 @@ def test_calendar_period_domain_and_trainer_slots(session_factory) -> None:
     assert slots.my_upcoming(as_paul) == []
     assert [s.day for s in slots.my_upcoming(as_rose)] == [date(2026, 12, 2)]
 
-    # Annulée, la session disparaît de ses prochains créneaux.
-    sessions.cancel(admin, long.id, "Report sine die")
+    # Échouée, la session disparaît de ses prochains créneaux. Elle a commencé :
+    # seules les données converties (US-038) donnent une telle session.
+    with acting_as(audit_actor(admin)):
+        DalTrainingSession(session_factory).update(long.id, status="failed", failure_reason="Report sine die")
     assert slots.my_upcoming(as_rose) == []

@@ -8,7 +8,7 @@ class SessionStatus(StrEnum):
     """Le statut enregistré d'une session ; « terminée » se déduit des dates."""
 
     PLANNED = "planned"
-    CANCELLED = "cancelled"
+    FAILED = "failed"
 
 
 @dataclass(frozen=True)
@@ -25,7 +25,7 @@ class EntTrainingSession:
     starts_on: date
     ends_on: date
     status: SessionStatus
-    cancel_reason: str | None
+    failure_reason: str | None
     planned_by_name: str
     created_at: datetime
     # Une fiche supprimée par l'administrateur (US-023) : masquée, jamais effacée.
@@ -43,6 +43,6 @@ class EntTrainingSession:
         return self.status is SessionStatus.PLANNED and self.ends_on < today
 
     def display_status(self, today: date) -> str:
-        if self.status is SessionStatus.CANCELLED:
-            return "cancelled"
+        if self.status is SessionStatus.FAILED:
+            return "failed"
         return "finished" if self.ends_on < today else "planned"

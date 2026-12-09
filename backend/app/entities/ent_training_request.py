@@ -11,7 +11,7 @@ class RequestState(StrEnum):
 
     PLANNED = "planned"
     FINISHED = "finished"
-    CANCELLED = "cancelled"
+    FAILED = "failed"
 
 
 @dataclass(frozen=True)
@@ -56,6 +56,6 @@ class EntTrainingRequest:
         """Celui de sa session : « terminée » se déduit des dates (US-015)."""
         if self.session_status is None or self.ends_on is None:
             return None
-        if self.session_status == "cancelled":
-            return RequestState.CANCELLED
+        if self.session_status == "failed":
+            return RequestState.FAILED
         return RequestState.FINISHED if self.ends_on < today else RequestState.PLANNED

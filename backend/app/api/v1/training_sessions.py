@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 
 from app.api.v1.dto.dto_training_session import (
-    SessionCancelRequest,
+    SessionFailRequest,
     TrainingSessionResponse,
 )
 from app.api.v1.security import require_roles
@@ -63,11 +63,11 @@ def get_session(session_id: UUID, actor: EntActor = Depends(READ), bll: BllTrain
     return _out(bll, [bll.get(actor, session_id)])[0]
 
 
-@router.post("/training-sessions/{session_id}/cancel", response_model=TrainingSessionResponse)
-def cancel_session(
-    session_id: UUID, body: SessionCancelRequest, actor: EntActor = Depends(PLAN), bll: BllTrainingSession = Depends(get_bll_training_session)
+@router.post("/training-sessions/{session_id}/fail", response_model=TrainingSessionResponse)
+def fail_session(
+    session_id: UUID, body: SessionFailRequest, actor: EntActor = Depends(PLAN), bll: BllTrainingSession = Depends(get_bll_training_session)
 ):
-    return _out(bll, [bll.cancel(actor, session_id, body.reason)])[0]
+    return _out(bll, [bll.fail(actor, session_id, body.reason)])[0]
 
 
 @router.post("/training-sessions/{session_id}/restore", response_model=TrainingSessionResponse)
