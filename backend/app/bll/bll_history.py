@@ -21,6 +21,9 @@ _READERS = {
     # Les participants (US-019) : leurs numéros et leur téléphone sont masqués
     # pour les rôles qui ne voient pas les données personnelles.
     "participants": _CATALOGUE,
+    # Le message d'accueil (US-031, décision 3) : le coordonnateur, qui l'écrit,
+    # et l'administrateur informatique.
+    "welcome_messages": frozenset({Role.COORDINATOR, Role.IT_ADMIN}),
 }
 
 # Les genres de fiches qui ont un historique, et qui peut lire au moins l'un

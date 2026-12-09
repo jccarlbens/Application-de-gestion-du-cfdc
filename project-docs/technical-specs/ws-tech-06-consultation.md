@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T20:24:23Z
+updated: 2026-12-09T14:08:31Z
 ---
 
 # WS-06 — Consultation : implémentation
 
-**Répond à :** comment la vue d'ensemble est-elle calculée et servie ?
+**Répond à :** comment la vue d'ensemble est-elle calculée et servie ? Comment le message d'accueil est-il gardé et journalisé ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028 ; **les exports de listes** : US-029 ; **le bilan de la vue d'ensemble** : US-030.
+> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028 ; **les exports de listes** : US-029 ; **le bilan de la vue d'ensemble** : US-030 ; **le message d'accueil** : Epic 8, US-031.
 
 **Comportement :** `functional-specs/ws-func-06-consultation.md`.
 
@@ -137,3 +137,29 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
   - la route : période transmise, nom du fichier, 422.
 - `tests/integration/test_exports.py` : le bilan contient exactement les chiffres de `BllOverview.overview` sur PostgreSQL ; la secrétaire est refusée ; le journal est inchangé.
 - Frontend : `tests/rendered/overview.test.tsx`, où l'adresse suit la période et les boutons sont absents quand la période est refusée.
+
+## Le message d'accueil (US-031)
+
+**Routes :** `app/api/v1/welcome_message.py`.
+- `GET /api/v1/welcome-message`, `require_roles(*ANY_ROLE)` : le message, ou `null` s'il n'a jamais été écrit.
+- `PUT /api/v1/welcome-message`, `require_roles(*WRITERS)` (le coordonnateur), corps `{"text": …}` : écrit, remplace ou vide le message.
+
+### Backend
+
+- **Table `welcome_messages`** (migration `e6e641bd2f64`) : `id`, `text` (1 000), `updated_by` (→ `users`), `updated_at`. **Une seule ligne**, créée à la première écriture et mise à jour ensuite (`DalWelcomeMessage.save`) ; vider le message garde la ligne avec un texte vide.
+- **Journalisée** : `__audit__ = AuditPolicy(subject=("welcome_messages", id))`. `bll_history._READERS["welcome_messages"]` = coordonnateur et administrateur informatique.
+- `BllWelcomeMessage` : `get` pour tout rôle connecté ; `save` refuse tout rôle sans `COORDINATOR` (`ForbiddenError`), nettoie le texte (`clean_message` : retours à la ligne normalisés en `\n` et gardés, espaces retirés en tête et en fin), refuse au-delà de `WELCOME_MESSAGE_MAX` (`InvalidInputError`, 422), écrit sous `acting_as`.
+- `EntWelcomeMessage` porte le nom de l'auteur (prénom et nom), pour la signature.
+
+### Frontend (tranche `pages/home`)
+
+- `api/welcomeMessage.ts` et `model/welcomeMessage.ts` restent dans la tranche de l'accueil : une entité à part, utilisée par cette seule page, est refusée par Steiger (`insignificant-slice`).
+- `ui/WelcomeMessageBox.tsx` : l'encadré (`whitespace-pre-line`), l'éditeur avec `maxLength` et le compte de caractères, et `HistoryPanel` dans un `<details>` pour le coordonnateur et l'administrateur.
+- `entities/history` : `SubjectType` gagne `welcome_messages` ; `describeEntry` raconte « Message d'accueil écrit / modifié / vidé ».
+
+### Tests
+
+- `tests/unit/test_bll_welcome_message.py` : écrire, remplacer, vider ; refus de chaque autre rôle, administrateur compris ; 1 000 caractères ; retours à la ligne ; lecteurs de l'historique ; routes (403, 422).
+- `tests/integration/test_welcome_message.py` : une seule ligne, signée, et chaque changement au journal, sur PostgreSQL.
+- Frontend : `tests/rendered/welcomeMessage.test.tsx` (lecture seule, vide, écriture avec le compte, refus du serveur, historique de l'administrateur).
+
