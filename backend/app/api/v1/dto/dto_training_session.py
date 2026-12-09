@@ -6,19 +6,6 @@ from pydantic import BaseModel, Field
 from app.entities.ent_training_session import EntTrainingSession
 
 
-class SessionPlanRequest(BaseModel):
-    training_id: UUID | None = None
-    request_id: UUID | None = None
-    label: str | None = Field(default=None, max_length=1000)
-    starts_on: date | None = None
-    ends_on: date | None = None
-
-
-class SessionDatesRequest(BaseModel):
-    starts_on: date | None = None
-    ends_on: date | None = None
-
-
 class SessionCancelRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=10000)
 

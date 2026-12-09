@@ -21,16 +21,14 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.dal.dal_participant import EnrollmentModel, ParticipantModel
 from app.dal.dal_training import DomainModel, SubdomainModel, TrainingModel
-from app.dal.dal_training_request import TrainingRequestModel, request_state
+from app.dal.dal_training_request import TrainingRequestModel
 from app.dal.dal_training_session import TrainingSessionModel
 from app.dal.database import SessionLocal
 from app.entities.ent_overview import (
     EntDomainFigures,
     EntOverviewFigures,
-    EntRequestToPlan,
     EntUpcomingSession,
 )
-from app.entities.ent_training_request import RequestState
 from app.entities.ent_training_session import SessionStatus
 
 
@@ -145,21 +143,6 @@ class DalOverview:
             for domain_id, name, count in held
         ]
         return sorted(figures, key=lambda f: (-f.sessions_held, f.domain_name.casefold()))
-
-    def requests_to_plan(self) -> list[EntRequestToPlan]:
-        with self._sessions() as session:
-            rows = session.execute(
-                _live_requests(select(TrainingRequestModel, TrainingModel.title))
-                .where(request_state() == RequestState.RECEIVED.value)
-                .order_by(TrainingRequestModel.received_on, TrainingRequestModel.created_at)
-            ).all()
-            return [
-                EntRequestToPlan(
-                    id=r.id, requesting_service=r.requesting_service, is_external=r.is_external,
-                    received_on=r.received_on, training_title=title, expected_participants=r.expected_participants,
-                )
-                for r, title in rows
-            ]
 
     def upcoming_sessions(self, today: date, until: date) -> list[EntUpcomingSession]:
         """Les sessions planifiées en cours aujourd'hui ou qui commencent d'ici

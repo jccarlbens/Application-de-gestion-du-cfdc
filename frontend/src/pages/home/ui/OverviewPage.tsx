@@ -86,12 +86,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Figures({ data }: { data: Overview }) {
   const split = (internal: number, external: number) => `${internal} interne${internal > 1 ? 's' : ''}, ${external} externe${external > 1 ? 's' : ''}`
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Chiffres de la période">
+    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Chiffres de la période">
       <Figure label="Sessions tenues" value={data.sessionsHeld} />
       <Figure label="Personnes formées" value={data.peopleTrained} detail={split(data.peopleTrainedInternal, data.peopleTrainedExternal)} />
       <Figure label="Inscriptions" value={data.enrollments} />
       <Figure label="Demandes reçues" value={data.requestsReceived} detail={split(data.requestsReceivedInternal, data.requestsReceivedExternal)} />
-      <Figure label="Demandes à planifier" value={data.requestsToPlan} detail="aujourd'hui" />
     </dl>
   )
 }
@@ -126,23 +125,6 @@ function ByDomain({ data }: { data: Overview }) {
         Une personne formée dans deux domaines compte dans chacun : le total des personnes formées, en haut, les compte une seule fois.
       </p>
     </>
-  )
-}
-
-function RequestsToPlan({ data }: { data: Overview }) {
-  if (data.requestsToPlanList.length === 0) return <p className="text-brand-900">Aucune demande à planifier.</p>
-  return (
-    <ul className="space-y-2">
-      {data.requestsToPlanList.map((r) => (
-        <li key={r.id} className="rounded-md border border-brand-100 bg-white p-3 text-sm">
-          <Link to={`/demandes/${r.id}`} className="font-medium text-brand-700 underline">{r.trainingTitle}</Link>
-          <p className="text-brand-900">
-            {r.requestingService} ({r.isExternal ? 'externe' : 'interne'}) — reçue le {formatDate(r.receivedOn)} —{' '}
-            {plural(r.expectedParticipants, 'participant prévu', 'participants prévus')}
-          </p>
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -229,7 +211,6 @@ function OverviewContent() {
             Une session tenue est planifiée, non annulée, et terminée dans la période ; une personne formée compte une fois, quel que soit son nombre de sessions.
           </p>
           <Section title="Par domaine"><ByDomain data={overview.data} /></Section>
-          <Section title="Demandes à planifier"><RequestsToPlan data={overview.data} /></Section>
           <Section title="Sessions en cours et à venir (30 jours)"><UpcomingSessions data={overview.data} /></Section>
         </>
       )}

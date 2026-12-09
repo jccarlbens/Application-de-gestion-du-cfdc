@@ -19,16 +19,6 @@ class EntDomainFigures:
 
 
 @dataclass(frozen=True)
-class EntRequestToPlan:
-    id: UUID
-    requesting_service: str
-    is_external: bool
-    received_on: date
-    training_title: str
-    expected_participants: int
-
-
-@dataclass(frozen=True)
 class EntUpcomingSession:
     id: UUID
     training_title: str
@@ -60,6 +50,5 @@ class EntOverview:
     period_to: date
     today: date
     figures: EntOverviewFigures
-    requests_to_plan: list[EntRequestToPlan]
     upcoming_sessions: list[EntUpcomingSession]
     upcoming_until: date

@@ -14,7 +14,7 @@ import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 function RequestList({ viewer }: { viewer: Viewer }) {
-  const [state, setState] = useState<RequestState | ''>('received')
+  const [state, setState] = useState<RequestState | ''>('planned')
   const requests = useQuery({ queryKey: ['training-requests', state], queryFn: () => fetchTrainingRequests(state) })
 
   return (
@@ -79,7 +79,7 @@ function RequestList({ viewer }: { viewer: Viewer }) {
                   <td className="py-2 pr-4">{r.trainingTitle}</td>
                   <td className="py-2 pr-4">{r.expectedParticipants}</td>
                   <td className="py-2">
-                    <RequestStateBadge state={r.state} />
+                    {r.state && <RequestStateBadge state={r.state} />}
                   </td>
                 </tr>
               ))}
@@ -91,7 +91,7 @@ function RequestList({ viewer }: { viewer: Viewer }) {
                 <Link to={`/demandes/${r.id}`} className="block rounded-md border border-brand-100 p-4 hover:border-brand-600">
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-brand-900">{r.requestingService}</span>
-                    <RequestStateBadge state={r.state} />
+                    {r.state && <RequestStateBadge state={r.state} />}
                   </span>
                   <span className="block text-sm text-brand-900">{r.trainingTitle}</span>
                   <span className="block text-sm text-brand-700">

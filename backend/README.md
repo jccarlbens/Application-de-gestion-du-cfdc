@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-03T20:24:23Z
+updated: 2026-12-09T18:45:03Z
 ---
 
 # backend — API de l'application CUFDC
@@ -78,14 +78,12 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/documents` | Tous les documents (administrateur) |
 | `GET /api/v1/me/slots` | Les créneaux des 30 prochains jours de la personne connectée, formateur actuel du module, sessions annulées exclues (formateur) |
 | `GET /api/v1/me/modules` | « Mes modules » : les modules dont la personne connectée est le formateur actuel, par formation, avec leurs documents en vigueur (formateur) |
-| `GET /api/v1/training-requests?status=…`, `GET /api/v1/training-requests/{id}` | Les demandes de formation, de la plus récente à la plus ancienne ; filtre `pending`, `approved`, `refused` (tous sauf le formateur) |
-| `POST /api/v1/training-requests` | Enregistre une demande, « en attente » (secrétaire, coordonnateur, chef de service, administrateur) |
-| `PUT /api/v1/training-requests/{id}` | Ajuste une demande, tous les champs sauf le statut (secrétaire, coordonnateur, administrateur) |
-| `POST /api/v1/training-requests/{id}/decision` | Valide ou refuse (motif obligatoire) une demande en attente (coordonnateur, administrateur) ; corrige une décision prise (administrateur) |
+| `GET /api/v1/training-requests?state=…`, `GET /api/v1/training-requests/{id}` | Les demandes de formation, de la plus récente à la plus ancienne, avec leur session et ses dates ; filtre `planned`, `finished`, `cancelled`, l'état de leur session (tous sauf le formateur) |
+| `POST /api/v1/training-requests` | Enregistre une demande avec les dates de la formation, et crée sa session (secrétaire, coordonnateur, chef de service, administrateur ; US-039) |
+| `PUT /api/v1/training-requests/{id}` | Ajuste une demande, sauf sa formation ; de nouvelles dates déplacent sa session et ses créneaux (secrétaire, coordonnateur, administrateur ; formation terminée : administrateur) |
 | `GET /api/v1/training-sessions`, `GET /api/v1/training-sessions/{id}` | Les sessions, à venir d'abord ; statut `planned`, `finished` (déduit) ou `cancelled`. Filtres du calendrier (US-017) et de la recherche (US-028) : `from` et `to` (les sessions qui touchent la période, même à cheval ; une borne seule laisse l'autre côté ouvert), `training_id`, `domain_id`, `status` (répétable). Chaque session porte `enrolled`, ses inscrits non retirés (tous sauf le formateur) |
 | `GET /api/v1/trainings/{id}/sessions`, `GET /api/v1/training-requests/{id}/sessions` | Les sessions d'une formation, d'une demande |
-| `POST /api/v1/training-sessions` | Planifie une session, depuis une formation ou une demande **validée** (coordonnateur, administrateur) |
-| `PUT /api/v1/training-sessions/{id}/dates`, `POST /api/v1/training-sessions/{id}/cancel` | Reporte (pas une session terminée, sauf l'administrateur), annule avec motif (coordonnateur, administrateur) |
+| `POST /api/v1/training-sessions/{id}/cancel` | Annule une session avec un motif (coordonnateur, administrateur). Une session naît de sa demande ; ses dates suivent la demande (US-039) |
 | `POST /api/v1/training-sessions/{id}/restore` | Remet une session annulée en « planifiée » (administrateur) |
 | `GET /api/v1/training-sessions/{id}/slots` | Les créneaux d'une session, avec module et formateur actuel (tous sauf le formateur) |
 | `POST /api/v1/training-sessions/{id}/slots` | Ajoute un créneau, ou le répète jusqu'à `until` (option `weekdays_only`) ; renvoie les créneaux et les **avertissements** de chevauchement (coordonnateur, chef de service, administrateur) |

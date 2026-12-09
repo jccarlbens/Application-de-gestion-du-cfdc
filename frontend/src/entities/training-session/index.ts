@@ -4,16 +4,12 @@ export {
   fetchMySessions,
   fetchTrainingSession,
   fetchTrainingSessions,
-  planTrainingSession,
-  rescheduleTrainingSession,
   restoreTrainingSession,
   searchTrainingSessions,
   type MySession,
-  type SessionPlan,
   type SessionScope,
 } from './api/trainingSessions'
 export {
-  LABEL_MAX,
   SESSION_STATUS_LABELS,
   formatPeriod,
   type SessionStatus,

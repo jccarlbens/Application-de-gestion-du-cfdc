@@ -11,7 +11,7 @@ const FULL = {
   today: '2026-12-09',
   upcoming: { sessions: [SESSION, LATER], total: 7, mine_only: false },
   activity: { requests_received: 3, sessions_planned: 1, participants_enrolled: 14 },
-  waiting: { requests_to_plan: 2, corrections_pending: null, my_corrections_pending: 1, my_corrections_answered: 0 },
+  waiting: { corrections_pending: null, my_corrections_pending: 1, my_corrections_answered: 0 },
   month: { period_from: '2026-12-01', period_to: '2026-12-31', sessions_held: 4, people_trained: 37, requests_received: 6 },
 }
 
@@ -53,7 +53,6 @@ describe('Tableau de bord de l’accueil (US-032)', () => {
       ['14 participants inscrits', '/participants'],
     ])
     expect(links(screen.getByRole('region', { name: "Ce qui m'attend" }))).toEqual([
-      ['2 demandes de formation à planifier', '/demandes'],
       ['1 mes demandes de correction en attente', '/mes-demandes-de-correction'],
       ['0 mes demandes de correction répondues (7 jours)', '/mes-demandes-de-correction'],
     ])
@@ -66,11 +65,10 @@ describe('Tableau de bord de l’accueil (US-032)', () => {
   it("montre à l'administrateur les corrections en attente, et l'état du serveur", async () => {
     show(['it_admin'], {
       ...FULL,
-      waiting: { requests_to_plan: 0, corrections_pending: 3, my_corrections_pending: null, my_corrections_answered: null },
+      waiting: { corrections_pending: 3, my_corrections_pending: null, my_corrections_answered: null },
     })
     const waiting = await screen.findByRole('region', { name: "Ce qui m'attend" })
     expect(links(waiting)).toEqual([
-      ['0 demande de formation à planifier', '/demandes'],
       ['3 demandes de correction en attente', '/corrections'],
     ])
     expect(screen.getByRole('region', { name: "État de l'application" })).toBeInTheDocument()
@@ -81,7 +79,7 @@ describe('Tableau de bord de l’accueil (US-032)', () => {
       today: '2026-12-09',
       upcoming: { sessions: [SESSION], total: 1, mine_only: true },
       activity: null,
-      waiting: { requests_to_plan: null, corrections_pending: null, my_corrections_pending: 0, my_corrections_answered: 2 },
+      waiting: { corrections_pending: null, my_corrections_pending: 0, my_corrections_answered: 2 },
       month: null,
     })
     const upcoming = await screen.findByRole('region', { name: 'Sessions à venir' })

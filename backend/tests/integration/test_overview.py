@@ -93,25 +93,20 @@ def test_deleted_records_do_not_count(session_factory) -> None:
     result = overview(session_factory)
     assert (result.figures.sessions_held, result.figures.people_trained, result.figures.enrollments) == (1, 1, 1)
     assert result.figures.requests_received == 0
-    mine = {gone_request.id}
-    assert not mine & {r.id for r in result.requests_to_plan}
 
 
-def test_requests_received_in_the_period_and_to_plan_today(session_factory) -> None:
+def test_requests_received_in_the_period(session_factory) -> None:
     world = World(session_factory)
     ramp = world.training(RAMP)
     planned = world.request(ramp, date(2031, 6, 1))
     world.session(ramp, date(2031, 6, 10), date(2031, 6, 11), request=planned)
     world.request(ramp, date(2031, 6, 30), external=True)
-    world.request(ramp, date(2031, 7, 1))  # hors période, mais à planifier
-    world.request(ramp, date(2031, 5, 31), closed=True)
+    world.request(ramp, date(2031, 7, 1))  # hors période
+    world.request(ramp, date(2031, 5, 31))  # hors période
 
     result = overview(session_factory)
     figures = result.figures
     assert (figures.requests_received, figures.requests_received_internal, figures.requests_received_external) == (2, 1, 1)
-    # À planifier aujourd'hui, quelle que soit la période, les plus anciennes d'abord.
-    mine = [r.received_on for r in result.requests_to_plan if r.training_title == ramp.title]
-    assert mine == [date(2031, 6, 30), date(2031, 7, 1)]
 
 
 def test_upcoming_sessions_running_or_starting_within_30_days(session_factory) -> None:

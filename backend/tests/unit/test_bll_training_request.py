@@ -1,9 +1,11 @@
-"""Les règles des demandes de formation (US-014), sans validation ni refus
-depuis US-033 : l'état se calcule, une demande se classe sans suite."""
+"""Les règles des demandes de formation (US-014). Depuis US-039, les dates sont
+saisies avec la demande, qui crée sa session ; l'état de la demande est celui
+de sa session, et changer ses dates la déplace, avec les limites du report."""
 
 import uuid
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,8 +22,6 @@ from tests.unit.fakes import actor
 TODAY = date(2026, 11, 24)
 NOW = datetime(2026, 11, 24, 15, 0, tzinfo=UTC)
 TRAINING = uuid.uuid4()
-
-
 OTHER_TRAINING = uuid.uuid4()
 
 
@@ -30,60 +30,63 @@ class FakeTrainings:
         return training_id in (TRAINING, OTHER_TRAINING)
 
 
+class FakeSlots:
+    def __init__(self) -> None:
+        self.days: dict[uuid.UUID, list[date]] = {}
+
+    def list(self, session_id):
+        return [SimpleNamespace(day=d) for d in self.days.get(session_id, [])]
+
+
 class FakeDal:
     def __init__(self) -> None:
         self.rows: dict[uuid.UUID, EntTrainingRequest] = {}
+        self.moves: list[tuple] = []
 
-    def list(self, state=None):
-        rows = [r for r in self.rows.values() if state is None or r.state is state]
-        return sorted(rows, key=lambda r: r.received_on, reverse=True)
+    def list(self):
+        return sorted(self.rows.values(), key=lambda r: r.received_on, reverse=True)
 
     def get(self, request_id):
         if request_id not in self.rows:
             raise RecordNotFoundError("Cette demande de formation n'existe pas.")
         return self.rows[request_id]
 
-    def create(self, data, recorded_by):
+    def create(self, data, starts_on, ends_on, recorded_by):
         row = EntTrainingRequest(
-            id=uuid.uuid4(), training_title="Rampe", state=RequestState.RECEIVED, closed_by_name=None,
-            closed_at=None, close_reason=None, recorded_by_name="X", created_at=NOW, **data.__dict__,
+            id=uuid.uuid4(), training_title="Rampe", recorded_by_name="X", created_at=NOW, session_id=uuid.uuid4(),
+            starts_on=starts_on, ends_on=ends_on, session_status="planned", **data.__dict__,
         )
         self.rows[row.id] = row
         return row
 
-    def update(self, request_id, data):
-        self.rows[request_id] = replace(self.rows[request_id], **data.__dict__)
+    def update(self, request_id, data, session_id=None, dates=None):
+        changes = dict(data.__dict__)
+        if dates is not None:
+            self.moves.append((session_id, *dates))
+            changes.update(starts_on=dates[0], ends_on=dates[1])
+        self.rows[request_id] = replace(self.rows[request_id], **changes)
         return self.rows[request_id]
-
-    def close(self, request_id, closed_by, reason, now):
-        self.rows[request_id] = replace(
-            self.rows[request_id], state=RequestState.CLOSED, closed_by_name=str(closed_by), closed_at=now, close_reason=reason
-        )
-        return self.rows[request_id]
-
-    def plan(self, request_id):
-        """Comme si une session venait d'être planifiée (l'état se calcule en base)."""
-        self.rows[request_id] = replace(self.rows[request_id], state=RequestState.PLANNED)
 
 
 @pytest.fixture
 def bll():
-    return BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, clock=lambda: NOW)
+    return BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, slots=FakeSlots())
 
 
 def _data(**overrides):
     return {
         "requesting_service": "  Service   de sûreté ", "is_external": False, "received_on": date(2026, 11, 20),
-        "training_id": TRAINING, "expected_participants": 12, "desired_period": " mars 2027 ", "comment": " ",
-        **overrides,
+        "training_id": TRAINING, "expected_participants": 12, "comment": " ",
+        "starts_on": date(2026, 12, 7), "ends_on": date(2026, 12, 9), **overrides,
     }
 
 
 @pytest.mark.parametrize("role", [Role.SECRETARY, Role.COORDINATOR, Role.SERVICE_HEAD, Role.IT_ADMIN])
-def test_these_roles_record_a_received_request(bll, role) -> None:
+def test_these_roles_record_a_request_and_its_session(bll, role) -> None:
     request = bll.create(actor(role), _data())
-    assert request.state is RequestState.RECEIVED
-    assert (request.requesting_service, request.desired_period, request.comment) == ("Service de sûreté", "mars 2027", None)
+    assert request.state(TODAY) is RequestState.PLANNED
+    assert (request.requesting_service, request.comment) == ("Service de sûreté", None)
+    assert (request.starts_on, request.ends_on) == (date(2026, 12, 7), date(2026, 12, 9))
 
 
 @pytest.mark.parametrize("role", [Role.DIRECTION, Role.TRAINER])
@@ -106,10 +109,12 @@ def test_the_reception_date_defaults_to_today_and_cannot_be_in_the_future(bll) -
         ({"expected_participants": 0}, "de 1 à 500"),
         ({"expected_participants": 501}, "de 1 à 500"),
         ({"expected_participants": None}, "de 1 à 500"),
-        ({"desired_period": "p" * 101}, "100 caractères"),
         ({"comment": "c" * 2001}, "2000 caractères"),
         ({"training_id": uuid.uuid4()}, "formation du catalogue"),
         ({"training_id": None}, "formation du catalogue"),
+        ({"starts_on": None}, "dates de début et de fin"),
+        ({"ends_on": None}, "dates de début et de fin"),
+        ({"ends_on": date(2026, 12, 6)}, "précéder"),
     ],
 )
 def test_input_is_checked_in_french(bll, overrides, message) -> None:
@@ -117,55 +122,13 @@ def test_input_is_checked_in_french(bll, overrides, message) -> None:
         bll.create(actor(Role.SECRETARY), _data(**overrides))
 
 
-@pytest.mark.parametrize("role", [Role.COORDINATOR, Role.IT_ADMIN])
-def test_coordinator_and_admin_close_a_request_with_a_reason(bll, role) -> None:
-    request = bll.create(actor(Role.SECRETARY), _data())
-    closed = bll.close(actor(role), request.id, " Budget du service non approuvé ")
-    assert (closed.state, closed.close_reason, closed.closed_at) == (RequestState.CLOSED, "Budget du service non approuvé", NOW)
-
-
-@pytest.mark.parametrize("role", [Role.SECRETARY, Role.SERVICE_HEAD, Role.DIRECTION, Role.TRAINER])
-def test_others_do_not_close(bll, role) -> None:
-    request = bll.create(actor(Role.SECRETARY), _data())
-    with pytest.raises(ForbiddenError, match="classent"):
-        bll.close(actor(role), request.id, "Motif")
-
-
-def test_closing_needs_a_reason_and_no_live_session(bll) -> None:
-    request = bll.create(actor(Role.SECRETARY), _data())
-    with pytest.raises(InvalidInputError, match="motif"):
-        bll.close(actor(Role.COORDINATOR), request.id, "  ")
-    with pytest.raises(InvalidInputError, match="2000"):
-        bll.close(actor(Role.COORDINATOR), request.id, "m" * 2001)
-    bll.close(actor(Role.COORDINATOR), request.id, "Abandonnée")
-    with pytest.raises(InvalidInputError, match="déjà classée"):
-        bll.close(actor(Role.COORDINATOR), request.id, "Encore")
-    planned = bll.create(actor(Role.SECRETARY), _data())
-    bll._dal.plan(planned.id)
-    with pytest.raises(InvalidInputError, match="sessions planifiées"):
-        bll.close(actor(Role.COORDINATOR), planned.id, "Abandonnée")
-
-
-def test_a_deleted_request_is_not_closed(bll) -> None:
-    request = bll.create(actor(Role.SECRETARY), _data())
-    bll._dal.rows[request.id] = replace(bll._dal.rows[request.id], deleted_at=NOW)
-    with pytest.raises(InvalidInputError, match="supprimée"):
-        bll.close(actor(Role.IT_ADMIN), request.id, "Motif")
-
-
 @pytest.mark.parametrize("role", [Role.SECRETARY, Role.COORDINATOR, Role.IT_ADMIN])
-def test_these_roles_adjust_a_planned_request_but_not_its_training(bll, role) -> None:
+def test_these_roles_adjust_a_request_but_not_its_training(bll, role) -> None:
     request = bll.create(actor(Role.SECRETARY), _data())
-    bll._dal.plan(request.id)
     adjusted = bll.adjust(actor(role), request.id, _data(expected_participants=40))
-    assert (adjusted.expected_participants, adjusted.state) == (40, RequestState.PLANNED)
+    assert adjusted.expected_participants == 40 and bll._dal.moves == []
     with pytest.raises(InvalidInputError, match="sa formation ne change plus"):
         bll.adjust(actor(role), request.id, _data(training_id=OTHER_TRAINING))
-
-
-def test_the_training_of_a_received_request_still_changes(bll) -> None:
-    request = bll.create(actor(Role.SECRETARY), _data())
-    assert bll.adjust(actor(Role.SECRETARY), request.id, _data(training_id=OTHER_TRAINING)).training_id == OTHER_TRAINING
 
 
 @pytest.mark.parametrize("role", [Role.SERVICE_HEAD, Role.DIRECTION, Role.TRAINER])
@@ -175,33 +138,69 @@ def test_others_do_not_adjust(bll, role) -> None:
         bll.adjust(actor(role), request.id, _data())
 
 
+def test_new_dates_move_the_session(bll) -> None:
+    request = bll.create(actor(Role.SECRETARY), _data())
+    moved = bll.adjust(actor(Role.SECRETARY), request.id, _data(starts_on=date(2026, 12, 14), ends_on=date(2026, 12, 15)))
+    assert bll._dal.moves == [(request.session_id, date(2026, 12, 14), date(2026, 12, 15))]
+    assert (moved.starts_on, moved.ends_on) == (date(2026, 12, 14), date(2026, 12, 15))
+
+
+def test_a_slot_that_would_fall_after_the_new_end_blocks(bll) -> None:
+    request = bll.create(actor(Role.SECRETARY), _data())
+    bll._slots.days[request.session_id] = [date(2026, 12, 9)]
+    with pytest.raises(InvalidInputError, match="09/12/2026, décalé au 16/12/2026"):
+        bll.adjust(actor(Role.SECRETARY), request.id, _data(starts_on=date(2026, 12, 14), ends_on=date(2026, 12, 15)))
+    # Seule la fin recule : le créneau ne bouge pas, le message ne parle pas de décalage.
+    with pytest.raises(InvalidInputError, match=r"^Le créneau du 09/12/2026 tomberait après la nouvelle date de fin"):
+        bll.adjust(actor(Role.SECRETARY), request.id, _data(ends_on=date(2026, 12, 8)))
+
+
+def test_a_finished_training_moves_only_by_the_admin(bll) -> None:
+    request = bll.create(actor(Role.SECRETARY), _data(starts_on=date(2026, 11, 2), ends_on=date(2026, 11, 3)))
+    assert request.state(TODAY) is RequestState.FINISHED
+    later = _data(starts_on=date(2026, 11, 9), ends_on=date(2026, 11, 10))
+    with pytest.raises(ForbiddenError, match="terminée"):
+        bll.adjust(actor(Role.COORDINATOR), request.id, later)
+    # Les autres champs, eux, s'ajustent toujours.
+    bll.adjust(actor(Role.COORDINATOR), request.id, _data(starts_on=date(2026, 11, 2), ends_on=date(2026, 11, 3), comment="Note"))
+    assert bll.adjust(actor(Role.IT_ADMIN), request.id, later).starts_on == date(2026, 11, 9)
+
+
+def test_a_cancelled_session_does_not_move(bll) -> None:
+    request = bll.create(actor(Role.SECRETARY), _data())
+    bll._dal.rows[request.id] = replace(bll._dal.rows[request.id], session_status="cancelled")
+    with pytest.raises(InvalidInputError, match="annulée"):
+        bll.adjust(actor(Role.IT_ADMIN), request.id, _data(starts_on=date(2026, 12, 14), ends_on=date(2026, 12, 15)))
+
+
 def test_listing_filters_by_state_and_trainers_do_not_see(bll) -> None:
-    pending = bll.create(actor(Role.SECRETARY), _data())
-    other = bll.create(actor(Role.SECRETARY), _data(received_on=date(2026, 11, 22)))
-    bll.close(actor(Role.COORDINATOR), other.id, "Abandonnée")
-    assert [r.id for r in bll.list(actor(Role.DIRECTION), "received")] == [pending.id]
-    assert [r.id for r in bll.list(actor(Role.DIRECTION), "closed")] == [other.id]
-    assert [r.id for r in bll.list(actor(Role.DIRECTION))] == [other.id, pending.id]
+    coming = bll.create(actor(Role.SECRETARY), _data())
+    done = bll.create(actor(Role.SECRETARY), _data(received_on=date(2026, 11, 22), starts_on=date(2026, 11, 2), ends_on=date(2026, 11, 3)))
+    assert [r.id for r in bll.list(actor(Role.DIRECTION), "planned")] == [coming.id]
+    assert [r.id for r in bll.list(actor(Role.DIRECTION), "finished")] == [done.id]
+    assert bll.list(actor(Role.DIRECTION), "cancelled") == []
+    assert [r.id for r in bll.list(actor(Role.DIRECTION))] == [done.id, coming.id]
     with pytest.raises(InvalidInputError):
-        bll.list(actor(Role.DIRECTION), "inconnu")
+        bll.list(actor(Role.DIRECTION), "received")
     with pytest.raises(ForbiddenError):
         bll.list(actor(Role.TRAINER))
 
 
 def test_routes_answer_in_french() -> None:
-    bll = BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, clock=lambda: NOW)
+    bll = BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, slots=FakeSlots())
     app.dependency_overrides[get_bll_training_request] = lambda: bll
     app.dependency_overrides[get_current_actor] = lambda: actor(Role.SECRETARY)
     try:
         client = TestClient(app)
-        body = {"requesting_service": "Sûreté", "training_id": str(TRAINING), "expected_participants": 12, "received_on": "2026-11-20"}
+        body = {"requesting_service": "Sûreté", "training_id": str(TRAINING), "expected_participants": 12, "received_on": "2026-11-20",
+                "starts_on": "2026-12-07", "ends_on": "2026-12-09"}
         created = client.post("/api/v1/training-requests", json=body)
-        assert created.status_code == 201 and created.json()["state"] == "received"
+        assert created.status_code == 201
+        assert {k: created.json()[k] for k in ("state", "starts_on", "ends_on")} == {"state": "planned", "starts_on": "2026-12-07", "ends_on": "2026-12-09"}
         bad = client.post("/api/v1/training-requests", json={**body, "expected_participants": 0})
         assert bad.status_code == 422 and "de 1 à 500" in bad.json()["detail"]
-        closing = client.post(f"/api/v1/training-requests/{created.json()['id']}/close", json={"reason": "Abandonnée"})
-        assert closing.status_code == 403
-        gone = client.post(f"/api/v1/training-requests/{created.json()['id']}/decision", json={"status": "approved"})
-        assert gone.status_code in (404, 405)
+        for gone in ("close", "decision"):
+            response = client.post(f"/api/v1/training-requests/{created.json()['id']}/{gone}", json={"reason": "x"})
+            assert response.status_code in (404, 405)
     finally:
         app.dependency_overrides.clear()

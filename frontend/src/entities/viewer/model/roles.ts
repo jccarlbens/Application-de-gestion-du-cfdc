@@ -62,12 +62,7 @@ export function canAdjustRequest(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'secretary' || role === 'coordinator' || role === 'it_admin')
 }
 
-/** Classer une demande de formation sans suite : coordonnateur et administrateur (US-033). */
-export function canCloseRequest(roles: readonly Role[]): boolean {
-  return roles.some((role) => role === 'coordinator' || role === 'it_admin')
-}
-
-/** Planifier, reporter, annuler une session : coordonnateur et administrateur (US-015). */
+/** Annuler une session : coordonnateur et administrateur (US-015). Elle naît de sa demande, et ses dates suivent la demande (US-039). */
 export function canPlanSession(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'coordinator' || role === 'it_admin')
 }

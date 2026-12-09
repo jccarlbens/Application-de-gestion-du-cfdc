@@ -7,19 +7,17 @@ import { fetchTrainings, trainingOptions } from '../../../entities/training'
 import {
   RequestFields,
   RequestStateBadge,
-  TEXT_MAX,
   adjustTrainingRequest,
-  closeTrainingRequest,
   fetchTrainingRequest,
   formatDate,
   type TrainingRequest,
   type TrainingRequestInput,
 } from '../../../entities/training-request'
-import { canAdjustRequest, canCloseRequest, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
+import { formatPeriod } from '../../../entities/training-session'
+import { canAdjustRequest, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
-import { RequestSessions } from './RequestSessions'
 
 const primary = 'rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60'
 const secondary = 'rounded-md border border-brand-100 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50'
@@ -35,58 +33,14 @@ function useRefresh(id: string) {
     queryClient.setQueryData(['training-request', id], updated)
     void queryClient.invalidateQueries({ queryKey: ['training-requests'] })
     void queryClient.invalidateQueries({ queryKey: ['history', 'training_requests', id] })
+    // Ses dates sont celles de sa session : la session et ses créneaux suivent (US-039).
+    if (updated.sessionId) {
+      void queryClient.invalidateQueries({ queryKey: ['training-session', updated.sessionId] })
+      void queryClient.invalidateQueries({ queryKey: ['session-slots', updated.sessionId] })
+      void queryClient.invalidateQueries({ queryKey: ['history', 'training_sessions', updated.sessionId] })
+    }
+    void queryClient.invalidateQueries({ queryKey: ['training-sessions'] })
   }
-}
-
-/** Classer sans suite une demande qui ne sera pas planifiée (US-033) : un motif obligatoire.
- *  Planifier une session plus tard lève le classement. */
-function CloseForm({ request, onDone }: { request: TrainingRequest; onDone: () => void }) {
-  const refresh = useRefresh(request.id)
-  const [reason, setReason] = useState('')
-  const mutation = useMutation({
-    mutationFn: () => closeTrainingRequest(request.id, reason),
-    onSuccess: (updated) => {
-      refresh(updated)
-      onDone()
-    },
-  })
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    mutation.mutate()
-  }
-
-  const error = errorText(mutation.error)
-  return (
-    <form onSubmit={submit} noValidate className="mt-4 space-y-3 rounded-md border border-brand-100 p-4" aria-label="Classer sans suite">
-      <label className="block text-sm font-medium text-brand-900">
-        Motif du classement sans suite
-        <textarea
-          className="mt-1 w-full rounded-md border border-brand-100 px-3 py-2"
-          rows={2}
-          maxLength={TEXT_MAX}
-          value={reason}
-          onChange={(event) => {
-            setReason(event.target.value)
-            mutation.reset()
-          }}
-        />
-      </label>
-      {error && (
-        <p role="alert" className="text-sm font-medium text-red-700">
-          {error}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={mutation.isPending} className={primary}>
-          Classer sans suite
-        </button>
-        <button type="button" onClick={onDone} className={secondary}>
-          Annuler
-        </button>
-      </div>
-    </form>
-  )
 }
 
 function AdjustForm({ request, onDone }: { request: TrainingRequest; onDone: () => void }) {
@@ -98,7 +52,8 @@ function AdjustForm({ request, onDone }: { request: TrainingRequest; onDone: () 
     receivedOn: request.receivedOn,
     trainingId: request.trainingId,
     expectedParticipants: String(request.expectedParticipants),
-    desiredPeriod: request.desiredPeriod ?? '',
+    startsOn: request.startsOn ?? '',
+    endsOn: request.endsOn ?? '',
     comment: request.comment ?? '',
   })
   const mutation = useMutation({
@@ -121,6 +76,7 @@ function AdjustForm({ request, onDone }: { request: TrainingRequest; onDone: () 
         value={value}
         trainings={trainingOptions(trainings.data ?? [])}
         canCreateTraining={false}
+        isTrainingLocked={Boolean(request.sessionId)}
         onChange={(next) => {
           setValue(next)
           mutation.reset()
@@ -154,7 +110,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const location = useLocation()
-  const [mode, setMode] = useState<'view' | 'close' | 'adjust'>('view')
+  const [mode, setMode] = useState<'view' | 'adjust'>('view')
   const request = useQuery({ queryKey: ['training-request', id], queryFn: () => fetchTrainingRequest(id) })
   const queryClient = useQueryClient()
   const reload = () => {
@@ -168,7 +124,6 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
 
   const r = request.data
   const created = (location.state as { created?: boolean } | null)?.created
-  const canClose = canCloseRequest(viewer.roles) && r.state !== 'planned' && !r.closedAt && !r.deletedAt
   return (
     <>
       <p className="mb-2 text-sm">
@@ -183,7 +138,7 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       )}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-lg font-semibold text-brand-900">{r.requestingService}</h1>
-        <RequestStateBadge state={r.state} />
+        {r.state && <RequestStateBadge state={r.state} />}
       </div>
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <Field label="Origine">{r.isExternal ? 'Entreprise externe' : "Service de l'AAN"}</Field>
@@ -198,35 +153,29 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
           )}
         </Field>
         <Field label="Nombre de participants prévu">{r.expectedParticipants}</Field>
-        <Field label="Période souhaitée">{r.desiredPeriod ?? '—'}</Field>
+        <Field label="Dates de la formation">
+          {r.sessionId && r.startsOn && r.endsOn ? (
+            <Link to={`/sessions/${r.sessionId}`} className="text-brand-700 underline">
+              {formatPeriod(r.startsOn, r.endsOn)}
+            </Link>
+          ) : (
+            '—'
+          )}
+        </Field>
         <Field label="Enregistrée par">{r.recordedByName}</Field>
         {r.comment && <Field label="Commentaire">{r.comment}</Field>}
-        {r.closedAt && (
-          <Field label="Classée sans suite">
-            {r.closedByName} — {r.closeReason}
-          </Field>
-        )}
       </dl>
-      {mode === 'view' && (canClose || canAdjustRequest(viewer.roles)) && (
+      {mode === 'view' && canAdjustRequest(viewer.roles) && !r.deletedAt && (
         <div className="mt-4 flex flex-wrap gap-3">
-          {canAdjustRequest(viewer.roles) && (
-            <button type="button" className={secondary} onClick={() => setMode('adjust')}>
-              Modifier
-            </button>
-          )}
-          {canClose && (
-            <button type="button" className={secondary} onClick={() => setMode('close')}>
-              Classer sans suite
-            </button>
-          )}
+          <button type="button" className={secondary} onClick={() => setMode('adjust')}>
+            Modifier
+          </button>
         </div>
       )}
-      {mode === 'close' && <CloseForm request={r} onDone={() => setMode('view')} />}
       {mode === 'adjust' && <AdjustForm request={r} onDone={() => setMode('view')} />}
       {isAdmin(viewer.roles) && (
         <RecordDeletion type="training_request" id={r.id} deletedAt={r.deletedAt} reason={r.deletionReason} refresh={reload} />
       )}
-      <RequestSessions request={r} viewer={viewer} />
       {canRequestCorrection(viewer.roles) && (
         <CorrectionButton
           options={[{ type: 'training_request', id: r.id, label: `La demande du service « ${r.requestingService} »` }]}

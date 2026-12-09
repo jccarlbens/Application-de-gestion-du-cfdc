@@ -73,9 +73,16 @@ class DalDeletion:
                           .where(SessionSlotModel.module_id == target_id, live_sessions)):
                     found.append("il a des créneaux")
             elif target_type == "training_request":
-                if _count(session, select(func.count()).where(TrainingSessionModel.request_id == target_id, live_sessions)):
-                    found.append("elle a des sessions")
+                # Sa session part avec elle (US-039, décision 4), si personne n'y est inscrit.
+                if _count(session, select(func.count()).select_from(EnrollmentModel)
+                          .join(TrainingSessionModel, TrainingSessionModel.id == EnrollmentModel.session_id)
+                          .where(TrainingSessionModel.request_id == target_id, live_sessions, EnrollmentModel.withdrawn_at.is_(None))):
+                    found.append("sa session a des inscrits")
             elif target_type == "training_session":
+                model = session.get(TrainingSessionModel, target_id)
+                if model.request_id is not None and _count(session, select(func.count()).where(
+                        TrainingRequestModel.id == model.request_id, TrainingRequestModel.deleted_at.is_(None))):
+                    found.append("elle naît d'une demande de formation, supprimez plutôt la demande")
                 if _count(session, select(func.count()).where(
                         EnrollmentModel.session_id == target_id, EnrollmentModel.withdrawn_at.is_(None))):
                     found.append("elle a des inscrits")
@@ -111,6 +118,12 @@ class DalDeletion:
         with self._sessions() as session:
             model = self._model(session, target_type, target_id)
             model.deleted_at, model.deleted_by, model.deletion_reason = now, by, reason
+            if target_type == "training_request":
+                # Sa session part avec elle, à la même heure : la restauration la
+                # retrouve ainsi (US-039, décision 4).
+                for child in session.scalars(select(TrainingSessionModel).where(
+                        TrainingSessionModel.request_id == target_id, TrainingSessionModel.deleted_at.is_(None))):
+                    child.deleted_at, child.deleted_by, child.deletion_reason = now, by, reason
             if validates is not None:
                 request = session.get(CorrectionRequestModel, validates)
                 request.status = CorrectionStatus.CORRECTED.value
@@ -122,6 +135,11 @@ class DalDeletion:
         `deletion_reason`, que le journal garde avec l'avant et l'après."""
         with self._sessions() as session:
             model = self._model(session, target_type, target_id)
+            if target_type == "training_request":
+                for child in session.scalars(select(TrainingSessionModel).where(
+                        TrainingSessionModel.request_id == target_id, TrainingSessionModel.deleted_at == model.deleted_at)):
+                    child.deleted_at, child.deleted_by = None, None
+                    child.deletion_reason = f"Restaurée : {reason}"
             model.deleted_at, model.deleted_by = None, None
             model.deletion_reason = f"Restaurée : {reason}"
             session.commit()

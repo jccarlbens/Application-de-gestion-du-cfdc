@@ -164,20 +164,6 @@ class DalTrainingSession:
                 raise RecordNotFoundError("Cette session de formation n'existe pas.")
             return _entity(*row)
 
-    def create(
-        self, training_id: uuid.UUID, request_id: uuid.UUID | None, label: str | None, starts_on: date, ends_on: date,
-        planned_by: uuid.UUID,
-    ) -> EntTrainingSession:
-        with self._sessions() as session:
-            model = TrainingSessionModel(
-                training_id=training_id, request_id=request_id, label=label, starts_on=starts_on, ends_on=ends_on,
-                planned_by=planned_by, status=SessionStatus.PLANNED.value,
-            )
-            session.add(model)
-            session.commit()
-            session_id = model.id
-        return self.get(session_id)
-
     def update(self, session_id: uuid.UUID, **changes) -> EntTrainingSession:
         """Une modification ordinaire, champ par champ, que le journal voit."""
         with self._sessions() as session:
@@ -189,22 +175,21 @@ class DalTrainingSession:
             session.commit()
         return self.get(session_id)
 
-    def reschedule(self, session_id: uuid.UUID, starts_on: date, ends_on: date) -> EntTrainingSession:
-        """Change les dates et décale les créneaux du même nombre de jours que le
-        début, dans une seule transaction (US-016, décision 1A). La BLL a
-        vérifié qu'aucun créneau ne déborde."""
-        with self._sessions() as session:
-            model = session.get(TrainingSessionModel, session_id)
-            if model is None:
-                raise RecordNotFoundError("Cette session de formation n'existe pas.")
-            shift = timedelta(days=(starts_on - model.starts_on).days)
-            model.starts_on, model.ends_on = starts_on, ends_on
+
+def move_session(session: Session, session_id: uuid.UUID, starts_on: date, ends_on: date) -> None:
+    """Change les dates d'une session et décale ses créneaux du même nombre de
+    jours que le début (US-016, décision 1A), dans la transaction de l'appelant :
+    depuis US-039, c'est l'ajustement de la demande qui déplace sa session. La
+    BLL a vérifié qu'aucun créneau ne déborde."""
+    model = session.get(TrainingSessionModel, session_id)
+    if model is None:
+        raise RecordNotFoundError("Cette session de formation n'existe pas.")
+    shift = timedelta(days=(starts_on - model.starts_on).days)
+    model.starts_on, model.ends_on = starts_on, ends_on
+    session.flush()
+    if shift:
+        query = select(SessionSlotModel).where(SessionSlotModel.session_id == session_id)
+        for slot in session.scalars(query.order_by(SessionSlotModel.day, SessionSlotModel.starts_at)).all():
+            # Un par un, dans l'ordre des dates, pour un historique lisible.
+            slot.day = slot.day + shift
             session.flush()
-            if shift:
-                query = select(SessionSlotModel).where(SessionSlotModel.session_id == session_id)
-                for slot in session.scalars(query.order_by(SessionSlotModel.day, SessionSlotModel.starts_at)).all():
-                    # Un par un, dans l'ordre des dates, pour un historique lisible.
-                    slot.day = slot.day + shift
-                    session.flush()
-            session.commit()
-        return self.get(session_id)

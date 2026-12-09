@@ -6,8 +6,8 @@
 - La période va du premier au dernier jour, bornes comprises ; le mois en
   cours par défaut ; un début après la fin est refusé.
 - « Aujourd'hui » est celui du calendrier de l'AAN (`local_today`).
-- Les demandes à planifier (reçues, sans session vivante ni classement,
-  US-033) sont celles d'aujourd'hui ; les sessions à venir sont celles en cours ou qui commencent dans les 30 jours, quelle que soit la période.
+- Plus de demandes « à planifier » : chaque demande a sa session (US-039).
+- Les sessions à venir sont celles en cours ou qui commencent dans les 30 jours, quelle que soit la période.
 """
 
 from collections.abc import Callable
@@ -50,7 +50,6 @@ class BllOverview:
             period_to=period_to,
             today=today,
             figures=self._dal.figures(period_from, period_to, today),
-            requests_to_plan=self._dal.requests_to_plan(),
             upcoming_sessions=self._dal.upcoming_sessions(today, until),
             upcoming_until=until,
         )

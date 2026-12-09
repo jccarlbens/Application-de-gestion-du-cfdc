@@ -1,12 +1,10 @@
 export {
   adjustTrainingRequest,
-  closeTrainingRequest,
   createTrainingRequest,
   fetchTrainingRequest,
   fetchTrainingRequests,
 } from './api/trainingRequests'
 export {
-  PERIOD_MAX,
   SERVICE_MAX,
   STATE_LABELS,
   TEXT_MAX,

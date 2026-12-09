@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-09T16:35:14Z
+updated: 2026-12-09T18:45:03Z
 ---
 
 # PRD.md — CUFDC
@@ -62,7 +62,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 
 **Qui peut modifier ou supprimer.** Une information déjà enregistrée ne se modifie ou ne se supprime que **par l'intermédiaire de l'administrateur informatique**, y compris quand la demande vient de la secrétaire, du coordonnateur ou d'un chef de service. La personne fait une **demande de modification ou de suppression dans l'application**, et l'administrateur informatique la valide. **L'administrateur, qui valide, corrige aussi directement** ; chacune de ses corrections est journalisée (affinage de l'Epic 5, 2026-12-02).
 
-**Trois exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; le coordonnateur **reporte ou annule une session** (affinage de l'Epic 3, 2026-11-23) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30). Chaque changement reste journalisé et visible dans l'historique.
+**Trois exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; l'ajustement change aussi les dates de la formation, que sa session suit (US-039, 2026-12-09) ; le coordonnateur **annule une session** (affinage de l'Epic 3, 2026-11-23) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30). Chaque changement reste journalisé et visible dans l'historique.
 
 **Le message d'accueil n'est pas concerné.** Il n'est pas une information enregistrée sur les formations : le coordonnateur l'écrit, le remplace ou le vide lui-même, et chaque changement est journalisé (US-031, 2026-12-09).
 
@@ -75,8 +75,8 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 > 3. À quel endroit de ce parcours l'expérience se briserait-elle aujourd'hui si rien de plus n'était construit ?
 
 **Parcours d'une formation, de la demande à la session**
-1. **La demande.** Le service concerné envoie une requête administrative écrite à la coordination du CUFDC. Elle est **enregistrée dès sa réception**, « reçue », et se **planifie directement** : il n'y a ni validation ni refus (US-033). Une demande qui ne sera pas planifiée est **classée sans suite**, avec un motif. La secrétaire et le coordonnateur peuvent l'ajuster.
-2. **La planification.** Le coordonnateur fixe les dates de début et de fin de la session ; la demande devient « planifiée ». Une formation est ensuite faite, ou elle échoue avant son début.
+1. **La demande et ses dates.** Le service concerné envoie une requête administrative écrite à la coordination du CUFDC. Elle est **enregistrée dès sa réception**, avec les **dates de début et de fin** de la formation, et cet enregistrement **crée sa session** : une demande, une session ; il n'y a ni validation ni refus (US-033), ni planification à part (US-039, 2026-12-09). La secrétaire, le coordonnateur et l'administrateur peuvent l'ajuster, ses dates comprises : sa session suit.
+2. **La session.** Elle est « planifiée », puis « terminée » une fois sa date de fin passée, ou « annulée » par le coordonnateur, avec un motif, si la formation échoue avant son début. L'état de la demande est celui de sa session.
 3. **L'horaire.** Les chefs de service du CUFDC arrangent l'horaire.
 4. **Les participants.** Le service demandeur fournit la liste de ses participants ; la secrétaire les enregistre.
 5. **La présence.** Une personne inscrite est **réputée présente**. Si elle ne vient pas, elle est **retirée de la session**, avec un motif.
@@ -95,7 +95,7 @@ Les évaluations, les attestations et les certificats existent au CUFDC, mais re
 | Rôle | Ce qu'il cherche à accomplir | Aujourd'hui |
 |---|---|---|
 | Secrétaire | Tenir à jour les formations à venir et leurs participants | Sur papier |
-| Coordonnateur | Avoir une vue d'ensemble de l'unité : le calendrier des sessions, les demandes à planifier, le nombre de personnes formées par période | Sur papier |
+| Coordonnateur | Avoir une vue d'ensemble de l'unité : le calendrier des sessions, le nombre de personnes formées par période | Sur papier |
 | Chef de service du CUFDC | Suivre les formations, superviser les cours et les formateurs, organiser les horaires | Sur papier |
 | Formateur | Voir ses modules et accéder à leurs documents de cours | Sur papier |
 | Administrateur informatique | Jouer le rôle de **sentinelle** : gérer les comptes, valider les demandes de modification et de suppression, déposer les documents de cours | — |
@@ -115,9 +115,8 @@ Les évaluations, les attestations et les certificats existent au CUFDC, mais re
 | Enregistrer formations, participants, inscriptions | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Retirer un inscrit absent, avec un motif (session non terminée) | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Enregistrer une demande de formation | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Ajuster une demande de formation | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| Classer une demande de formation sans suite, avec un motif | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| Planifier une session (dates de début et de fin), la reporter ou l'annuler | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Ajuster une demande de formation, ses dates comprises (une formation terminée : l'administrateur seul) | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Annuler une session, avec un motif | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
 | Organiser les horaires | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
 | Tout consulter, sauf les données personnelles des participants | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 | Voir les données personnelles des participants (NIF, CIN, téléphone) une fois saisies | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
@@ -165,11 +164,9 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Enregistrer une demande de formation | Un service a envoyé une requête écrite à la coordination | La demande est enregistrée dès sa réception, « reçue » |
-| Classer une demande sans suite | Le coordonnateur ou l'administrateur sait qu'elle ne sera pas planifiée ; un motif est obligatoire | La demande est « sans suite » ; planifier ensuite une session la rouvre (US-033) |
-| Ajuster une demande | La secrétaire ou le coordonnateur la modifie | La demande mise à jour |
-| Planifier une session | Le coordonnateur fixe les dates de début et de fin d'une formation, en réponse à une demande reçue, ou seule | Une session apparaît au calendrier ; la demande est « planifiée » |
-| Reporter ou annuler une session | Le coordonnateur change ses dates, ou l'annule avec un motif | La session reportée (ses horaires suivent) ou « annulée », jamais supprimée |
+| Enregistrer une demande de formation | Un service a envoyé une requête écrite à la coordination ; on saisit les dates de début et de fin de la formation | La demande et sa session, « planifiée », au calendrier (US-039) |
+| Ajuster une demande | La secrétaire, le coordonnateur ou l'administrateur la modifie, ses dates comprises | La demande mise à jour ; sa session prend les nouvelles dates et ses horaires se décalent d'autant. Sa formation ne change plus |
+| Annuler une session | Le coordonnateur l'annule avec un motif | La session et sa demande « annulées », jamais supprimées ; leurs dates ne changent plus |
 | Organiser les horaires | Un chef de service du CUFDC ou le coordonnateur arrange les horaires d'une session | Les créneaux de la session ; un avertissement si un formateur est déjà pris |
 | Consulter le calendrier | Tout rôle sauf le formateur ouvre « Sessions et calendrier » | Les sessions du mois, filtrées par domaine et par statut ; le formateur voit ses prochains créneaux dans « Mes modules » |
 
@@ -195,7 +192,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 
 | Capacité | Déclencheur | Résultat |
 |---|---|---|
-| Voir la vue d'ensemble de l'unité | Le coordonnateur, un chef de service, l'administrateur informatique ou la direction l'ouvre | Pour la période choisie : les sessions tenues, le nombre de personnes formées, les inscriptions, les demandes reçues, par domaine et interne / externe ; les demandes en attente et les sessions à venir ; un lien vers le calendrier des sessions |
+| Voir la vue d'ensemble de l'unité | Le coordonnateur, un chef de service, l'administrateur informatique ou la direction l'ouvre | Pour la période choisie : les sessions tenues, le nombre de personnes formées, les inscriptions, les demandes reçues, par domaine et interne / externe ; les sessions à venir ; un lien vers le calendrier des sessions |
 | Rechercher | Un utilisateur indique un participant, une formation ou une période | Les résultats correspondants, dont l'historique de formation d'un participant. Un participant se retrouve par son nom ou son numéro, avec ses sessions (Epic 4) ; les sessions, par formation, période, domaine et statut (Epic 6) |
 | Exporter | Un utilisateur choisit une liste ou un bilan (tous les rôles sauf le formateur ; le bilan, ceux de la vue d'ensemble) | Un fichier **Excel** ou **PDF**, au choix, qui contient ce que l'écran montre à son rôle |
 

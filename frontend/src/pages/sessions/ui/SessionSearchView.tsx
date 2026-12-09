@@ -13,7 +13,6 @@ import {
   type SessionSearch,
   type StatusFilter,
 } from '../../../entities/training-session'
-import type { Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { ExportButtons } from '../../../shared/ui'
 import { SessionsHeader } from './SessionsHeader'
@@ -25,7 +24,7 @@ const inscrits = (n: number) => `${n} inscrit${n > 1 ? 's' : ''}`
 /** La vue « Liste » de « Sessions et calendrier » (US-028) : les sessions d'une
  *  formation, d'une période libre, d'un domaine, d'un statut. Les filtres
  *  vivent dans l'adresse, pour que le retour depuis une session les retrouve. */
-export function SessionSearchView({ viewer }: { viewer: Viewer }) {
+export function SessionSearchView() {
   const [params, setParams] = useSearchParams()
   const search = searchFromParams(params)
   const error = searchError(search)
@@ -46,7 +45,7 @@ export function SessionSearchView({ viewer }: { viewer: Viewer }) {
 
   return (
     <>
-      <SessionsHeader viewer={viewer} view="list" />
+      <SessionsHeader view="list" />
 
       <form className="mb-4 grid grid-cols-1 gap-3 rounded-md border border-brand-100 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Rechercher des sessions" onSubmit={(e) => e.preventDefault()}>
         <label className="text-sm text-brand-900 lg:col-span-2">

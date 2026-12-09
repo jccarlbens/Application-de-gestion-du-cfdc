@@ -3,7 +3,7 @@ de l'écran, donc les données personnelles suivent le rôle ; rien au journal."
 
 import io
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 
 import pytest
 from openpyxl import load_workbook
@@ -20,7 +20,6 @@ from app.dal.dal_audit import AuditLogModel
 from app.dal.dal_overview import DalOverview
 from app.dal.dal_participant import DalParticipant
 from app.dal.dal_training import DalTraining
-from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
 from app.dal.dal_user import DalUser
 from app.entities.ent_user import EntActor, Role
@@ -33,7 +32,7 @@ TODAY = date(2031, 6, 15)
 
 
 def exports(factory) -> BllExport:
-    sessions = BllTrainingSession(DalTrainingSession(factory), DalTraining(factory), DalTrainingRequest(factory), today=lambda: TODAY)
+    sessions = BllTrainingSession(DalTrainingSession(factory), today=lambda: TODAY)
     participants = BllParticipant(DalParticipant(factory), DalTrainingSession(factory), today=lambda: TODAY)
     return BllExport(sessions, participants, DalTraining(factory), DalUser(factory), clock=lambda: datetime(2031, 6, 15, 9, 0))
 
@@ -92,17 +91,15 @@ def test_the_overview_report_has_the_figures_of_the_screen(session_factory) -> N
     report = bll.overview(as_(Role.DIRECTION), *june)
     screen = overview.overview(as_(Role.DIRECTION), *june)
     f = screen.figures
-    figures, domains, pending, upcoming = report.sections
+    figures, domains, upcoming = report.sections
     assert [r[1:] for r in figures.rows] == [
         [f.sessions_held, None, None],
         [f.people_trained, f.people_trained_internal, f.people_trained_external],
         [f.enrollments, None, None],
         [f.requests_received, f.requests_received_internal, f.requests_received_external],
-        [len(screen.requests_to_plan), None, None],
     ]
     assert (f.sessions_held, f.people_trained_internal, f.people_trained_external) >= (1, 1, 1)
     assert domains.rows == [[d.domain_name, d.sessions_held, d.people_trained, d.enrollments] for d in f.by_domain]
-    assert [r[0] for r in pending.rows] == [r.training_title for r in screen.requests_to_plan]
     assert [r[3] for r in upcoming.rows] == [s.starts_on for s in screen.upcoming_sessions]
     assert date(2031, 6, 20) in [r[3] for r in upcoming.rows]
     assert "Bilan de la vue d'ensemble" in "".join(p.extract_text() for p in PdfReader(io.BytesIO(to_pdf(report))).pages)

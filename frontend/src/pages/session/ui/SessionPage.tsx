@@ -13,7 +13,6 @@ import {
   formatDayLong,
   formatPeriod,
   formatTime,
-  rescheduleTrainingSession,
   restoreTrainingSession,
   type TrainingSession,
 } from '../../../entities/training-session'
@@ -39,42 +38,8 @@ function useApply(id: string) {
     queryClient.setQueryData(['training-session', id], updated)
     void queryClient.invalidateQueries({ queryKey: ['training-sessions'] })
     void queryClient.invalidateQueries({ queryKey: ['history', 'training_sessions', id] })
-    // Un report décale les créneaux (US-016, décision 1A).
     void queryClient.invalidateQueries({ queryKey: ['session-slots', id] })
   }
-}
-
-function RescheduleForm({ session, onDone }: { session: TrainingSession; onDone: () => void }) {
-  const apply = useApply(session.id)
-  const [startsOn, setStartsOn] = useState(session.startsOn)
-  const [endsOn, setEndsOn] = useState(session.endsOn)
-  const mutation = useMutation({
-    mutationFn: () => rescheduleTrainingSession(session.id, startsOn, endsOn),
-    onSuccess: (updated) => {
-      apply(updated)
-      onDone()
-    },
-  })
-  const error = errorText(mutation.error)
-  return (
-    <form onSubmit={(e: FormEvent) => { e.preventDefault(); mutation.mutate() }} noValidate className="mt-4 space-y-3 rounded-md border border-brand-100 p-4" aria-label="Reporter la session">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-brand-900">
-          Nouvelle date de début
-          <input type="date" className={inputClass} value={startsOn} onChange={(e) => { setStartsOn(e.target.value); mutation.reset() }} />
-        </label>
-        <label className="block text-sm font-medium text-brand-900">
-          Nouvelle date de fin
-          <input type="date" className={inputClass} min={startsOn} value={endsOn} onChange={(e) => { setEndsOn(e.target.value); mutation.reset() }} />
-        </label>
-      </div>
-      {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
-      <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={mutation.isPending} className={primary}>Enregistrer les nouvelles dates</button>
-        <button type="button" onClick={onDone} className={secondary}>Annuler</button>
-      </div>
-    </form>
-  )
 }
 
 function CancelForm({ session, onDone }: { session: TrainingSession; onDone: () => void }) {
@@ -132,7 +97,7 @@ function SessionCorrection({ session }: { session: TrainingSession }) {
 function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const location = useLocation()
   const apply = useApply(id)
-  const [mode, setMode] = useState<'view' | 'reschedule' | 'cancel'>('view')
+  const [mode, setMode] = useState<'view' | 'cancel'>('view')
   const session = useQuery({ queryKey: ['training-session', id], queryFn: () => fetchTrainingSession(id) })
   const modules = useQuery({
     queryKey: ['modules', session.data?.trainingId],
@@ -161,9 +126,7 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const s = session.data
   const admin = isAdmin(viewer.roles)
   const planner = canPlanSession(viewer.roles)
-  const canReschedule = planner && (s.status === 'planned' || (s.status === 'finished' && admin))
-  const state = location.state as { created?: boolean; back?: string } | null
-  const created = state?.created
+  const state = location.state as { back?: string } | null
   // Venue de la liste de recherche (US-028) : le lien y ramène, filtres compris.
   const back = state?.back?.startsWith('/sessions?') ? state.back : '/sessions'
   return (
@@ -171,9 +134,6 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       <p className="mb-2 text-sm">
         <Link to={back} className="text-brand-700 underline">Sessions</Link>
       </p>
-      {created && mode === 'view' && (
-        <p role="status" className="mb-4 rounded-md bg-brand-50 px-3 py-2 font-medium text-brand-900">Session planifiée.</p>
-      )}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-lg font-semibold text-brand-900">
           {s.trainingTitle}
@@ -196,9 +156,11 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
         <Field label="Planifiée par">{s.plannedByName}</Field>
         {s.status === 'cancelled' && <Field label="Motif de l'annulation">{s.cancelReason}</Field>}
       </dl>
+      {s.requestId && s.status !== 'cancelled' && (
+        <p className="mt-3 text-sm text-brand-900">Ses dates se changent en modifiant sa demande de formation.</p>
+      )}
       {mode === 'view' && planner && (
         <div className="mt-4 flex flex-wrap gap-3">
-          {canReschedule && <button type="button" className={primary} onClick={() => setMode('reschedule')}>Reporter</button>}
           {s.status !== 'cancelled' && <button type="button" className={secondary} onClick={() => setMode('cancel')}>Annuler la session</button>}
           {s.status === 'cancelled' && admin && (
             <button type="button" className={secondary} disabled={restore.isPending} onClick={() => restore.mutate()}>
@@ -208,7 +170,6 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
         </div>
       )}
       {restore.error && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{errorText(restore.error)}</p>}
-      {mode === 'reschedule' && <RescheduleForm session={s} onDone={() => setMode('view')} />}
       {mode === 'cancel' && <CancelForm session={s} onDone={() => setMode('view')} />}
       {admin && <RecordDeletion type="training_session" id={s.id} deletedAt={s.deletedAt} reason={s.deletionReason} refresh={reload} />}
       <HoursSection session={s} viewer={viewer} />

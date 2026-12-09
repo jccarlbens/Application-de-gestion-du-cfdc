@@ -1,4 +1,5 @@
-"""Les règles des sessions de formation (US-015)."""
+"""Les règles des sessions de formation (US-015). Depuis US-039, une session
+naît de sa demande et ses dates changent avec elle (`test_bll_training_request`)."""
 
 import uuid
 from dataclasses import replace
@@ -21,33 +22,6 @@ NOW = datetime(2026, 11, 24, 15, 0, tzinfo=UTC)
 TRAINING, OTHER = uuid.uuid4(), uuid.uuid4()
 
 
-class FakeTrainings:
-    def training_exists(self, training_id) -> bool:
-        return training_id in (TRAINING, OTHER)
-
-
-class FakeRequests:
-    def __init__(self) -> None:
-        self.rows = {}
-        self.reopened = []
-
-    def add(self, closed: bool = False, deleted: bool = False):
-        row = type("R", (), {
-            "id": uuid.uuid4(), "training_id": TRAINING, "closed_at": NOW if closed else None,
-            "deleted_at": NOW if deleted else None, "deletion_reason": None,
-        })()
-        self.rows[row.id] = row
-        return row
-
-    def reopen(self, request_id):
-        self.reopened.append(request_id)
-
-    def get(self, request_id):
-        if request_id not in self.rows:
-            raise RecordNotFoundError("Cette demande de formation n'existe pas.")
-        return self.rows[request_id]
-
-
 class FakeDal:
     def __init__(self) -> None:
         self.rows: dict[uuid.UUID, EntTrainingSession] = {}
@@ -63,14 +37,12 @@ class FakeDal:
             raise RecordNotFoundError("Cette session de formation n'existe pas.")
         return self.rows[session_id]
 
-    def create(self, training_id, request_id, label, starts_on, ends_on, planned_by):
-        row = EntTrainingSession(uuid.uuid4(), training_id, "Rampe", request_id, None, label, starts_on, ends_on,
+    def add(self, starts_on, ends_on, request_id=None):
+        """Comme si une demande venait de créer sa session (US-039)."""
+        row = EntTrainingSession(uuid.uuid4(), TRAINING, "Rampe", request_id, None, None, starts_on, ends_on,
                                  SessionStatus.PLANNED, None, "X", datetime(2026, 11, 24, tzinfo=UTC))
         self.rows[row.id] = row
         return row
-
-    def reschedule(self, session_id, starts_on, ends_on):
-        return self.update(session_id, starts_on=starts_on, ends_on=ends_on)
 
     def update(self, session_id, **changes):
         if "status" in changes:
@@ -80,89 +52,12 @@ class FakeDal:
 
 
 @pytest.fixture
-def requests():
-    return FakeRequests()
+def bll():
+    return BllTrainingSession(FakeDal(), today=lambda: TODAY)
 
 
-class FakeSlots:
-    def __init__(self) -> None:
-        self.by_session: dict = {}
-
-    def list(self, session_id):
-        return self.by_session.get(session_id, [])
-
-
-@pytest.fixture
-def slots():
-    return FakeSlots()
-
-
-@pytest.fixture
-def bll(requests, slots):
-    return BllTrainingSession(FakeDal(), FakeTrainings(), requests, today=lambda: TODAY, slots=slots)
-
-
-def _plan(bll, who=Role.COORDINATOR, start=date(2026, 12, 2), end=date(2026, 12, 5), **kw):
-    return bll.plan(actor(who), kw.get("training_id", TRAINING), kw.get("request_id"), kw.get("label"), start, end)
-
-
-@pytest.mark.parametrize("role", [Role.COORDINATOR, Role.IT_ADMIN])
-def test_coordinator_and_admin_plan(bll, role) -> None:
-    session = _plan(bll, who=role, label="  Groupe   A ")
-    assert (session.status, session.label) == (SessionStatus.PLANNED, "Groupe A")
-
-
-@pytest.mark.parametrize("role", [Role.SECRETARY, Role.SERVICE_HEAD, Role.DIRECTION, Role.TRAINER])
-def test_others_do_not_plan(bll, role) -> None:
-    with pytest.raises(ForbiddenError):
-        _plan(bll, who=role)
-
-
-def test_no_maximum_duration_and_past_dates_are_allowed(bll) -> None:
-    assert _plan(bll, start=date(2026, 1, 5), end=date(2026, 3, 27)).ends_on == date(2026, 3, 27)
-    assert _plan(bll, start=date(2026, 12, 2), end=date(2026, 12, 2)).starts_on == date(2026, 12, 2)
-
-
-@pytest.mark.parametrize(("start", "end", "message"), [(date(2026, 12, 5), date(2026, 12, 2), "précéder"), (None, date(2026, 12, 2), "obligatoires")])
-def test_dates_are_checked_in_french(bll, start, end, message) -> None:
-    with pytest.raises(InvalidInputError, match=message):
-        _plan(bll, start=start, end=end)
-
-
-def test_any_received_request_is_planned_and_gives_its_training(bll, requests) -> None:
-    received = requests.add()
-    session = _plan(bll, training_id=None, request_id=received.id)
-    assert (session.training_id, session.request_id) == (TRAINING, received.id)
-    assert requests.reopened == []
-    with pytest.raises(InvalidInputError, match="formation de cette demande"):
-        _plan(bll, training_id=OTHER, request_id=received.id)
-    with pytest.raises(InvalidInputError, match="supprimée"):
-        _plan(bll, training_id=None, request_id=requests.add(deleted=True).id)
-
-
-def test_planning_reopens_a_request_closed_without_follow_up(bll, requests) -> None:
-    closed = requests.add(closed=True)
-    _plan(bll, training_id=None, request_id=closed.id)
-    assert requests.reopened == [closed.id]
-
-
-def test_an_unknown_training_is_refused(bll) -> None:
-    with pytest.raises(InvalidInputError, match="formation du catalogue"):
-        _plan(bll, training_id=uuid.uuid4())
-
-
-def test_reschedule_a_planned_session(bll) -> None:
-    session = _plan(bll)
-    moved = bll.reschedule(actor(Role.COORDINATOR), session.id, date(2026, 12, 9), date(2026, 12, 12))
-    assert (moved.starts_on, moved.ends_on) == (date(2026, 12, 9), date(2026, 12, 12))
-
-
-def test_a_finished_session_is_moved_by_the_admin_only(bll) -> None:
-    finished = _plan(bll, start=date(2026, 11, 2), end=date(2026, 11, 6))
-    assert finished.display_status(TODAY) == "finished"
-    with pytest.raises(ForbiddenError, match="terminée"):
-        bll.reschedule(actor(Role.COORDINATOR), finished.id, date(2026, 11, 3), date(2026, 11, 7))
-    assert bll.reschedule(actor(Role.IT_ADMIN), finished.id, date(2026, 11, 3), date(2026, 11, 7)).ends_on == date(2026, 11, 7)
+def _plan(bll, start=date(2026, 12, 2), end=date(2026, 12, 5)):
+    return bll._dal.add(start, end)
 
 
 def test_a_session_ending_today_is_not_finished(bll) -> None:
@@ -177,8 +72,6 @@ def test_cancel_needs_a_reason_and_is_final_except_for_the_admin(bll) -> None:
     assert (cancelled.status, cancelled.cancel_reason, cancelled.display_status(TODAY)) == (SessionStatus.CANCELLED, "Formateur absent", "cancelled")
     with pytest.raises(InvalidInputError, match="déjà annulée"):
         bll.cancel(actor(Role.COORDINATOR), session.id, "x")
-    with pytest.raises(InvalidInputError, match="annulée"):
-        bll.reschedule(actor(Role.COORDINATOR), session.id, date(2026, 12, 9), date(2026, 12, 9))
     with pytest.raises(ForbiddenError):
         bll.restore(actor(Role.COORDINATOR), session.id)
     restored = bll.restore(actor(Role.IT_ADMIN), session.id)
@@ -198,29 +91,20 @@ def test_listing_puts_coming_sessions_first_and_trainers_do_not_see(bll) -> None
 
 
 def test_routes_show_the_deduced_status() -> None:
-    bll = BllTrainingSession(FakeDal(), FakeTrainings(), FakeRequests(), today=lambda: TODAY, slots=FakeSlots())
+    bll = BllTrainingSession(FakeDal(), today=lambda: TODAY)
     app.dependency_overrides[get_bll_training_session] = lambda: bll
     app.dependency_overrides[get_current_actor] = lambda: actor(Role.COORDINATOR)
     try:
         client = TestClient(app)
+        created = _plan(bll, start=date(2026, 11, 2), end=date(2026, 11, 6))
+        assert client.get(f"/api/v1/training-sessions/{created.id}").json()["status"] == "finished"
+        # Une session naît de sa demande, et ses dates changent avec elle (US-039).
         body = {"training_id": str(TRAINING), "starts_on": "2026-11-02", "ends_on": "2026-11-06"}
-        created = client.post("/api/v1/training-sessions", json=body)
-        assert created.status_code == 201 and created.json()["status"] == "finished"
-        bad = client.post("/api/v1/training-sessions", json={**body, "ends_on": "2026-11-01"})
-        assert bad.status_code == 422 and "précéder" in bad.json()["detail"]
-        assert client.post(f"/api/v1/training-sessions/{created.json()['id']}/restore").status_code == 403
+        assert client.post("/api/v1/training-sessions", json=body).status_code in (404, 405)
+        assert client.put(f"/api/v1/training-sessions/{created.id}/dates", json=body).status_code in (404, 405)
+        assert client.post(f"/api/v1/training-sessions/{created.id}/restore").status_code == 403
     finally:
         app.dependency_overrides.clear()
-
-
-def test_rescheduling_refuses_when_a_slot_would_fall_after_the_new_end(bll, slots) -> None:
-    session = _plan(bll, start=date(2026, 12, 2), end=date(2026, 12, 5))
-    slots.by_session[session.id] = [type("S", (), {"day": date(2026, 12, 5)})()]
-    # Décalé de 7 jours, le créneau du 5 tomberait le 12, après la nouvelle fin (le 11).
-    with pytest.raises(InvalidInputError, match="05/12/2026, décalé au 12/12/2026, tomberait après"):
-        bll.reschedule(actor(Role.COORDINATOR), session.id, date(2026, 12, 9), date(2026, 12, 11))
-    # Jusqu'au 12, il tient.
-    assert bll.reschedule(actor(Role.COORDINATOR), session.id, date(2026, 12, 9), date(2026, 12, 12)).starts_on == date(2026, 12, 9)
 
 
 def test_the_calendar_reads_a_period_and_filters_deduced_statuses(bll) -> None:
