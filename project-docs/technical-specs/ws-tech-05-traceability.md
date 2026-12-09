@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T13:10:34Z
+updated: 2026-12-09T14:46:13Z
 ---
 
 # WS-05 — Corrections et traçabilité : implémentation
@@ -77,7 +77,7 @@ Chaque modèle déclare **l'un ou l'autre** :
 - **Table `correction_requests`** (migrations `5779c6cce0bb`, `77dca2a94236`) : `target_type` (`training`, `module`, `training_request`, `training_session`, `session_slot`, `participant`, `enrollment`), `target_id`, `target_label` (**figé** à la demande), `subject_type` et `subject_id` (la fiche sous laquelle elle se range : un module sous sa formation, un créneau ou une inscription sous sa session), `kind`, `text`, `status`, `requested_by`, `requested_at`, `decided_by`, `decided_at`, `decision_reason`, `decision_note`.
 - **Journalisée sous la fiche visée** ; `text`, `decision_reason` et `decision_note` sont déclarés **`personal`** : le mécanisme qui masque le NIF ou le téléphone garde le texte privé dans l'historique (lu en clair par le coordonnateur et l'administrateur), sans code de masquage à part.
 - **`bll_correction.py` :** `REQUESTERS` (secrétaire, coordonnateur, chef de service, formateur), `ALL_READERS` (administrateur, coordonnateur), `DECIDERS` (administrateur). `_resolve` vérifie que la cible existe, en calcule le libellé et la fiche de rangement, et limite le formateur (pas de formation, de demande ni de participant ; ses modules ; ses sessions et leurs créneaux et inscrits, par la même règle que « Mes sessions »). La décision est définitive ; une suppression d'une des cinq fiches ne se valide « corrigée » que si la fiche est déjà supprimée.
-- **Routes :** `POST /correction-requests`, `GET /me/correction-requests`, `POST /correction-requests/{id}/cancel`, `GET /correction-requests?status=`, `POST /correction-requests/{id}/decision`, `GET /correction-requests/pending-count`, `POST /correction-requests/{id}/delete-and-validate`. `GET /me/sessions` donne l'identifiant des créneaux et des inscriptions, pour les viser.
+- **Routes :** `POST /correction-requests`, `GET /me/correction-requests`, `POST /correction-requests/{id}/cancel`, `GET /correction-requests?status=`, `POST /correction-requests/{id}/decision`, `GET /correction-requests/pending-count` (l'accueil ne l'appelle plus depuis US-032, qui compte les corrections en attente dans son tableau de bord), `POST /correction-requests/{id}/delete-and-validate`. `GET /me/sessions` donne l'identifiant des créneaux et des inscriptions, pour les viser.
 - **Frontend :** entité `correction` (`CorrectionButton`, `RecordDeletion`, `DeleteRecordButton`, `RestoreRecordButton`) ; tranche `pages/corrections` (« Mes demandes de correction », « Demandes de correction », « Fiches supprimées ») ; `pages/section` a rejoint `pages/home` pour rester à 20 tranches.
 
 ## Les fiches supprimées (Epic 5)

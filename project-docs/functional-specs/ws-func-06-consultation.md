@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T14:08:31Z
+updated: 2026-12-09T14:46:13Z
 ---
 
 # WS-06 — Consultation : comportement
 
-**Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ? Comment retrouver des sessions par formation et par période ? Que contient un export Excel ou PDF, et qui peut le faire ? Que montre la page d'accueil, et qui écrit son message ?
+**Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ? Comment retrouver des sessions par formation et par période ? Que contient un export Excel ou PDF, et qui peut le faire ? Que montre la page d'accueil, à qui, et qui écrit son message ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** (US-027), **la recherche des sessions** (US-028), **les exports de listes** (US-029) et **le bilan de la vue d'ensemble** (US-030) ont été construits par l'Epic 6. **Le message d'accueil** (US-031) vient de l'Epic 8.
+> **Où commence cette spécification.** **La vue d'ensemble** (US-027), **la recherche des sessions** (US-028), **les exports de listes** (US-029) et **le bilan de la vue d'ensemble** (US-030) ont été construits par l'Epic 6. **Le message d'accueil** (US-031) et **le tableau de bord de l'accueil** (US-032) viennent de l'Epic 8.
 
 **Implémentation :** `technical-specs/ws-tech-06-consultation.md`.
 
@@ -106,3 +106,23 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 - **L'historique :** « Historique du message », dépliable sous l'encadré, pour le **coordonnateur et l'administrateur informatique** seulement : « Message d'accueil écrit », « modifié » ou « vidé », avec l'avant et l'après.
 - **Hors de la règle de modification de `PRD.md` §2 :** le message n'est pas une information enregistrée sur les formations. Il reste journalisé.
 
+## Le tableau de bord de l'accueil (US-032)
+
+**Où :** sur la page d'accueil, sous le nom, les rôles et le message d'accueil ; deux colonnes sur ordinateur, une sur téléphone. **« Accès rapide » a disparu** (le menu suffit) ; **« État de l'application »** n'est plus qu'une ligne en bas, pour l'administrateur informatique seul.
+
+**Chaque rôle ne voit que les blocs qu'il voit déjà ailleurs.** Le serveur n'envoie pas les autres.
+
+| Bloc | Secrétaire | Coordonnateur | Chef de service | Formateur | Administrateur | Direction |
+|---|---|---|---|---|---|---|
+| Sessions à venir | toutes | toutes | toutes | les siennes | toutes | toutes |
+| Activité récente | ✓ | ✓ | ✓ | — | ✓ | ✓ |
+| Ce qui m'attend | mes corrections | demandes à valider, mes corrections | mes corrections | mes corrections | corrections en attente, demandes à valider | — |
+| Chiffres du mois | — | ✓ | ✓ | — | ✓ | ✓ |
+
+Une personne à plusieurs rôles reçoit l'union de ce que ses rôles permettent.
+
+- **Sessions à venir :** les sessions **en cours aujourd'hui** et celles qui **commencent d'ici 7 jours**, les plus proches d'abord, **5 au plus** (« et N autres » s'il y en a davantage), puis « Voir le calendrier ». Annulées et supprimées exclues ; « aujourd'hui » est celui de l'AAN. Le formateur ne voit que celles où il a un horaire ; chaque session et le lien du bas mènent à « Mes sessions ».
+- **Activité récente (7 derniers jours) :** les demandes de formation reçues, les sessions planifiées et les participants inscrits, **comptés par date d'enregistrement** dans l'application (et non par date de réception de la demande). Chaque nombre mène à sa liste, non filtrée : « Demandes de formation », la liste des sessions, « Participants ». Les fiches supprimées et les inscriptions retirées ne comptent pas ; une session annulée depuis compte, puisqu'elle a été planifiée.
+- **Ce qui m'attend :** les demandes de formation **à valider** (vers « Demandes de formation ») ; les demandes de correction **en attente** de l'administrateur (vers « Demandes de correction » ; c'est l'ancien compteur de l'accueil, qui n'apparaît plus qu'ici) ; **mes demandes de correction** en attente, et celles **répondues** (corrigées ou refusées) depuis 7 jours (vers « Mes demandes de correction »). Un nombre à zéro s'affiche quand même.
+- **Chiffres du mois :** sessions tenues, personnes formées, demandes reçues du mois en cours, **calculés par la vue d'ensemble** et donc identiques à elle ; lien « Voir la vue d'ensemble ».
+- **Rien de personnel :** le tableau de bord ne montre ni NIF, ni CIN, ni téléphone. Il n'est pas journalisé : il ne fait que lire.

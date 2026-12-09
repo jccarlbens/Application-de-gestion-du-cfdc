@@ -5,7 +5,6 @@ import {
   ALL_CORRECTIONS_KEY,
   KIND_LABELS,
   MY_CORRECTIONS_KEY,
-  PENDING_COUNT_KEY,
   STATUS_LABELS,
   TEXT_MAX,
   deleteAndValidate,
@@ -57,7 +56,7 @@ function DecisionForm({ request, onDone }: { request: CorrectionRequest; onDone:
       else await decideCorrection(request.id, mode, mode === 'refused' ? text : '', mode === 'corrected' ? text : '')
     },
     onSuccess: () => {
-      for (const key of [ALL_CORRECTIONS_KEY, MY_CORRECTIONS_KEY, PENDING_COUNT_KEY]) void queryClient.invalidateQueries({ queryKey: key })
+      for (const key of [ALL_CORRECTIONS_KEY, MY_CORRECTIONS_KEY]) void queryClient.invalidateQueries({ queryKey: key })
       void queryClient.invalidateQueries({ queryKey: ['history', request.subjectType, request.subjectId] })
       onDone()
     },

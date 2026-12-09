@@ -1,7 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CorrectionsPage, DeletedRecordsPage, MyCorrectionsPage } from '../../src/pages/corrections'
-import { HomePage } from '../../src/pages/home'
 import { TrainingPage } from '../../src/pages/training'
 import { json, me, renderApp } from './renderApp'
 
@@ -157,31 +156,6 @@ describe('CorrectionsPage (US-022)', () => {
   it('refuse la secrétaire', async () => {
     page(['secretary'])
     expect(await screen.findByText("Vous n'avez pas accès à cette page.")).toBeInTheDocument()
-  })
-})
-
-describe("Le compteur de l'accueil (US-022)", () => {
-  it("montre à l'administrateur les demandes en attente", async () => {
-    renderApp(<HomePage />, {
-      responses: {
-        '/auth/me': () => json(me(['it_admin'])),
-        '/health': () => json({ status: 'ok', database: 'reachable' }),
-        '/correction-requests/pending-count': () => json({ pending: 3 }),
-      },
-    })
-    expect(await screen.findByRole('link', { name: '3 demandes de correction en attente' })).toHaveAttribute('href', '/corrections')
-  })
-
-  it("ne montre rien quand il n'y en a aucune", async () => {
-    renderApp(<HomePage />, {
-      responses: {
-        '/auth/me': () => json(me(['it_admin'])),
-        '/health': () => json({ status: 'ok', database: 'reachable' }),
-        '/correction-requests/pending-count': () => json({ pending: 0 }),
-      },
-    })
-    await screen.findByText('Le serveur et la base de données répondent.')
-    expect(screen.queryByText(/en attente/)).not.toBeInTheDocument()
   })
 })
 
