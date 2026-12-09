@@ -42,7 +42,8 @@ describe('Tableau de bord de l’accueil (US-032)', () => {
       ['Sûreté aéroportuaire', '/sessions/s-2'],
       ['Voir le calendrier', '/sessions'],
     ])
-    expect(within(upcoming).getByText('Du 08/12/2026 au 10/12/2026 (en cours)')).toBeInTheDocument()
+    expect(within(upcoming).getByText('Du 08/12/2026 au 10/12/2026')).toBeInTheDocument()
+    expect(within(upcoming).getByText('en cours')).toBeInTheDocument()
     expect(within(upcoming).getByText('Le 14/12/2026')).toBeInTheDocument()
     expect(within(upcoming).getByText('et 5 autres.')).toBeInTheDocument()
 
@@ -53,14 +54,12 @@ describe('Tableau de bord de l’accueil (US-032)', () => {
     ])
     expect(links(screen.getByRole('region', { name: "Ce qui m'attend" }))).toEqual([
       ['2 demandes de formation à valider', '/demandes'],
-      ['Mes demandes de correction en attente : 1', '/mes-demandes-de-correction'],
-      ['Mes demandes de correction répondues (7 derniers jours) : 0', '/mes-demandes-de-correction'],
+      ['1 mes demandes de correction en attente', '/mes-demandes-de-correction'],
+      ['0 mes demandes de correction répondues (7 jours)', '/mes-demandes-de-correction'],
     ])
     const month = screen.getByRole('region', { name: 'Chiffres du mois' })
     expect(within(month).getByText('Du 01/12/2026 au 31/12/2026')).toBeInTheDocument()
-    expect(within(month).getByText('4 sessions tenues')).toBeInTheDocument()
-    expect(within(month).getByText('37 personnes formées')).toBeInTheDocument()
-    expect(within(month).getByText('6 demandes reçues')).toBeInTheDocument()
+    expect(within(month).getAllByRole('listitem').map((t) => t.textContent)).toEqual(['4 sessions tenues', '37 personnes formées', '6 demandes reçues'])
     expect(links(month)).toEqual([["Voir la vue d'ensemble", '/vue-ensemble']])
   })
 
