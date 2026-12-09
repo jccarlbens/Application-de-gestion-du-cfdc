@@ -10,11 +10,12 @@ afterEach(() => {
 })
 
 describe('HomePage', () => {
-  it("affiche la personne et ses rôles en français, sans raccourcis ni état du serveur", async () => {
-    renderApp(<HomePage />, { responses: { '/auth/me': () => json(me(['secretary', 'trainer'])), '/health': HEALTH } })
+  it("salue la personne et montre son badge et ses rôles en français, sans raccourcis ni état du serveur", async () => {
+    renderApp(<HomePage />, { responses: { '/auth/me': () => json(me(['trainer', 'secretary'])), '/health': HEALTH } })
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Connecté : Marie Joseph (B07-42)')
-    expect(screen.getByText('Rôles : Secrétaire, Formateur')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Bonjour, Marie Joseph')
+    const chips = screen.getByRole('list', { name: 'Badge et rôles' })
+    expect(within(chips).getAllByRole('listitem').map((c) => c.textContent)).toEqual(['Badge B07-42', 'Secrétaire', 'Formateur'])
     expect(screen.queryByRole('heading', { name: 'Accès rapide' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: "État de l'application" })).not.toBeInTheDocument()
   })

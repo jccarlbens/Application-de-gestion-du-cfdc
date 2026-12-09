@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T14:46:13Z
+updated: 2026-12-09T14:59:24Z
 ---
 
 # WS-06 — Consultation : implémentation
@@ -188,8 +188,8 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 
 ### Frontend (tranche `pages/home`)
 
-- `api/dashboard.ts` (`fetchDashboard`, `DASHBOARD_KEY`) et `ui/Dashboard.tsx` : quatre `<section aria-label>` dans une grille `sm:grid-cols-2`. Pour le formateur (`mine_only`), les liens vont à `/mes-sessions#session-{id}` : il n'a pas accès à la fiche d'une session.
-- `HomePage.tsx` : plus d'« Accès rapide » ni de compteur des corrections ; `StatusLine` en bas, pour l'administrateur seulement.
+- `api/dashboard.ts` (`fetchDashboard`, `DASHBOARD_KEY`) et `ui/Dashboard.tsx` : quatre `<section aria-label>` dans une grille `lg:grid-cols-2`. Les nombres sont des tuiles (`Tile`, un lien quand l'écran existe) ; chaque bloc a une teinte (`TONES` : bleu, ambre, émeraude, violet). Sur grand écran, les sessions occupent deux rangées à gauche quand deux blocs au moins remplissent la droite, et un troisième bloc prend toute la largeur : aucune case ne reste vide, quelle que soit la combinaison de blocs du rôle. Icônes en SVG intégré (`ui/icons.tsx`), sans dépendance. Pour le formateur (`mine_only`), les liens vont à `/mes-sessions#session-{id}` : il n'a pas accès à la fiche d'une session.
+- `HomePage.tsx` : un bandeau de bienvenue (`Greeting` : date du jour, « Bonjour, » suivi du nom, liste « Badge et rôles ») ; plus d'« Accès rapide » ni de compteur des corrections ; `StatusLine` en bas (une pastille), pour l'administrateur seulement. L'encadré du message d'accueil prend le même habillage que les blocs.
 - Le compteur `fetchPendingCount` / `PENDING_COUNT_KEY` de `entities/correction` est retiré du frontend. La route `GET /correction-requests/pending-count` reste au backend (WS-05).
 
 ### Tests

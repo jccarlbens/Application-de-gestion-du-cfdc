@@ -5,6 +5,7 @@ import { type Role } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { WELCOME_MESSAGE_KEY, fetchWelcomeMessage, saveWelcomeMessage } from '../api/welcomeMessage'
 import { WELCOME_MESSAGE_MAX, type WelcomeMessage } from '../model/welcomeMessage'
+import { MegaphoneIcon } from './icons'
 
 const primary = 'rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60'
 const secondary = 'rounded-md border border-brand-100 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50'
@@ -73,33 +74,36 @@ export function WelcomeMessageBox({ roles }: { roles: readonly Role[] }) {
   if (!hasText && !canWrite && !(seesHistory && message)) return null
 
   return (
-    <section aria-label="Message d'accueil" className="mb-6 rounded-md border border-brand-100 bg-brand-50 p-4">
-      {editing ? (
-        <Editor message={message} onDone={() => setEditing(false)} />
-      ) : (
-        <>
-          {hasText && message && (
-            <>
-              <p className="whitespace-pre-line text-brand-900">{message.text}</p>
-              <p className="mt-2 text-xs text-brand-700">
-                Mis à jour le {formatDay(message.updatedAt)} par {message.updatedByName}
-              </p>
-            </>
-          )}
-          {!hasText && <p className="text-sm text-brand-900">Aucun message d'accueil n'est affiché.</p>}
-          {canWrite && (
-            <button type="button" className={`${secondary} mt-3`} onClick={() => setEditing(true)}>
-              {hasText ? 'Modifier le message' : "Écrire un message d'accueil"}
-            </button>
-          )}
-        </>
-      )}
-      {seesHistory && message && (
-        <details className="mt-3">
-          <summary className="cursor-pointer text-sm text-brand-700 underline">Historique du message</summary>
-          <HistoryPanel subjectType="welcome_messages" subjectId={message.id} emptyText="Aucune entrée au journal." headingLevel={3} />
-        </details>
-      )}
+    <section aria-label="Message d'accueil" className="mb-6 flex gap-4 rounded-xl border-l-4 border-brand-600 bg-white p-5 shadow-sm ring-1 ring-brand-100">
+      <span className="h-fit rounded-lg bg-brand-50 p-2 text-brand-700"><MegaphoneIcon /></span>
+      <div className="min-w-0 flex-1">
+        {editing ? (
+          <Editor message={message} onDone={() => setEditing(false)} />
+        ) : (
+          <>
+            {hasText && message && (
+              <>
+                <p className="whitespace-pre-line text-brand-900">{message.text}</p>
+                <p className="mt-2 text-xs text-brand-700">
+                  Mis à jour le {formatDay(message.updatedAt)} par {message.updatedByName}
+                </p>
+              </>
+            )}
+            {!hasText && <p className="text-sm text-brand-900">Aucun message d'accueil n'est affiché.</p>}
+            {canWrite && (
+              <button type="button" className={`${secondary} mt-3`} onClick={() => setEditing(true)}>
+                {hasText ? 'Modifier le message' : "Écrire un message d'accueil"}
+              </button>
+            )}
+          </>
+        )}
+        {seesHistory && message && (
+          <details className="mt-3">
+            <summary className="cursor-pointer text-sm text-brand-700 underline">Historique du message</summary>
+            <HistoryPanel subjectType="welcome_messages" subjectId={message.id} emptyText="Aucune entrée au journal." headingLevel={3} />
+          </details>
+        )}
+      </div>
     </section>
   )
 }

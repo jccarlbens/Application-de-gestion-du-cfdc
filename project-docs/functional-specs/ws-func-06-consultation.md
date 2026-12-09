@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T14:46:13Z
+updated: 2026-12-09T14:59:24Z
 ---
 
 # WS-06 — Consultation : comportement
@@ -108,7 +108,7 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 
 ## Le tableau de bord de l'accueil (US-032)
 
-**Où :** sur la page d'accueil, sous le nom, les rôles et le message d'accueil ; deux colonnes sur ordinateur, une sur téléphone. **« Accès rapide » a disparu** (le menu suffit) ; **« État de l'application »** n'est plus qu'une ligne en bas, pour l'administrateur informatique seul.
+**Où :** sur la page d'accueil, sous le bandeau de bienvenue (date du jour, « Bonjour, » suivi du nom, badge et rôles en étiquettes) et le message d'accueil ; deux colonnes sur ordinateur, une sur téléphone. Chaque bloc a son icône et sa couleur ; les nombres sont de **grandes tuiles** (le chiffre en gros, le libellé dessous), et chaque session porte un **badge de date** (jour et mois) et, si elle a commencé, l'étiquette « en cours ». **« Accès rapide » a disparu** (le menu suffit) ; **« État de l'application »** n'est plus qu'une ligne en bas, pour l'administrateur informatique seul.
 
 **Chaque rôle ne voit que les blocs qu'il voit déjà ailleurs.** Le serveur n'envoie pas les autres.
 
