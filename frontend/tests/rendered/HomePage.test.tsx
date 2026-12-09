@@ -10,22 +10,19 @@ afterEach(() => {
 })
 
 describe('HomePage', () => {
-  it('affiche la personne, ses rôles en français et ses raccourcis', async () => {
+  it("affiche la personne et ses rôles en français, sans raccourcis ni état du serveur", async () => {
     renderApp(<HomePage />, { responses: { '/auth/me': () => json(me(['secretary', 'trainer'])), '/health': HEALTH } })
 
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Connecté : Marie Joseph (B07-42)')
     expect(screen.getByText('Rôles : Secrétaire, Formateur')).toBeInTheDocument()
-    const shortcuts = screen.getByRole('heading', { name: 'Accès rapide' }).nextElementSibling as HTMLElement
-    expect(within(shortcuts).getAllByRole('link').map((l) => l.textContent)).toEqual([
-      'Formations',
-      'Mes modules',
-      'Mes sessions',
-      'Demandes de formation',
-      'Sessions et calendrier',
-      'Participants',
-      'Mes demandes de correction',
-    ])
-    expect(await screen.findByText('Le serveur et la base de données répondent.')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Accès rapide' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: "État de l'application" })).not.toBeInTheDocument()
+  })
+
+  it("montre l'état du serveur à l'administrateur, en bas de l'accueil", async () => {
+    renderApp(<HomePage />, { responses: { '/auth/me': () => json(me(['it_admin'])), '/health': HEALTH } })
+    const status = await screen.findByRole('region', { name: "État de l'application" })
+    expect(await within(status).findByText('Le serveur et la base de données répondent.')).toBeInTheDocument()
   })
 
   it("le menu d'un formateur ne montre que ses deux pages", async () => {

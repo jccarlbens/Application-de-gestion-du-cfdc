@@ -1,13 +1,11 @@
 export {
   ALL_CORRECTIONS_KEY,
   MY_CORRECTIONS_KEY,
-  PENDING_COUNT_KEY,
   cancelCorrection,
   createCorrection,
   decideCorrection,
   fetchAllCorrections,
   fetchMyCorrections,
-  fetchPendingCount,
 } from './api/corrections'
 export {
   KIND_LABELS,

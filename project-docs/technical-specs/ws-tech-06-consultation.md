@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T14:08:31Z
+updated: 2026-12-09T14:46:13Z
 ---
 
 # WS-06 — Consultation : implémentation
 
-**Répond à :** comment la vue d'ensemble est-elle calculée et servie ? Comment le message d'accueil est-il gardé et journalisé ?
+**Répond à :** comment la vue d'ensemble est-elle calculée et servie ? Comment le message d'accueil est-il gardé et journalisé ? Comment le tableau de bord de l'accueil est-il composé selon le rôle ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028 ; **les exports de listes** : US-029 ; **le bilan de la vue d'ensemble** : US-030 ; **le message d'accueil** : Epic 8, US-031.
+> **Où commence cette spécification.** **La vue d'ensemble** : Epic 6, US-027 ; **la recherche des sessions** : US-028 ; **les exports de listes** : US-029 ; **le bilan de la vue d'ensemble** : US-030 ; **le message d'accueil** : Epic 8, US-031 ; **le tableau de bord de l'accueil** : US-032.
 
 **Comportement :** `functional-specs/ws-func-06-consultation.md`.
 
@@ -163,3 +163,37 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 - `tests/integration/test_welcome_message.py` : une seule ligne, signée, et chaque changement au journal, sur PostgreSQL.
 - Frontend : `tests/rendered/welcomeMessage.test.tsx` (lecture seule, vide, écriture avec le compte, refus du serveur, historique de l'administrateur).
 
+## Le tableau de bord de l'accueil (US-032)
+
+**Route :** `GET /api/v1/dashboard` (`app/api/v1/dashboard.py`), `require_roles(*ANY_ROLE)` ; ce que chaque rôle reçoit est décidé par la BLL. Les blocs auxquels le rôle n'a pas droit valent `null`.
+
+### Backend
+
+- **Entités** (`ent_dashboard.py`) : `DASHBOARD_DAYS = 7`, `UPCOMING_MAX = 5` ; `EntDashboard(today, upcoming, activity, waiting, month, month_from, month_to)` ; `EntDashboardUpcoming(sessions, total, mine_only)` ; `EntDashboardActivity` (trois nombres) ; `EntDashboardWaiting` (quatre nombres, chacun `None` quand le rôle n'est pas concerné).
+- **DAL** (`dal_dashboard.py`, aucune table) :
+  - `upcoming_sessions(today, until, limit, session_ids)` : réutilise `_live_sessions` de `dal_overview` (non annulées, non supprimées, formation non supprimée), garde `ends_on >= today` et `starts_on <= until`, trie par `starts_on` puis titre, et rend aussi le total ;
+  - `activity(since)` : demandes (`_live_requests`, `created_at`), sessions (`created_at`), inscriptions (`enrolled_at`, non retirées, participant et session non supprimés) ;
+  - `requests_to_decide()` : demandes `pending` non supprimées ;
+  - `my_corrections(user_id, answered_since)` : en attente, et `corrected` ou `refused` avec `decided_at >= since`.
+- **BLL** (`bll_dashboard.py`) :
+  - qui voit toutes les sessions : un rôle de `CATALOGUE_READERS` ; sinon (formateur seul), les identifiants viennent de `DalParticipant.trainer_session_ids` ;
+  - l'activité suit la même règle ;
+  - les demandes à valider : `REQUEST_DECIDERS` (coordonnateur, administrateur) ;
+  - les corrections en attente : `bll_correction.DECIDERS`, par `DalCorrection.count_pending` ;
+  - mes corrections : `bll_correction.REQUESTERS` ;
+  - pas de bloc « ce qui m'attend » quand rien ne s'applique (direction) ;
+  - le mois : `BllOverview.overview(actor)` sans période, pour `OVERVIEW_READERS`, d'où des chiffres égaux par construction ;
+  - « 7 derniers jours » = l'instant moins 7 jours ; « aujourd'hui » = `local_today()` de l'AAN.
+- **DTO** : `dto_dashboard.py`, la liste des sessions réutilise `UpcomingSessionResponse` de la vue d'ensemble.
+
+### Frontend (tranche `pages/home`)
+
+- `api/dashboard.ts` (`fetchDashboard`, `DASHBOARD_KEY`) et `ui/Dashboard.tsx` : quatre `<section aria-label>` dans une grille `sm:grid-cols-2`. Pour le formateur (`mine_only`), les liens vont à `/mes-sessions#session-{id}` : il n'a pas accès à la fiche d'une session.
+- `HomePage.tsx` : plus d'« Accès rapide » ni de compteur des corrections ; `StatusLine` en bas, pour l'administrateur seulement.
+- Le compteur `fetchPendingCount` / `PENDING_COUNT_KEY` de `entities/correction` est retiré du frontend. La route `GET /correction-requests/pending-count` reste au backend (WS-05).
+
+### Tests
+
+- `tests/unit/test_bll_dashboard.py` : les blocs de chaque rôle (paramétré), 5 sessions au plus, le formateur limité aux siennes, le formateur qui est aussi secrétaire, le mois égal à la vue d'ensemble, la route.
+- `tests/integration/test_dashboard.py` (PostgreSQL) : fenêtre et limite, filtre du formateur, activité sur 7 jours (supprimées et retirées exclues), comptes de « ce qui m'attend », mois égal à la vue d'ensemble.
+- Frontend : `tests/rendered/dashboard.test.tsx` (blocs et liens par rôle, liste vide, erreur) ; `HomePage.test.tsx` (plus de raccourcis ; état du serveur pour l'administrateur seul).

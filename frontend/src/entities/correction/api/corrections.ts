@@ -41,15 +41,10 @@ export async function cancelCorrection(id: string): Promise<CorrectionRequest> {
 }
 
 export const ALL_CORRECTIONS_KEY = ['corrections'] as const
-export const PENDING_COUNT_KEY = ['corrections', 'pending-count'] as const
 
 /** Toutes les demandes, pour l'administrateur et le coordonnateur (US-022). */
 export async function fetchAllCorrections(status: CorrectionStatus | ''): Promise<CorrectionRequest[]> {
   return (await apiGet<Dto[]>(`/correction-requests${status ? `?status=${status}` : ''}`)).map(toRequest)
-}
-
-export async function fetchPendingCount(): Promise<number> {
-  return (await apiGet<{ pending: number }>('/correction-requests/pending-count')).pending
 }
 
 /** Valider (« corrigée », mot facultatif) ou refuser (motif obligatoire). */
