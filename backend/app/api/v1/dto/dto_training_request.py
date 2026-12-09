@@ -18,8 +18,7 @@ class TrainingRequestRequest(BaseModel):
     comment: str | None = Field(default=None, max_length=10000)
 
 
-class DecisionRequest(BaseModel):
-    status: str = Field(max_length=20)
+class CloseRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=10000)
 
 
@@ -33,10 +32,10 @@ class TrainingRequestResponse(BaseModel):
     expected_participants: int
     desired_period: str | None
     comment: str | None
-    status: str
-    decided_by_name: str | None
-    decided_at: datetime | None
-    decision_reason: str | None
+    state: str
+    closed_by_name: str | None
+    closed_at: datetime | None
+    close_reason: str | None
     recorded_by_name: str
     created_at: datetime
     # Une fiche supprimée (US-023) : seul l'administrateur la reçoit.
@@ -45,4 +44,4 @@ class TrainingRequestResponse(BaseModel):
 
     @classmethod
     def from_entity(cls, r: EntTrainingRequest) -> "TrainingRequestResponse":
-        return cls(**{**r.__dict__, "status": r.status.value})
+        return cls(**{**r.__dict__, "state": r.state.value})

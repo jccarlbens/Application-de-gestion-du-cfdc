@@ -38,7 +38,7 @@ class FakeDal:
         self.since = since
         return 3, 2, 14
 
-    def requests_to_decide(self):
+    def requests_to_plan(self):
         return 4
 
     def my_corrections(self, user_id, since):
@@ -50,7 +50,7 @@ class FakeOverviewDal:
         self.period = (period_from, period_to)
         return EntOverviewFigures(5, 40, 30, 10, 45, 6, 4, 2, [])
 
-    def pending_requests(self):
+    def requests_to_plan(self):
         return []
 
     def upcoming_sessions(self, today, until):
@@ -76,7 +76,7 @@ def bll(dal=None):
 
 def blocks(d):
     w = d.waiting
-    waiting = None if w is None else (w.requests_to_decide, w.corrections_pending, w.my_corrections_pending, w.my_corrections_answered)
+    waiting = None if w is None else (w.requests_to_plan, w.corrections_pending, w.my_corrections_pending, w.my_corrections_answered)
     return d.upcoming.mine_only, d.activity is not None, waiting, d.month is not None
 
 
@@ -129,7 +129,7 @@ def test_the_route() -> None:
         http = TestClient(app)
         body = http.get("/api/v1/dashboard").json()
         assert body["activity"] is None and body["month"] is None and body["upcoming"]["mine_only"] is True
-        assert body["waiting"] == {"requests_to_decide": None, "corrections_pending": None, "my_corrections_pending": 1, "my_corrections_answered": 2}
+        assert body["waiting"] == {"requests_to_plan": None, "corrections_pending": None, "my_corrections_pending": 1, "my_corrections_answered": 2}
         who["actor"] = actor(Role.COORDINATOR)
         body = http.get("/api/v1/dashboard").json()
         assert body["month"] == {"period_from": "2026-12-01", "period_to": "2026-12-31", "sessions_held": 5, "people_trained": 40, "requests_received": 6}

@@ -105,8 +105,8 @@ describe('NewSessionPage', () => {
         '/auth/me': () => json(me(['coordinator'])),
         '/training-requests/r-1': () => json({
           id: 'r-1', requesting_service: 'Service de sûreté', is_external: false, received_on: '2026-11-20', training_id: 't-1',
-          training_title: 'Conduite sur la rampe', expected_participants: 40, desired_period: null, comment: null, status: 'approved',
-          decided_by_name: null, decided_at: null, decision_reason: null, recorded_by_name: 'X',
+          training_title: 'Conduite sur la rampe', expected_participants: 40, desired_period: null, comment: null, state: 'received',
+          closed_by_name: null, closed_at: null, close_reason: null, recorded_by_name: 'X',
         }),
         '/training-sessions': () => json({ detail: 'La date de fin ne peut pas précéder la date de début.' }, 422),
       },

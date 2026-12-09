@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T14:59:24Z
+updated: 2026-12-09T16:35:14Z
 ---
 
 # WS-06 — Consultation : implémentation
@@ -19,8 +19,8 @@ updated: 2026-12-09T14:59:24Z
 
 | Couche | Fichier | Rôle |
 |---|---|---|
-| Entités | `app/entities/ent_overview.py` | `EntOverview` (période, aujourd'hui, chiffres, deux listes, `upcoming_until`), `EntOverviewFigures`, `EntDomainFigures`, `EntPendingRequest`, `EntUpcomingSession` |
-| DAL | `app/dal/dal_overview.py` | `DalOverview.figures(from, to, today)`, `pending_requests()`, `upcoming_sessions(today, until)` |
+| Entités | `app/entities/ent_overview.py` | `EntOverview` (période, aujourd'hui, chiffres, deux listes, `upcoming_until`), `EntOverviewFigures`, `EntDomainFigures`, `EntRequestToPlan`, `EntUpcomingSession` |
+| DAL | `app/dal/dal_overview.py` | `DalOverview.figures(from, to, today)`, `requests_to_plan()` (état `received` calculé par `request_state()`, US-033), `upcoming_sessions(today, until)` |
 | BLL | `app/bll/bll_overview.py` | `OVERVIEW_READERS` ; le mois en cours par défaut (`current_month`) ; refus d'un début après la fin ; `UPCOMING_DAYS = 30` ; aujourd'hui par `local_today` (fuseau de l'AAN) |
 | API | `app/api/v1/overview.py`, `dto/dto_overview.py` | `GET /api/v1/overview?from=AAAA-MM-JJ&to=AAAA-MM-JJ`, `require_roles(*OVERVIEW_READERS)` |
 
@@ -43,7 +43,7 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 
 ### Tests
 
-- `tests/integration/test_overview.py` : chaque règle de compte sur PostgreSQL (personnes distinctes, retirés, annulées, non terminées, bornes, fiches supprimées, domaines, interne / externe, demandes reçues et en attente, à venir). Les données sont posées en 2031 pour ne pas croiser celles de la base de développement.
+- `tests/integration/test_overview.py` : chaque règle de compte sur PostgreSQL (personnes distinctes, retirés, annulées, non terminées, bornes, fiches supprimées, domaines, interne / externe, demandes reçues et à planifier, à venir). Les données sont posées en 2031 pour ne pas croiser celles de la base de développement.
 - `tests/unit/test_bll_overview.py` : les rôles, la période par défaut, le refus, les 30 jours.
 - `tests/unit/test_route_permissions.py` : la route et ses quatre rôles.
 - Frontend : `tests/pure/overviewPeriod.test.ts`, `tests/rendered/overview.test.tsx`.
@@ -119,7 +119,7 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 ### Le bilan
 
 - `BllExport.overview(actor, from, to)` passe par **`BllOverview.overview`** (injectable). Il a donc ses rôles, sa période par défaut (le mois en cours) et son refus d'un début après la fin.
-- Le compteur « Demandes en attente » est la longueur de la liste, comme dans `dto_overview`. Les titres des deux listes du jour portent la date d'aujourd'hui (`o.today`).
+- Le compteur « Demandes à planifier » (`requests_to_plan`) est la longueur de la liste (`requests_to_plan_list`), comme dans `dto_overview`. Les titres des deux listes du jour portent la date d'aujourd'hui (`o.today`).
 - Les deux notes de l'écran sont dans `OVERVIEW_DEFINITION` et `BY_DOMAIN_NOTE`.
 - Le fichier s'appelle `file_slug("bilan", from, "au", to)` ; le PDF est en A4 portrait.
 
@@ -173,12 +173,12 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 - **DAL** (`dal_dashboard.py`, aucune table) :
   - `upcoming_sessions(today, until, limit, session_ids)` : réutilise `_live_sessions` de `dal_overview` (non annulées, non supprimées, formation non supprimée), garde `ends_on >= today` et `starts_on <= until`, trie par `starts_on` puis titre, et rend aussi le total ;
   - `activity(since)` : demandes (`_live_requests`, `created_at`), sessions (`created_at`), inscriptions (`enrolled_at`, non retirées, participant et session non supprimés) ;
-  - `requests_to_decide()` : demandes `pending` non supprimées ;
+  - `requests_to_plan()` : demandes non supprimées dont `request_state()` vaut `received` (US-033) ;
   - `my_corrections(user_id, answered_since)` : en attente, et `corrected` ou `refused` avec `decided_at >= since`.
 - **BLL** (`bll_dashboard.py`) :
   - qui voit toutes les sessions : un rôle de `CATALOGUE_READERS` ; sinon (formateur seul), les identifiants viennent de `DalParticipant.trainer_session_ids` ;
   - l'activité suit la même règle ;
-  - les demandes à valider : `REQUEST_DECIDERS` (coordonnateur, administrateur) ;
+  - les demandes à planifier : `REQUEST_PLANNERS` (coordonnateur, administrateur) ;
   - les corrections en attente : `bll_correction.DECIDERS`, par `DalCorrection.count_pending` ;
   - mes corrections : `bll_correction.REQUESTERS` ;
   - pas de bloc « ce qui m'attend » quand rien ne s'applique (direction) ;

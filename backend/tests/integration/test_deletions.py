@@ -56,7 +56,6 @@ def test_delete_block_hide_restore_and_validate(session_factory) -> None:
     module = trainings.add_module(admin, training.id, "Vitesses", None, paul.id)
     requests = BllTrainingRequest(DalTrainingRequest(session_factory), dal_training, today=lambda: TODAY)
     request = requests.create(admin, {"requesting_service": "Sûreté", "training_id": training.id, "expected_participants": 5})
-    requests.decide(admin, request.id, "approved", None)
     dal_sessions, dal_slots = DalTrainingSession(session_factory), DalSessionSlot(session_factory)
     sessions = BllTrainingSession(dal_sessions, dal_training, DalTrainingRequest(session_factory), today=lambda: TODAY, slots=dal_slots)
     session = sessions.plan(admin, None, request.id, "Groupe A", date(2026, 12, 1), date(2026, 12, 4))

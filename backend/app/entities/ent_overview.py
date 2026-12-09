@@ -19,7 +19,7 @@ class EntDomainFigures:
 
 
 @dataclass(frozen=True)
-class EntPendingRequest:
+class EntRequestToPlan:
     id: UUID
     requesting_service: str
     is_external: bool
@@ -60,6 +60,6 @@ class EntOverview:
     period_to: date
     today: date
     figures: EntOverviewFigures
-    pending_requests: list[EntPendingRequest]
+    requests_to_plan: list[EntRequestToPlan]
     upcoming_sessions: list[EntUpcomingSession]
     upcoming_until: date

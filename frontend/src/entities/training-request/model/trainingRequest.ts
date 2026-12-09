@@ -1,9 +1,10 @@
-export type RequestStatus = 'pending' | 'approved' | 'refused'
+/** L'état d'une demande se déduit de ses sessions (US-033) : il n'y a plus de décision. */
+export type RequestState = 'received' | 'planned' | 'closed'
 
-export const STATUS_LABELS: Record<RequestStatus, string> = {
-  pending: 'En attente',
-  approved: 'Validée',
-  refused: 'Refusée',
+export const STATE_LABELS: Record<RequestState, string> = {
+  received: 'Reçue',
+  planned: 'Planifiée',
+  closed: 'Sans suite',
 }
 
 /** Une demande de formation (US-014) ; à ne pas confondre avec une demande de correction. */
@@ -17,10 +18,10 @@ export type TrainingRequest = {
   expectedParticipants: number
   desiredPeriod: string | null
   comment: string | null
-  status: RequestStatus
-  decidedByName: string | null
-  decidedAt: string | null
-  decisionReason: string | null
+  state: RequestState
+  closedByName: string | null
+  closedAt: string | null
+  closeReason: string | null
   recordedByName: string
   /** Une fiche supprimée (US-023) : seul l'administrateur la reçoit. */
   deletedAt?: string | null

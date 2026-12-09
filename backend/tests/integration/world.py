@@ -44,9 +44,10 @@ class World:
         title = f"Formation {uuid.uuid4().hex[:8]}"
         return self._add(TrainingModel(title=title, title_key=title.lower(), subdomain_id=subdomain))
 
-    def session(self, training, starts, ends, status="planned"):
+    def session(self, training, starts, ends, status="planned", request=None):
         return self._add(TrainingSessionModel(
             training_id=training.id, starts_on=starts, ends_on=ends, status=status, planned_by=self.user.id,
+            request_id=request.id if request is not None else None,
         ))
 
     def person(self, external=False):
@@ -62,10 +63,13 @@ class World:
             withdrawn_at=NOW if withdrawn else None,
         ))
 
-    def request(self, training, received, external=False, status="pending"):
+    def request(self, training, received, external=False, closed=False):
+        """Une demande reçue ; `closed` la classe sans suite (US-033)."""
         return self._add(TrainingRequestModel(
             requesting_service="Service", is_external=external, received_on=received, training_id=training.id,
-            expected_participants=5, status=status, recorded_by=self.user.id,
+            expected_participants=5, recorded_by=self.user.id,
+            closed_by=self.user.id if closed else None, closed_at=NOW if closed else None,
+            close_reason="Abandonnée" if closed else None,
         ))
 
     def delete(self, model_type, model_id):

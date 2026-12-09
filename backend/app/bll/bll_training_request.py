@@ -1,12 +1,15 @@
 """Les règles des demandes de formation (US-014).
 
 - Enregistrer : secrétaire, coordonnateur, chef de service, administrateur.
-- Valider ou refuser une demande en attente : coordonnateur, administrateur ;
-  un refus demande un motif. Une décision est définitive : seul
-  l'administrateur la corrige, sans jamais revenir à « en attente ».
-- Ajuster (tous les champs sauf le statut) : secrétaire, coordonnateur,
-  administrateur, même après la décision. C'est l'une des deux exceptions
-  voulues à la règle « seul l'administrateur modifie » (PRD.md §2).
+- Plus de validation ni de refus (US-033) : une demande reçue se planifie
+  directement ; son état (reçue, planifiée, sans suite) se calcule sur ses
+  sessions.
+- Classer sans suite une demande sans session vivante : coordonnateur,
+  administrateur, avec un motif. Planifier une session ensuite la rouvre.
+- Ajuster : secrétaire, coordonnateur, administrateur, à tout moment, sauf
+  changer la formation d'une demande planifiée (US-033, décision 5). C'est
+  l'une des exceptions voulues à la règle « seul l'administrateur modifie »
+  (PRD.md §2).
 - Rien ne se supprime.
 """
 
@@ -17,13 +20,17 @@ from zoneinfo import ZoneInfo
 
 from app.bll.bll_training import CATALOGUE_READERS, clean
 from app.bll.bll_user import audit_actor
-from app.bll.bll_visibility import visible
+from app.bll.bll_visibility import not_deleted, visible
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
-from app.entities.ent_training_request import EntTrainingRequest, EntTrainingRequestInput, RequestStatus
+from app.entities.ent_training_request import (
+    EntTrainingRequest,
+    EntTrainingRequestInput,
+    RequestState,
+)
 from app.entities.ent_user import EntActor, Role
 
 SERVICE_MAX = 150
@@ -34,7 +41,7 @@ PARTICIPANTS_MIN, PARTICIPANTS_MAX = 1, 500
 READERS = CATALOGUE_READERS
 RECORDERS = frozenset({Role.SECRETARY, Role.COORDINATOR, Role.SERVICE_HEAD, Role.IT_ADMIN})
 ADJUSTERS = frozenset({Role.SECRETARY, Role.COORDINATOR, Role.IT_ADMIN})
-DECIDERS = frozenset({Role.COORDINATOR, Role.IT_ADMIN})
+CLOSERS = frozenset({Role.COORDINATOR, Role.IT_ADMIN})
 
 
 def local_today() -> date:
@@ -55,14 +62,14 @@ class BllTrainingRequest:
         self._today = today
         self._clock = clock
 
-    def list(self, actor: EntActor, status: str | None = None) -> list[EntTrainingRequest]:
+    def list(self, actor: EntActor, state: str | None = None) -> list[EntTrainingRequest]:
         self._require(actor, READERS, "Votre rôle ne permet pas de voir les demandes de formation.")
         wanted = None
-        if status:
+        if state:
             try:
-                wanted = RequestStatus(status)
+                wanted = RequestState(state)
             except ValueError as error:
-                raise InvalidInputError("Ce statut n'existe pas.") from error
+                raise InvalidInputError("Cet état n'existe pas.") from error
         return self._dal.list(wanted)
 
     def get(self, actor: EntActor, request_id: UUID) -> EntTrainingRequest:
@@ -77,31 +84,29 @@ class BllTrainingRequest:
 
     def adjust(self, actor: EntActor, request_id: UUID, data: dict) -> EntTrainingRequest:
         self._require(actor, ADJUSTERS, "Votre rôle ne permet pas d'ajuster une demande de formation.")
-        self._dal.get(request_id)  # 404 avant toute validation
+        current = self._dal.get(request_id)  # 404 avant toute validation
         checked = self._validate(data)
+        # Ses sessions portent sa formation (US-033, décision 5).
+        if current.state is RequestState.PLANNED and checked.training_id != current.training_id:
+            raise InvalidInputError("Cette demande a des sessions : sa formation ne change plus.")
         with acting_as(audit_actor(actor)):
             return self._dal.update(request_id, checked)
 
-    def decide(self, actor: EntActor, request_id: UUID, status: str, reason: str | None) -> EntTrainingRequest:
-        self._require(actor, DECIDERS, "Seuls le coordonnateur et l'administrateur informatique décident d'une demande.")
-        try:
-            decision = RequestStatus(status)
-        except ValueError as error:
-            raise InvalidInputError("Choisissez « validée » ou « refusée ».") from error
-        if decision is RequestStatus.PENDING:
-            raise InvalidInputError("Une décision ne revient pas « en attente ».")
-        current = self._dal.get(request_id)
-        if current.status is not RequestStatus.PENDING and Role.IT_ADMIN not in actor.roles:
-            raise ForbiddenError(
-                "Cette demande a déjà reçu une décision : seul l'administrateur informatique peut la corriger."
-            )
-        reason = (reason or "").strip() or None
-        if decision is RequestStatus.REFUSED and reason is None:
-            raise InvalidInputError("Un refus demande un motif.")
-        if reason is not None and len(reason) > TEXT_MAX:
+    def close(self, actor: EntActor, request_id: UUID, reason: str | None) -> EntTrainingRequest:
+        """Classer sans suite une demande qui ne sera pas planifiée (US-033, décision 3)."""
+        self._require(actor, CLOSERS, "Seuls le coordonnateur et l'administrateur informatique classent une demande sans suite.")
+        current = not_deleted(self._dal.get(request_id), "Cette demande de formation est supprimée.")
+        if current.state is RequestState.PLANNED:
+            raise InvalidInputError("Cette demande a des sessions planifiées : elle ne se classe pas sans suite.")
+        if current.closed_at is not None:
+            raise InvalidInputError("Cette demande est déjà classée sans suite.")
+        reason = (reason or "").strip()
+        if not reason:
+            raise InvalidInputError("Classer une demande sans suite demande un motif.")
+        if len(reason) > TEXT_MAX:
             raise InvalidInputError(f"Le motif ne doit pas dépasser {TEXT_MAX} caractères.")
         with acting_as(audit_actor(actor)):
-            return self._dal.decide(request_id, decision, actor.user_id, reason, self._clock())
+            return self._dal.close(request_id, actor.user_id, reason, self._clock())
 
     # --- Validation -----------------------------------------------------------
 

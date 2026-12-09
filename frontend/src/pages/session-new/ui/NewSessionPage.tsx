@@ -13,7 +13,7 @@ const inputClass =
   'mt-1 w-full rounded-md border border-brand-100 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100'
 
 /** Planifier une session, depuis une formation (`?formation=`), une demande
- *  validée (`?demande=`, la formation est alors celle de la demande) ou seule. */
+ *  reçue (`?demande=`, la formation est alors celle de la demande) ou seule. */
 function NewSessionForm() {
   const [params] = useSearchParams()
   const requestId = params.get('demande') ?? ''

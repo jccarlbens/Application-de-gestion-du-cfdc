@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RequestPage } from '../../src/pages/request'
 import { NewRequestPage } from '../../src/pages/request-new'
@@ -9,7 +9,7 @@ function request(overrides: Record<string, unknown> = {}) {
   return {
     id: 'r-1', requesting_service: 'Service de sûreté', is_external: false, received_on: '2026-11-20',
     training_id: 't-1', training_title: 'Conduite sur la rampe', expected_participants: 12, desired_period: 'mars 2027',
-    comment: null, status: 'pending', decided_by_name: null, decided_at: null, decision_reason: null,
+    comment: null, state: 'received', closed_by_name: null, closed_at: null, close_reason: null,
     recorded_by_name: 'Sonia Saintil (S02-02)', created_at: '2026-11-24T15:00:00Z', ...overrides,
   }
 }
@@ -27,15 +27,15 @@ function calls(fetchMock: ReturnType<typeof renderApp>) {
 }
 
 describe('RequestsPage', () => {
-  it('montre les demandes en attente par défaut', async () => {
+  it('montre les demandes reçues par défaut', async () => {
     const fetchMock = renderApp(<RequestsPage />, {
       at: '/demandes', path: '/demandes',
-      responses: { '/auth/me': () => json(me(['direction'])), '/training-requests?status=pending': () => json([request()]) },
+      responses: { '/auth/me': () => json(me(['direction'])), '/training-requests?state=received': () => json([request()]) },
     })
     expect(await screen.findByRole('link', { name: '20/11/2026' })).toHaveAttribute('href', '/demandes/r-1')
-    expect(screen.getAllByText('En attente').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Reçue').length).toBeGreaterThan(0)
     expect(screen.queryByRole('link', { name: 'Nouvelle demande' })).not.toBeInTheDocument()
-    expect(calls(fetchMock).some(([url]) => url.endsWith('/training-requests?status=pending'))).toBe(true)
+    expect(calls(fetchMock).some(([url]) => url.endsWith('/training-requests?state=received'))).toBe(true)
   })
 
   it('refuse le formateur', async () => {
@@ -82,32 +82,41 @@ describe('RequestPage', () => {
     })
   }
 
-  it('ne laisse pas le chef de service décider ni ajuster', async () => {
-    page(['service_head'])
+  function sessionsAt(list: unknown[] = []) {
+    return { '/training-requests/r-1/sessions': () => json(list) }
+  }
+
+  it('ne laisse pas le chef de service classer, ajuster ni planifier', async () => {
+    page(['service_head'], {}, sessionsAt())
     await screen.findByRole('heading', { name: 'Service de sûreté' })
-    expect(screen.queryByRole('button', { name: 'Valider ou refuser' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Classer sans suite' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Modifier' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Planifier une session' })).not.toBeInTheDocument()
   })
 
-  it('laisse le coordonnateur refuser avec un motif', async () => {
-    const fetchMock = page(['coordinator'], {}, { '/training-requests/r-1/decision': () => json(request({ status: 'refused' })) })
-    await userEvent.click(await screen.findByRole('button', { name: 'Valider ou refuser' }))
-    await userEvent.click(screen.getByLabelText('Refuser'))
-    await userEvent.type(screen.getByLabelText('Motif'), 'Pas de formateur')
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la décision' }))
-    const call = calls(fetchMock).find(([url]) => url.endsWith('/decision'))
-    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ status: 'refused', reason: 'Pas de formateur' })
+  it('laisse le coordonnateur planifier directement une demande reçue', async () => {
+    page(['coordinator'], {}, sessionsAt())
+    expect(await screen.findByRole('link', { name: 'Planifier une session' })).toHaveAttribute('href', '/sessions/nouvelle?demande=r-1')
+    expect(screen.queryByRole('button', { name: /Valider|refuser/ })).not.toBeInTheDocument()
   })
 
-  it('ne propose pas au coordonnateur de revenir sur une décision, mais le laisse ajuster', async () => {
-    page(['coordinator'], { status: 'approved', decided_by_name: 'Rose Pierre (E05-55)' })
-    await screen.findByText('Rose Pierre (E05-55)')
-    expect(screen.queryByRole('button', { name: /Corriger la décision|Valider ou refuser/ })).not.toBeInTheDocument()
+  it('laisse le coordonnateur classer sans suite avec un motif', async () => {
+    const closed = request({ state: 'closed', closed_by_name: 'Rose Pierre (E05-55)', closed_at: '2026-12-09T15:00:00Z', close_reason: 'En double' })
+    const fetchMock = page(['coordinator'], {}, { ...sessionsAt(), '/training-requests/r-1/close': () => json(closed) })
+    await userEvent.click(await screen.findByRole('button', { name: 'Classer sans suite' }))
+    await userEvent.type(screen.getByLabelText('Motif du classement sans suite'), ' En double ')
+    await userEvent.click(within(screen.getByRole('form', { name: 'Classer sans suite' })).getByRole('button', { name: 'Classer sans suite' }))
+    const call = calls(fetchMock).find(([url]) => url.endsWith('/close'))
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ reason: 'En double' })
+    expect(await screen.findByText('Rose Pierre (E05-55) — En double')).toBeInTheDocument()
+    expect(screen.getAllByText('Sans suite').length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Classer sans suite' })).not.toBeInTheDocument()
+  })
+
+  it("ne propose pas de classer une demande planifiée, mais laisse l'ajuster", async () => {
+    page(['coordinator'], { state: 'planned' }, sessionsAt())
+    await screen.findAllByText('Planifiée')
+    expect(screen.queryByRole('button', { name: 'Classer sans suite' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument()
-  })
-
-  it("donne « Corriger la décision » à l'administrateur", async () => {
-    page(['it_admin'], { status: 'approved', decided_by_name: 'Rose Pierre (E05-55)' })
-    expect(await screen.findByRole('button', { name: 'Corriger la décision' })).toBeInTheDocument()
   })
 })

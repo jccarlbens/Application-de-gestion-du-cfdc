@@ -11,13 +11,13 @@ from app.api.v1.security import get_current_actor
 from app.api.v1.training_sessions import get_bll_training_session
 from app.bll.bll_training_session import BllTrainingSession
 from app.core.exceptions import ForbiddenError, InvalidInputError, RecordNotFoundError
-from app.entities.ent_training_request import RequestStatus
 from app.entities.ent_training_session import EntTrainingSession, SessionStatus
 from app.entities.ent_user import Role
 from app.main import app
 from tests.unit.fakes import actor
 
 TODAY = date(2026, 11, 24)
+NOW = datetime(2026, 11, 24, 15, 0, tzinfo=UTC)
 TRAINING, OTHER = uuid.uuid4(), uuid.uuid4()
 
 
@@ -29,11 +29,18 @@ class FakeTrainings:
 class FakeRequests:
     def __init__(self) -> None:
         self.rows = {}
+        self.reopened = []
 
-    def add(self, status: RequestStatus):
-        row = type("R", (), {"id": uuid.uuid4(), "status": status, "training_id": TRAINING})()
+    def add(self, closed: bool = False, deleted: bool = False):
+        row = type("R", (), {
+            "id": uuid.uuid4(), "training_id": TRAINING, "closed_at": NOW if closed else None,
+            "deleted_at": NOW if deleted else None, "deletion_reason": None,
+        })()
         self.rows[row.id] = row
         return row
+
+    def reopen(self, request_id):
+        self.reopened.append(request_id)
 
     def get(self, request_id):
         if request_id not in self.rows:
@@ -122,15 +129,21 @@ def test_dates_are_checked_in_french(bll, start, end, message) -> None:
         _plan(bll, start=start, end=end)
 
 
-def test_a_session_only_answers_an_approved_request_and_takes_its_training(bll, requests) -> None:
-    approved = requests.add(RequestStatus.APPROVED)
-    session = _plan(bll, training_id=None, request_id=approved.id)
-    assert (session.training_id, session.request_id) == (TRAINING, approved.id)
-    for status in (RequestStatus.PENDING, RequestStatus.REFUSED):
-        with pytest.raises(InvalidInputError, match="demande validée"):
-            _plan(bll, training_id=None, request_id=requests.add(status).id)
+def test_any_received_request_is_planned_and_gives_its_training(bll, requests) -> None:
+    received = requests.add()
+    session = _plan(bll, training_id=None, request_id=received.id)
+    assert (session.training_id, session.request_id) == (TRAINING, received.id)
+    assert requests.reopened == []
     with pytest.raises(InvalidInputError, match="formation de cette demande"):
-        _plan(bll, training_id=OTHER, request_id=approved.id)
+        _plan(bll, training_id=OTHER, request_id=received.id)
+    with pytest.raises(InvalidInputError, match="supprimée"):
+        _plan(bll, training_id=None, request_id=requests.add(deleted=True).id)
+
+
+def test_planning_reopens_a_request_closed_without_follow_up(bll, requests) -> None:
+    closed = requests.add(closed=True)
+    _plan(bll, training_id=None, request_id=closed.id)
+    assert requests.reopened == [closed.id]
 
 
 def test_an_unknown_training_is_refused(bll) -> None:

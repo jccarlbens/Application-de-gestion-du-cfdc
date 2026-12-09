@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T14:59:24Z
+updated: 2026-12-09T16:35:14Z
 ---
 
 # WS-06 — Consultation : comportement
@@ -29,8 +29,8 @@ updated: 2026-12-09T14:59:24Z
 | **Sessions tenues** | Les sessions **planifiées** (non annulées), **terminées** (date de fin avant aujourd'hui), dont la **date de fin** tombe dans la période. Une session sans inscrit compte |
 | **Personnes formées** | Les **personnes distinctes** inscrites (non retirées) à ces sessions : une personne qui a suivi deux sessions compte une fois. Réparties en **internes** et **externes**, d'après le participant |
 | **Inscriptions** | Les inscriptions non retirées à ces sessions |
-| **Demandes reçues** | Les demandes de formation dont la **date de réception** tombe dans la période, quel que soit leur statut. Réparties en internes et externes, d'après la demande |
-| **Demandes en attente** | Celles **d'aujourd'hui**, quelle que soit la période |
+| **Demandes reçues** | Les demandes de formation dont la **date de réception** tombe dans la période, quel que soit leur état. Réparties en internes et externes, d'après la demande |
+| **Demandes à planifier** | Les demandes **reçues** (ni planifiées ni classées sans suite, US-033) **aujourd'hui**, quelle que soit la période |
 
 - **Une session en cours ne compte pas encore** : elle comptera dans la période de sa date de fin, une fois finie.
 - **Par domaine :** sessions tenues, personnes formées et inscriptions, le domaine d'une session étant celui de sa formation. **Une personne formée dans deux domaines compte dans chacun** ; le total des personnes formées, en haut, la compte une seule fois. L'écran le dit sous le tableau.
@@ -38,7 +38,7 @@ updated: 2026-12-09T14:59:24Z
 
 ### Les deux listes
 
-- **Demandes en attente**, les plus anciennes d'abord : formation, service demandeur (interne ou externe), date de réception, nombre de participants prévus ; chaque ligne mène à la demande.
+- **Demandes à planifier**, les plus anciennes d'abord : formation, service demandeur (interne ou externe), date de réception, nombre de participants prévus ; chaque ligne mène à la demande.
 - **Sessions en cours et à venir** : les sessions planifiées **en cours aujourd'hui** ou qui **commencent dans les 30 jours**, quelle que soit la période ; dates, domaine, nombre d'inscrits (non retirés) ; chaque ligne mène à la session.
 - **Un lien mène au calendrier des sessions** (US-017) : la vue d'ensemble n'en refait pas un second.
 
@@ -84,9 +84,9 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 **Où :** deux boutons « Excel » et « PDF », précédés de « Exporter : », au-dessus des chiffres de la vue d'ensemble. Ils donnent le bilan de la **période affichée**. **Qui :** les rôles qui voient la vue d'ensemble (coordonnateur, chef de service, administrateur, direction) ; le serveur refuse la secrétaire et le formateur.
 
 - **Le bilan reprend tout l'écran, dans son ordre et avec les mêmes chiffres :**
-  1. « Chiffres de la période » : Indicateur, Total, Internes, Externes. Les lignes : sessions tenues, personnes formées, inscriptions, demandes reçues, demandes en attente. Puis la note de définition.
+  1. « Chiffres de la période » : Indicateur, Total, Internes, Externes. Les lignes : sessions tenues, personnes formées, inscriptions, demandes reçues, demandes à planifier. Puis la note de définition.
   2. « Par domaine » : Domaine, Sessions tenues, Personnes formées, Inscriptions, avec sa note.
-  3. « Demandes en attente au JJ/MM/AAAA ».
+  3. « Demandes à planifier au JJ/MM/AAAA ».
   4. « Sessions en cours et à venir au JJ/MM/AAAA (30 jours) ».
 - **Les deux dernières sections sont celles du jour de l'édition**, quelle que soit la période, comme à l'écran. **Leur titre porte cette date**, pour qu'on ne les prenne pas pour celles de la période dans le bilan d'un trimestre passé.
 - La période est rappelée en tête : « Période : du JJ/MM/AAAA au JJ/MM/AAAA ». Un début après la fin est refusé ; les boutons ne s'affichent pas tant que la période est en erreur.
@@ -116,13 +116,13 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 |---|---|---|---|---|---|---|
 | Sessions à venir | toutes | toutes | toutes | les siennes | toutes | toutes |
 | Activité récente | ✓ | ✓ | ✓ | — | ✓ | ✓ |
-| Ce qui m'attend | mes corrections | demandes à valider, mes corrections | mes corrections | mes corrections | corrections en attente, demandes à valider | — |
+| Ce qui m'attend | mes corrections | demandes à planifier, mes corrections | mes corrections | mes corrections | corrections en attente, demandes à planifier | — |
 | Chiffres du mois | — | ✓ | ✓ | — | ✓ | ✓ |
 
 Une personne à plusieurs rôles reçoit l'union de ce que ses rôles permettent.
 
 - **Sessions à venir :** les sessions **en cours aujourd'hui** et celles qui **commencent d'ici 7 jours**, les plus proches d'abord, **5 au plus** (« et N autres » s'il y en a davantage), puis « Voir le calendrier ». Annulées et supprimées exclues ; « aujourd'hui » est celui de l'AAN. Le formateur ne voit que celles où il a un horaire ; chaque session et le lien du bas mènent à « Mes sessions ».
 - **Activité récente (7 derniers jours) :** les demandes de formation reçues, les sessions planifiées et les participants inscrits, **comptés par date d'enregistrement** dans l'application (et non par date de réception de la demande). Chaque nombre mène à sa liste, non filtrée : « Demandes de formation », la liste des sessions, « Participants ». Les fiches supprimées et les inscriptions retirées ne comptent pas ; une session annulée depuis compte, puisqu'elle a été planifiée.
-- **Ce qui m'attend :** les demandes de formation **à valider** (vers « Demandes de formation ») ; les demandes de correction **en attente** de l'administrateur (vers « Demandes de correction » ; c'est l'ancien compteur de l'accueil, qui n'apparaît plus qu'ici) ; **mes demandes de correction** en attente, et celles **répondues** (corrigées ou refusées) depuis 7 jours (vers « Mes demandes de correction »). Un nombre à zéro s'affiche quand même.
+- **Ce qui m'attend :** les demandes de formation **à planifier** (reçues, US-033 ; vers « Demandes de formation ») ; les demandes de correction **en attente** de l'administrateur (vers « Demandes de correction » ; c'est l'ancien compteur de l'accueil, qui n'apparaît plus qu'ici) ; **mes demandes de correction** en attente, et celles **répondues** (corrigées ou refusées) depuis 7 jours (vers « Mes demandes de correction »). Un nombre à zéro s'affiche quand même.
 - **Chiffres du mois :** sessions tenues, personnes formées, demandes reçues du mois en cours, **calculés par la vue d'ensemble** et donc identiques à elle ; lien « Voir la vue d'ensemble ».
 - **Rien de personnel :** le tableau de bord ne montre ni NIF, ni CIN, ni téléphone. Il n'est pas journalisé : il ne fait que lire.

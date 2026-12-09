@@ -14,7 +14,7 @@ from app.bll.bll_export import BllExport
 from app.bll.bll_overview import BllOverview
 from app.bll.bll_report_file import file_name, to_pdf, to_xlsx
 from app.core.exceptions import ForbiddenError, InvalidInputError
-from app.entities.ent_overview import EntDomainFigures, EntOverviewFigures, EntPendingRequest, EntUpcomingSession
+from app.entities.ent_overview import EntDomainFigures, EntOverviewFigures, EntRequestToPlan, EntUpcomingSession
 from app.entities.ent_report import ExportFormat, Orientation
 from app.entities.ent_user import EntActor, Role
 
@@ -36,10 +36,10 @@ class FakeDal:
             by_domain=[EntDomainFigures(uuid.uuid4(), "Sûreté-Sécurité", 3, 25, 29), EntDomainFigures(uuid.uuid4(), "Accueil", 2, 18, 18)],
         )
 
-    def pending_requests(self):
+    def requests_to_plan(self):
         if self.empty:
             return []
-        return [EntPendingRequest(uuid.uuid4(), "Service de sûreté", False, date(2026, 11, 20), "Conduite sur la rampe", 12)]
+        return [EntRequestToPlan(uuid.uuid4(), "Service de sûreté", False, date(2026, 11, 20), "Conduite sur la rampe", 12)]
 
     def upcoming_sessions(self, today, until):
         if self.empty:
@@ -68,7 +68,7 @@ def test_the_report_follows_the_screen() -> None:
     assert [s.title for s in report.sections] == [
         "Chiffres de la période",
         "Par domaine",
-        "Demandes en attente au 03/12/2026",
+        "Demandes à planifier au 03/12/2026",
         "Sessions en cours et à venir au 03/12/2026 (30 jours)",
     ]
     figures, domains, pending, upcoming = report.sections
@@ -77,7 +77,7 @@ def test_the_report_follows_the_screen() -> None:
         ["Personnes formées", 40, 31, 9],
         ["Inscriptions", 47, None, None],
         ["Demandes reçues", 6, 4, 2],
-        ["Demandes en attente au 03/12/2026", 1, None, None],
+        ["Demandes à planifier au 03/12/2026", 1, None, None],
     ]
     assert "une personne formée compte une fois" in figures.note
     assert domains.rows == [["Sûreté-Sécurité", 3, 25, 29], ["Accueil", 2, 18, 18]]
@@ -111,7 +111,7 @@ def test_an_empty_period_says_so() -> None:
     report = bll(FakeDal(empty=True)).overview(actor(Role.DIRECTION), date(2026, 1, 1), date(2026, 1, 31))
     _, domains, pending, upcoming = report.sections
     assert (domains.rows, domains.note, domains.empty_text) == ([], "", "Aucune session tenue sur cette période.")
-    assert pending.empty_text == "Aucune demande en attente."
+    assert pending.empty_text == "Aucune demande à planifier."
     assert upcoming.empty_text == "Aucune session en cours ni prévue d'ici le 02/01/2027."
 
 
@@ -127,7 +127,7 @@ def test_the_excel_file_stacks_the_sections_on_one_sheet() -> None:
     assert len(book.worksheets) == 1
     sheet = book.active
     first = [row[0].value for row in sheet.iter_rows()]
-    for title in ("Chiffres de la période", "Par domaine", "Demandes en attente au 03/12/2026"):
+    for title in ("Chiffres de la période", "Par domaine", "Demandes à planifier au 03/12/2026"):
         assert title in first
     header = first.index("Chiffres de la période") + 1
     assert [c.value for c in sheet[header + 1]][:4] == ["Indicateur", "Total", "Internes", "Externes"]
@@ -147,7 +147,7 @@ def test_the_pdf_is_a_portrait_page_with_every_section() -> None:
     text = "\n".join(p.extract_text() for p in pages)
     for expected in (
         "AAN — CUFDC", "Bilan de la vue d'ensemble", "Période : du 01/10/2026 au 31/12/2026",
-        "Chiffres de la période", "Par domaine", "Sûreté-Sécurité", "Demandes en attente au 03/12/2026",
+        "Chiffres de la période", "Par domaine", "Sûreté-Sécurité", "Demandes à planifier au 03/12/2026",
         "Sessions en cours et à venir au 03/12/2026 (30 jours)", "Accueil des passagers", "20/11/2026",
         "compte dans chacun", "Édité le 03/12/2026 à 16:05 par Daniel Direction (B01-01)", f"Page 1 / {len(pages)}",
     ):

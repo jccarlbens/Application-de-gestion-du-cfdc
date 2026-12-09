@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  RequestStatusBadge,
-  STATUS_LABELS,
+  RequestStateBadge,
+  STATE_LABELS,
   fetchTrainingRequests,
   formatDate,
-  type RequestStatus,
+  type RequestState,
 } from '../../../entities/training-request'
 import { canRecordTraining, canSeeCatalogue, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
@@ -14,8 +14,8 @@ import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 function RequestList({ viewer }: { viewer: Viewer }) {
-  const [status, setStatus] = useState<RequestStatus | ''>('pending')
-  const requests = useQuery({ queryKey: ['training-requests', status], queryFn: () => fetchTrainingRequests(status) })
+  const [state, setState] = useState<RequestState | ''>('received')
+  const requests = useQuery({ queryKey: ['training-requests', state], queryFn: () => fetchTrainingRequests(state) })
 
   return (
     <>
@@ -31,15 +31,15 @@ function RequestList({ viewer }: { viewer: Viewer }) {
         )}
       </div>
       <label className="mb-6 block max-w-xs text-sm font-medium text-brand-900">
-        Statut
+        État
         <select
           className="mt-1 w-full rounded-md border border-brand-100 px-3 py-2"
-          value={status}
-          onChange={(event) => setStatus(event.target.value as RequestStatus | '')}
+          value={state}
+          onChange={(event) => setState(event.target.value as RequestState | '')}
         >
-          {(Object.keys(STATUS_LABELS) as RequestStatus[]).map((s) => (
+          {(Object.keys(STATE_LABELS) as RequestState[]).map((s) => (
             <option key={s} value={s}>
-              {STATUS_LABELS[s]}
+              {STATE_LABELS[s]}
             </option>
           ))}
           <option value="">Toutes</option>
@@ -51,7 +51,7 @@ function RequestList({ viewer }: { viewer: Viewer }) {
           {requests.error instanceof ApiError ? requests.error.message : 'Le serveur ne répond pas.'}
         </p>
       )}
-      {requests.data && requests.data.length === 0 && <p className="text-brand-900">Aucune demande avec ce statut.</p>}
+      {requests.data && requests.data.length === 0 && <p className="text-brand-900">Aucune demande dans cet état.</p>}
       {requests.data && requests.data.length > 0 && (
         <>
           <table className="hidden w-full border-collapse text-left text-sm md:table">
@@ -61,7 +61,7 @@ function RequestList({ viewer }: { viewer: Viewer }) {
                 <th className="py-2 pr-4 font-semibold">Service demandeur</th>
                 <th className="py-2 pr-4 font-semibold">Formation</th>
                 <th className="py-2 pr-4 font-semibold">Participants</th>
-                <th className="py-2 font-semibold">Statut</th>
+                <th className="py-2 font-semibold">État</th>
               </tr>
             </thead>
             <tbody>
@@ -79,7 +79,7 @@ function RequestList({ viewer }: { viewer: Viewer }) {
                   <td className="py-2 pr-4">{r.trainingTitle}</td>
                   <td className="py-2 pr-4">{r.expectedParticipants}</td>
                   <td className="py-2">
-                    <RequestStatusBadge status={r.status} />
+                    <RequestStateBadge state={r.state} />
                   </td>
                 </tr>
               ))}
@@ -91,7 +91,7 @@ function RequestList({ viewer }: { viewer: Viewer }) {
                 <Link to={`/demandes/${r.id}`} className="block rounded-md border border-brand-100 p-4 hover:border-brand-600">
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-brand-900">{r.requestingService}</span>
-                    <RequestStatusBadge status={r.status} />
+                    <RequestStateBadge state={r.state} />
                   </span>
                   <span className="block text-sm text-brand-900">{r.trainingTitle}</span>
                   <span className="block text-sm text-brand-700">

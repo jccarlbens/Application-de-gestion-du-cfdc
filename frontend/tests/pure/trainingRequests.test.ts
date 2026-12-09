@@ -38,6 +38,30 @@ describe('describeEntry pour les demandes de formation', () => {
       'Demande ajustée : nombre de participants prévu, commentaire',
       true,
     ],
+    [
+      entry({ before: { closed_at: null, close_reason: null }, after: { closed_at: '2026-12-09T15:00:00Z', close_reason: 'En double' } }),
+      'Demande classée sans suite : En double',
+      false,
+    ],
+    [
+      entry({ before: { closed_at: '2026-12-09T15:00:00Z', close_reason: 'En double' }, after: { closed_at: null, close_reason: null } }),
+      'Classement sans suite levé (session planifiée)',
+      false,
+    ],
+    [
+      entry({
+        actorLabel: 'Conversion des données (US-033)',
+        before: { status: 'refused', decision_reason: 'Pas de formateur', closed_at: null },
+        after: { closed_by: 'u', closed_at: '2026-11-24T15:00:00Z', close_reason: 'Pas de formateur' },
+      }),
+      'Refus converti en classement sans suite : Pas de formateur',
+      false,
+    ],
+    [
+      entry({ before: { status: 'approved', closed_at: null }, after: { closed_by: null, closed_at: null, close_reason: null } }),
+      'Validation retirée : une demande reçue se planifie désormais directement',
+      false,
+    ],
   ])('%#', (input, text, needsDetails) => {
     expect(describeEntry(input)).toEqual({ text, needsDetails })
   })

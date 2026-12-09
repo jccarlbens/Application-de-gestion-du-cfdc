@@ -6,16 +6,16 @@ import { HistoryPanel } from '../../../entities/history'
 import { fetchTrainings, trainingOptions } from '../../../entities/training'
 import {
   RequestFields,
-  RequestStatusBadge,
+  RequestStateBadge,
   TEXT_MAX,
   adjustTrainingRequest,
-  decideTrainingRequest,
+  closeTrainingRequest,
   fetchTrainingRequest,
   formatDate,
   type TrainingRequest,
   type TrainingRequestInput,
 } from '../../../entities/training-request'
-import { canAdjustRequest, canDecideRequest, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
+import { canAdjustRequest, canCloseRequest, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
@@ -38,13 +38,13 @@ function useRefresh(id: string) {
   }
 }
 
-/** Valider ou refuser ; l'administrateur corrige aussi une décision prise. */
-function DecisionForm({ request, onDone }: { request: TrainingRequest; onDone: () => void }) {
+/** Classer sans suite une demande qui ne sera pas planifiée (US-033) : un motif obligatoire.
+ *  Planifier une session plus tard lève le classement. */
+function CloseForm({ request, onDone }: { request: TrainingRequest; onDone: () => void }) {
   const refresh = useRefresh(request.id)
-  const [status, setStatus] = useState<'approved' | 'refused'>(request.status === 'approved' ? 'refused' : 'approved')
-  const [reason, setReason] = useState(request.decisionReason ?? '')
+  const [reason, setReason] = useState('')
   const mutation = useMutation({
-    mutationFn: () => decideTrainingRequest(request.id, status, reason),
+    mutationFn: () => closeTrainingRequest(request.id, reason),
     onSuccess: (updated) => {
       refresh(updated)
       onDone()
@@ -58,22 +58,9 @@ function DecisionForm({ request, onDone }: { request: TrainingRequest; onDone: (
 
   const error = errorText(mutation.error)
   return (
-    <form onSubmit={submit} noValidate className="mt-4 space-y-3 rounded-md border border-brand-100 p-4" aria-label="Décision">
-      <fieldset>
-        <legend className="text-sm font-medium text-brand-900">Décision</legend>
-        <div className="mt-1 flex gap-4 text-sm text-brand-900">
-          <label className="flex items-center gap-2">
-            <input type="radio" name="decision" checked={status === 'approved'} onChange={() => setStatus('approved')} />
-            Valider
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" name="decision" checked={status === 'refused'} onChange={() => setStatus('refused')} />
-            Refuser
-          </label>
-        </div>
-      </fieldset>
+    <form onSubmit={submit} noValidate className="mt-4 space-y-3 rounded-md border border-brand-100 p-4" aria-label="Classer sans suite">
       <label className="block text-sm font-medium text-brand-900">
-        Motif {status === 'approved' && <span className="font-normal">(facultatif)</span>}
+        Motif du classement sans suite
         <textarea
           className="mt-1 w-full rounded-md border border-brand-100 px-3 py-2"
           rows={2}
@@ -92,7 +79,7 @@ function DecisionForm({ request, onDone }: { request: TrainingRequest; onDone: (
       )}
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={mutation.isPending} className={primary}>
-          Enregistrer la décision
+          Classer sans suite
         </button>
         <button type="button" onClick={onDone} className={secondary}>
           Annuler
@@ -167,7 +154,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const location = useLocation()
-  const [mode, setMode] = useState<'view' | 'decide' | 'adjust'>('view')
+  const [mode, setMode] = useState<'view' | 'close' | 'adjust'>('view')
   const request = useQuery({ queryKey: ['training-request', id], queryFn: () => fetchTrainingRequest(id) })
   const queryClient = useQueryClient()
   const reload = () => {
@@ -181,7 +168,7 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
 
   const r = request.data
   const created = (location.state as { created?: boolean } | null)?.created
-  const canDecide = canDecideRequest(viewer.roles) && (r.status === 'pending' || isAdmin(viewer.roles))
+  const canClose = canCloseRequest(viewer.roles) && r.state !== 'planned' && !r.closedAt && !r.deletedAt
   return (
     <>
       <p className="mb-2 text-sm">
@@ -196,7 +183,7 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       )}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-lg font-semibold text-brand-900">{r.requestingService}</h1>
-        <RequestStatusBadge status={r.status} />
+        <RequestStateBadge state={r.state} />
       </div>
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <Field label="Origine">{r.isExternal ? 'Entreprise externe' : "Service de l'AAN"}</Field>
@@ -214,28 +201,27 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
         <Field label="Période souhaitée">{r.desiredPeriod ?? '—'}</Field>
         <Field label="Enregistrée par">{r.recordedByName}</Field>
         {r.comment && <Field label="Commentaire">{r.comment}</Field>}
-        {r.status !== 'pending' && (
-          <Field label="Décision">
-            {r.decidedByName}
-            {r.decisionReason && ` — ${r.decisionReason}`}
+        {r.closedAt && (
+          <Field label="Classée sans suite">
+            {r.closedByName} — {r.closeReason}
           </Field>
         )}
       </dl>
-      {mode === 'view' && (canDecide || canAdjustRequest(viewer.roles)) && (
+      {mode === 'view' && (canClose || canAdjustRequest(viewer.roles)) && (
         <div className="mt-4 flex flex-wrap gap-3">
-          {canDecide && (
-            <button type="button" className={primary} onClick={() => setMode('decide')}>
-              {r.status === 'pending' ? 'Valider ou refuser' : 'Corriger la décision'}
-            </button>
-          )}
           {canAdjustRequest(viewer.roles) && (
             <button type="button" className={secondary} onClick={() => setMode('adjust')}>
               Modifier
             </button>
           )}
+          {canClose && (
+            <button type="button" className={secondary} onClick={() => setMode('close')}>
+              Classer sans suite
+            </button>
+          )}
         </div>
       )}
-      {mode === 'decide' && <DecisionForm request={r} onDone={() => setMode('view')} />}
+      {mode === 'close' && <CloseForm request={r} onDone={() => setMode('view')} />}
       {mode === 'adjust' && <AdjustForm request={r} onDone={() => setMode('view')} />}
       {isAdmin(viewer.roles) && (
         <RecordDeletion type="training_request" id={r.id} deletedAt={r.deletedAt} reason={r.deletionReason} refresh={reload} />

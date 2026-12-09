@@ -14,7 +14,7 @@ class DomainFiguresResponse(BaseModel):
     enrollments: int
 
 
-class PendingRequestResponse(BaseModel):
+class RequestToPlanResponse(BaseModel):
     id: UUID
     requesting_service: str
     is_external: bool
@@ -45,9 +45,9 @@ class OverviewResponse(BaseModel):
     requests_received: int
     requests_received_internal: int
     requests_received_external: int
-    requests_pending: int
+    requests_to_plan: int
     by_domain: list[DomainFiguresResponse]
-    pending_requests: list[PendingRequestResponse]
+    requests_to_plan_list: list[RequestToPlanResponse]
     upcoming_sessions: list[UpcomingSessionResponse]
     upcoming_until: date
 
@@ -61,9 +61,9 @@ class OverviewResponse(BaseModel):
             enrollments=f.enrollments, requests_received=f.requests_received,
             requests_received_internal=f.requests_received_internal,
             requests_received_external=f.requests_received_external,
-            requests_pending=len(o.pending_requests),
+            requests_to_plan=len(o.requests_to_plan),
             by_domain=[DomainFiguresResponse(**vars(d)) for d in f.by_domain],
-            pending_requests=[PendingRequestResponse(**vars(r)) for r in o.pending_requests],
+            requests_to_plan_list=[RequestToPlanResponse(**vars(r)) for r in o.requests_to_plan],
             upcoming_sessions=[UpcomingSessionResponse(**vars(s)) for s in o.upcoming_sessions],
             upcoming_until=o.upcoming_until,
         )

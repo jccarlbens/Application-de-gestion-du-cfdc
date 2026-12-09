@@ -62,8 +62,8 @@ export function canAdjustRequest(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'secretary' || role === 'coordinator' || role === 'it_admin')
 }
 
-/** Valider ou refuser une demande de formation : coordonnateur et administrateur. */
-export function canDecideRequest(roles: readonly Role[]): boolean {
+/** Classer une demande de formation sans suite : coordonnateur et administrateur (US-033). */
+export function canCloseRequest(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'coordinator' || role === 'it_admin')
 }
 

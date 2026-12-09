@@ -98,11 +98,11 @@ def test_the_overview_report_has_the_figures_of_the_screen(session_factory) -> N
         [f.people_trained, f.people_trained_internal, f.people_trained_external],
         [f.enrollments, None, None],
         [f.requests_received, f.requests_received_internal, f.requests_received_external],
-        [len(screen.pending_requests), None, None],
+        [len(screen.requests_to_plan), None, None],
     ]
     assert (f.sessions_held, f.people_trained_internal, f.people_trained_external) >= (1, 1, 1)
     assert domains.rows == [[d.domain_name, d.sessions_held, d.people_trained, d.enrollments] for d in f.by_domain]
-    assert [r[0] for r in pending.rows] == [r.training_title for r in screen.pending_requests]
+    assert [r[0] for r in pending.rows] == [r.training_title for r in screen.requests_to_plan]
     assert [r[3] for r in upcoming.rows] == [s.starts_on for s in screen.upcoming_sessions]
     assert date(2031, 6, 20) in [r[3] for r in upcoming.rows]
     assert "Bilan de la vue d'ensemble" in "".join(p.extract_text() for p in PdfReader(io.BytesIO(to_pdf(report))).pages)
