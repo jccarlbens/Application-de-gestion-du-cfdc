@@ -1,13 +1,13 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-03T20:40:54Z
+updated: 2026-12-09T14:08:31Z
 ---
 
 # WS-06 — Consultation : comportement
 
-**Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ? Comment retrouver des sessions par formation et par période ? Que contient un export Excel ou PDF, et qui peut le faire ?
+**Répond à :** que montre la vue d'ensemble de l'unité, comment se comptent ses chiffres, et qui la voit ? Comment retrouver des sessions par formation et par période ? Que contient un export Excel ou PDF, et qui peut le faire ? Que montre la page d'accueil, et qui écrit son message ?
 
-> **Où commence cette spécification.** **La vue d'ensemble** (US-027), **la recherche des sessions** (US-028), **les exports de listes** (US-029) et **le bilan de la vue d'ensemble** (US-030) ont été construits par l'Epic 6.
+> **Où commence cette spécification.** **La vue d'ensemble** (US-027), **la recherche des sessions** (US-028), **les exports de listes** (US-029) et **le bilan de la vue d'ensemble** (US-030) ont été construits par l'Epic 6. **Le message d'accueil** (US-031) vient de l'Epic 8.
 
 **Implémentation :** `technical-specs/ws-tech-06-consultation.md`.
 
@@ -94,3 +94,15 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 - **L'Excel :** **une feuille**, les sections à la suite. Chacune a son titre, sa ligne de titres en gras et sa note. Pas de filtre automatique : une feuille n'en a qu'un.
 - **Le nom du fichier :** `bilan-AAAA-MM-JJ-au-AAAA-MM-JJ.xlsx` ou `.pdf`, d'après les dates de la période.
 - Rien n'est écrit au journal.
+
+## Le message d'accueil (US-031)
+
+**Où :** un encadré en haut de la page d'accueil, sous le nom et les rôles de la personne connectée.
+
+- **Un seul message**, écrit, remplacé ou vidé par le **coordonnateur seul**. L'administrateur informatique ne l'écrit pas ; le serveur refuse tout autre rôle.
+- **Tous les rôles le lisent.** Le texte garde ses retours à la ligne ; il est affiché tel quel, jamais interprété comme du HTML. Dessous : « Mis à jour le 9 décembre 2026 par Rose Pierre ».
+- **Message vide ou jamais écrit :** rien ne s'affiche pour les autres rôles. Le coordonnateur voit « Aucun message d'accueil n'est affiché » et le bouton « Écrire un message d'accueil ».
+- **Écrire :** « Écrire un message d'accueil » ou « Modifier le message » ouvre le champ « Texte du message », avec le compte de caractères (**1 000 au plus**). Les espaces en tête et en fin sont retirés ; un texte vide vide le message.
+- **L'historique :** « Historique du message », dépliable sous l'encadré, pour le **coordonnateur et l'administrateur informatique** seulement : « Message d'accueil écrit », « modifié » ou « vidé », avec l'avant et l'après.
+- **Hors de la règle de modification de `PRD.md` §2 :** le message n'est pas une information enregistrée sur les formations. Il reste journalisé.
+

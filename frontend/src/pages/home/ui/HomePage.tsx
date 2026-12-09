@@ -4,6 +4,7 @@ import { PENDING_COUNT_KEY, fetchPendingCount } from '../../../entities/correcti
 import { isAdmin, rolesLabel } from '../../../entities/viewer'
 import { AppShell, menuFor } from '../../../widgets/app-shell'
 import { fetchHealth } from '../api/health'
+import { WelcomeMessageBox } from './WelcomeMessageBox'
 
 function StatusLine() {
   const { data, isPending, isError } = useQuery({ queryKey: ['health'], queryFn: fetchHealth })
@@ -43,6 +44,7 @@ export function HomePage() {
             Connecté : {viewer.fullName} ({viewer.badge})
           </h1>
           <p className="mb-6 text-sm text-brand-900">Rôles : {rolesLabel(viewer.roles)}</p>
+          <WelcomeMessageBox roles={viewer.roles} />
           {isAdmin(viewer.roles) && <PendingCorrections />}
 
           <h2 className="mb-3 font-semibold text-brand-900">Accès rapide</h2>

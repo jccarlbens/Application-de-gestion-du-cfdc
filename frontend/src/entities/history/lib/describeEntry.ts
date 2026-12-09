@@ -238,6 +238,15 @@ const RECORD_NAMES: Record<string, string> = {
   training_sessions: 'Session', participants: 'Fiche du participant',
 }
 
+/** Le message d'accueil (US-031). */
+function describeWelcomeMessage(entry: HistoryEntry): EntryDescription | null {
+  if (entry.action === 'create') return { text: "Message d'accueil écrit", needsDetails: true }
+  if (entry.action !== 'update' || !changedKeys(entry).includes('text')) return null
+  return entry.after?.text
+    ? { text: "Message d'accueil modifié", needsDetails: true }
+    : { text: "Message d'accueil vidé", needsDetails: true }
+}
+
 /** Supprimer ou restaurer une fiche (US-023), quelle que soit la table. */
 function describeDeletion(entry: HistoryEntry): EntryDescription | null {
   const kind = RECORD_NAMES[entry.tableName]
@@ -277,6 +286,7 @@ export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string
   else if (entry.tableName === 'correction_requests') description = describeCorrection(entry)
   else if (entry.tableName === 'domains') description = describeNamed(entry, 'Domaine')
   else if (entry.tableName === 'subdomains') description = describeNamed(entry, 'Sous-domaine')
+  else if (entry.tableName === 'welcome_messages') description = describeWelcomeMessage(entry)
   if (description) return description
 
   const verbs = { create: 'Création', update: 'Modification', delete: 'Suppression' }

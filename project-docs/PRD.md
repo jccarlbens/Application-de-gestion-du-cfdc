@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-03T20:40:54Z
+updated: 2026-12-09T14:08:31Z
 ---
 
 # PRD.md — CUFDC
@@ -63,6 +63,8 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 **Qui peut modifier ou supprimer.** Une information déjà enregistrée ne se modifie ou ne se supprime que **par l'intermédiaire de l'administrateur informatique**, y compris quand la demande vient de la secrétaire, du coordonnateur ou d'un chef de service. La personne fait une **demande de modification ou de suppression dans l'application**, et l'administrateur informatique la valide. **L'administrateur, qui valide, corrige aussi directement** ; chacune de ses corrections est journalisée (affinage de l'Epic 5, 2026-12-02).
 
 **Trois exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; le coordonnateur **reporte ou annule une session** (affinage de l'Epic 3, 2026-11-23) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30). Chaque changement reste journalisé et visible dans l'historique.
+
+**Le message d'accueil n'est pas concerné.** Il n'est pas une information enregistrée sur les formations : le coordonnateur l'écrit, le remplace ou le vide lui-même, et chaque changement est journalisé (US-031, 2026-12-09).
 
 **En cas de conflit.** La **simplicité d'utilisation**, surtout pour la secrétaire qui saisit, passe avant le reste, par exemple avant le détail des bilans.
 
