@@ -13,12 +13,11 @@ from app.dal.dal_correction import CorrectionRequestModel
 from app.dal.dal_overview import _live_requests, _live_sessions
 from app.dal.dal_participant import EnrollmentModel, ParticipantModel
 from app.dal.dal_training import DomainModel, TrainingModel
-from app.dal.dal_training_request import TrainingRequestModel, request_state
+from app.dal.dal_training_request import TrainingRequestModel
 from app.dal.dal_training_session import TrainingSessionModel
 from app.dal.database import SessionLocal
 from app.entities.ent_correction import CorrectionStatus
 from app.entities.ent_overview import EntUpcomingSession
-from app.entities.ent_training_request import RequestState
 
 
 def _enrolled_count():
@@ -94,15 +93,6 @@ class DalDashboard:
                 )
             ) or 0
             return requests, sessions, enrollments
-
-    def requests_to_plan(self) -> int:
-        """Les demandes reçues, à planifier (US-033, décision 4)."""
-        with self._sessions() as session:
-            return session.scalar(
-                _live_requests(select(func.count(TrainingRequestModel.id))).where(
-                    request_state() == RequestState.RECEIVED.value
-                )
-            ) or 0
 
     def my_corrections(self, user_id: uuid.UUID, answered_since: datetime) -> tuple[int, int]:
         """Mes demandes de correction en attente, et celles répondues (corrigées

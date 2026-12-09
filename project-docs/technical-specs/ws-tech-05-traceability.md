@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-09T14:46:13Z
+updated: 2026-12-09T18:45:03Z
 ---
 
 # WS-05 — Corrections et traçabilité : implémentation
@@ -85,7 +85,7 @@ Chaque modèle déclare **l'un ou l'autre** :
 - **`SoftDeleted`** (`app/dal/database.py`) : `deleted_at`, `deleted_by`, `deletion_reason` sur `trainings`, `modules`, `training_requests`, `training_sessions`, `participants` (migration `26cff7658a04`, clés étrangères nommées `fk_<table>_deleted_by_users`).
 - **Une seule règle de lecture :** chaque liste écarte `deleted_at IS NOT NULL` ; ce qui disparaît avec une fiche (modules, documents, créneaux) est écarté **par sa fiche parente**, jamais marqué, et revient à la restauration. **Toute nouvelle lecture d'une de ces tables doit faire de même.**
 - **`bll_visibility.py` :** `visible` renvoie `410` (« Cette fiche a été supprimée. », `DeletedRecordError`) à tout autre rôle que l'administrateur ; `not_deleted` refuse d'écrire sous une fiche supprimée.
-- **`dal_deletion.py` / `bll_deletion.py` :** `blockers` (ce qui empêche ; seules les inscriptions **actives** bloquent un participant), `deleted_parent` (restaurer le parent d'abord), `mark` (supprimer ; avec `validates`, valide aussi la demande de correction **dans la même transaction**), `restore` (le motif reste dans `deletion_reason`, « Restaurée : … », que le journal garde), `list_deleted`.
+- **`dal_deletion.py` / `bll_deletion.py` :** `blockers` (ce qui empêche ; seules les inscriptions **actives** bloquent un participant), `deleted_parent` (restaurer le parent d'abord), `mark` (supprimer ; avec `validates`, valide aussi la demande de correction **dans la même transaction**), `restore` (le motif reste dans `deletion_reason`, « Restaurée : … », que le journal garde), `list_deleted`. Depuis US-039, `mark` d'une demande marque aussi ses sessions vivantes (même instant, même auteur, même motif) et `restore` ramène celles dont `deleted_at` égale le sien ; une session née d'une demande vivante est bloquée.
 - **Routes :** `GET /deleted-records`, `POST /deleted-records`, `POST /deleted-records/{type}/{id}/restore` (administrateur).
 - **L'historique** : `describeDeletion` (frontend) raconte toute modification de `deleted_at`, quelle que soit la table.
 

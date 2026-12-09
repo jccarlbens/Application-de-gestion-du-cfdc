@@ -2,9 +2,9 @@
 blocs auxquels il a droit ailleurs (affinage, tableau « Qui voit quel bloc ») :
 - sessions à venir : tous ; le formateur seul ne voit que les siennes ;
 - activité récente : ceux qui voient les demandes, sessions et participants ;
-- ce qui m'attend : demandes à planifier (US-033 ; coordonnateur, administrateur),
-  corrections en attente (administrateur), mes demandes de correction (ceux
-  qui en font) ; la direction n'a pas ce bloc ;
+- ce qui m'attend : corrections en attente (administrateur), mes demandes de correction (ceux
+  qui en font) ; la direction n'a pas ce bloc ; plus de demandes à planifier,
+  chaque demande a sa session (US-039) ;
 - chiffres du mois : ceux de la vue d'ensemble, calculés par elle."""
 
 from collections.abc import Callable
@@ -26,9 +26,7 @@ from app.entities.ent_dashboard import (
     EntDashboardUpcoming,
     EntDashboardWaiting,
 )
-from app.entities.ent_user import EntActor, Role
-
-REQUEST_PLANNERS = frozenset({Role.COORDINATOR, Role.IT_ADMIN})
+from app.entities.ent_user import EntActor
 
 
 class BllDashboard:
@@ -67,11 +65,10 @@ class BllDashboard:
         return EntDashboard(today, upcoming, activity, self._waiting(actor, since), month, month_from, month_to)
 
     def _waiting(self, actor: EntActor, since: datetime) -> EntDashboardWaiting | None:
-        requests = self._dal.requests_to_plan() if actor.roles & REQUEST_PLANNERS else None
         corrections = self._corrections.count_pending() if actor.roles & CORRECTION_DECIDERS else None
         mine_pending = mine_answered = None
         if actor.roles & CORRECTION_REQUESTERS:
             mine_pending, mine_answered = self._dal.my_corrections(actor.user_id, since)
-        if requests is None and corrections is None and mine_pending is None:
+        if corrections is None and mine_pending is None:
             return None
-        return EntDashboardWaiting(requests, corrections, mine_pending, mine_answered)
+        return EntDashboardWaiting(corrections, mine_pending, mine_answered)

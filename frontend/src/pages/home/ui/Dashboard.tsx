@@ -107,13 +107,10 @@ function Upcoming({ data, className }: { data: DashboardData; className: string 
 }
 
 function Waiting({ waiting }: { waiting: NonNullable<DashboardData['waiting']> }) {
-  const { requestsToPlan: toPlan, correctionsPending: pending, myCorrectionsPending: mine, myCorrectionsAnswered: answered } = waiting
+  const { correctionsPending: pending, myCorrectionsPending: mine, myCorrectionsAnswered: answered } = waiting
   return (
     <Block title="Ce qui m'attend" icon={<InboxIcon />} tone="amber">
       <ul className="grid grid-cols-2 gap-3">
-        {toPlan !== null && (
-          <Tile tone="amber" to="/demandes" value={toPlan} label={word(toPlan, 'demande de formation à planifier', 'demandes de formation à planifier')} />
-        )}
         {pending !== null && (
           <Tile tone="amber" to="/corrections" value={pending} label={word(pending, 'demande de correction en attente', 'demandes de correction en attente')} />
         )}

@@ -1,10 +1,10 @@
-/** L'état d'une demande se déduit de ses sessions (US-033) : il n'y a plus de décision. */
-export type RequestState = 'received' | 'planned' | 'closed'
+/** L'état d'une demande est celui de sa session (US-039, décision 5). */
+export type RequestState = 'planned' | 'finished' | 'cancelled'
 
 export const STATE_LABELS: Record<RequestState, string> = {
-  received: 'Reçue',
   planned: 'Planifiée',
-  closed: 'Sans suite',
+  finished: 'Terminée',
+  cancelled: 'Annulée',
 }
 
 /** Une demande de formation (US-014) ; à ne pas confondre avec une demande de correction. */
@@ -16,12 +16,12 @@ export type TrainingRequest = {
   trainingId: string
   trainingTitle: string
   expectedParticipants: number
-  desiredPeriod: string | null
   comment: string | null
-  state: RequestState
-  closedByName: string | null
-  closedAt: string | null
-  closeReason: string | null
+  /** Sa session, créée avec elle (US-039) ; absente seulement d'une fiche supprimée. */
+  sessionId: string | null
+  startsOn: string | null
+  endsOn: string | null
+  state: RequestState | null
   recordedByName: string
   /** Une fiche supprimée (US-023) : seul l'administrateur la reçoit. */
   deletedAt?: string | null
@@ -34,13 +34,13 @@ export type TrainingRequestInput = {
   receivedOn: string
   trainingId: string
   expectedParticipants: string
-  desiredPeriod: string
+  startsOn: string
+  endsOn: string
   comment: string
 }
 
 // Les limites vérifiées par le serveur (US-014, décision 4), rappelées à l'écran.
 export const SERVICE_MAX = 150
-export const PERIOD_MAX = 100
 export const TEXT_MAX = 2000
 
 /** « Aujourd'hui » dans le calendrier de l'AAN (AAAA-MM-JJ), pas celui de l'appareil en UTC. */

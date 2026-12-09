@@ -24,6 +24,7 @@ from app.dal.dal_training_session import DalTrainingSession
 from app.dal.dal_user import DalUser
 from app.entities.ent_participant import EntParticipantInput
 from app.entities.ent_user import EntActor, Role
+from tests.integration.world import record_request
 from tests.unit.fakes import FakeEmail
 
 pytestmark = pytest.mark.integration
@@ -47,10 +48,10 @@ def test_enroll_find_withdraw_and_reenroll(session_factory) -> None:
     coordinator = account("B73-73", "coordinator")
     training = BllTraining(DalTraining(session_factory)).create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     requests = BllTrainingRequest(DalTrainingRequest(session_factory), DalTraining(session_factory), today=lambda: TODAY)
-    request = requests.create(admin, {"requesting_service": "Sûreté", "training_id": training.id, "expected_participants": 40})
+    request = requests.create(admin, {"requesting_service": "Sûreté", "training_id": training.id, "expected_participants": 40,
+                                      "starts_on": date(2026, 12, 1), "ends_on": date(2026, 12, 8)})
     dal_sessions = DalTrainingSession(session_factory)
-    sessions = BllTrainingSession(dal_sessions, DalTraining(session_factory), DalTrainingRequest(session_factory), today=lambda: TODAY)
-    session = sessions.plan(admin, None, request.id, None, date(2026, 12, 1), date(2026, 12, 8))
+    session = dal_sessions.get(request.session_id)
     assert dal_sessions.get(session.id).request_expected_participants == 40
 
     dal = DalParticipant(session_factory)
@@ -100,9 +101,8 @@ def test_list_record_and_correction(session_factory) -> None:
     admin, direction = account("B81-81", "it_admin"), account("B82-82", "direction")
     training = BllTraining(DalTraining(session_factory)).create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     dal_sessions = DalTrainingSession(session_factory)
-    sessions = BllTrainingSession(dal_sessions, DalTraining(session_factory), DalTrainingRequest(session_factory), today=lambda: TODAY)
-    old = sessions.plan(admin, training.id, None, None, date(2026, 10, 1), date(2026, 10, 2))
-    new = sessions.plan(admin, training.id, None, None, date(2026, 12, 1), date(2026, 12, 8))
+    old = record_request(session_factory, admin, training.id, date(2026, 10, 1), date(2026, 10, 2), TODAY)
+    new = record_request(session_factory, admin, training.id, date(2026, 12, 1), date(2026, 12, 8), TODAY)
     bll = BllParticipant(DalParticipant(session_factory), dal_sessions, today=lambda: TODAY)
     tag = uuid.uuid4().hex[:8]
     nif, other_cin = _digits(), _digits()
@@ -146,12 +146,11 @@ def test_my_sessions_for_the_current_trainer_only(session_factory) -> None:
     mine = trainings.add_module(admin, training.id, "Vitesses", None, paul.id)
     hers = trainings.add_module(admin, training.id, "Balisage", None, rose.id)
     dal_sessions, dal_slots = DalTrainingSession(session_factory), DalSessionSlot(session_factory)
-    sessions = BllTrainingSession(dal_sessions, DalTraining(session_factory), DalTrainingRequest(session_factory),
-                                  today=lambda: TODAY, slots=dal_slots)
+    sessions = BllTrainingSession(dal_sessions, today=lambda: TODAY)
     hours = BllSessionSlot(dal_slots, dal_sessions, today=lambda: TODAY)
 
     def planned(start, end, module, label):
-        s = sessions.plan(admin, training.id, None, label, start, end)
+        s = record_request(session_factory, admin, training.id, start, end, TODAY)
         if module is not False:
             hours.add(admin, s.id, start, None, False, time(8), time(12), module.id if module else None)
         return s
@@ -162,7 +161,7 @@ def test_my_sessions_for_the_current_trainer_only(session_factory) -> None:
     planned(date(2026, 10, 1), date(2026, 10, 2), mine, "Trop ancienne")
     cancelled = planned(date(2026, 12, 20), date(2026, 12, 21), mine, "Annulée")
     sessions.cancel(admin, cancelled.id, "Salle indisponible")
-    planned(date(2026, 12, 22), date(2026, 12, 22), hers, "À Rose")
+    roses = planned(date(2026, 12, 22), date(2026, 12, 22), hers, "À Rose")
     planned(date(2026, 12, 23), date(2026, 12, 23), None, "Sans module")
 
     bll = BllParticipant(DalParticipant(session_factory), dal_sessions, today=lambda: TODAY)
@@ -173,9 +172,9 @@ def test_my_sessions_for_the_current_trainer_only(session_factory) -> None:
     bll.withdraw(admin, gone.id, "Absente")
 
     result = bll.my_sessions(paul_actor)
-    assert [s.label for s, _, _ in result] == ["En cours", "Février", "Récente"]
+    assert [s.id for s, _, _ in result] == [now.id, later.id, recent.id]
     session, slots, names = result[0]
     assert [(x.day, x.module_title) for x in slots] == [(date(2026, 12, 1), "Vitesses")]
     assert [(n.last_name, n.first_name) for n in names] == [(f"A{tag}", "Marc"), (f"B{tag}", "Anne")]
-    assert [s.label for s, _, _ in bll.my_sessions(rose_actor)] == ["À Rose"]
+    assert [s.id for s, _, _ in bll.my_sessions(rose_actor)] == [roses.id]
     assert a.participant.id  # l'inscription a bien eu lieu

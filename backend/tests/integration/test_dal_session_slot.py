@@ -9,15 +9,14 @@ import pytest
 from app.bll.bll_history import BllHistory
 from app.bll.bll_session_slot import BllSessionSlot
 from app.bll.bll_training import BllTraining
-from app.bll.bll_training_session import BllTrainingSession
 from app.bll.bll_user import AccountInput, BllUser
 from app.dal.dal_audit import DalAudit
 from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training import DalTraining
-from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
 from app.dal.dal_user import DalUser
 from app.entities.ent_user import EntActor, Role
+from tests.integration.world import move_request, record_request
 from tests.unit.fakes import FakeEmail
 
 pytestmark = pytest.mark.integration
@@ -43,10 +42,8 @@ def test_slots_overlap_shift_and_removal(session_factory) -> None:
 
     dal_sessions = DalTrainingSession(session_factory)
     dal_slots = DalSessionSlot(session_factory)
-    sessions = BllTrainingSession(dal_sessions, DalTraining(session_factory), DalTrainingRequest(session_factory),
-                                  today=lambda: TODAY, slots=dal_slots)
-    s1 = sessions.plan(admin, t1.id, None, None, date(2026, 12, 1), date(2026, 12, 4))
-    s2 = sessions.plan(admin, t2.id, None, None, date(2026, 12, 2), date(2026, 12, 2))
+    s1 = record_request(session_factory, admin, t1.id, date(2026, 12, 1), date(2026, 12, 4), TODAY)
+    s2 = record_request(session_factory, admin, t2.id, date(2026, 12, 2), date(2026, 12, 2), TODAY)
     bll = BllSessionSlot(dal_slots, dal_sessions)
 
     week = bll.add(admin, s1.id, date(2026, 12, 1), date(2026, 12, 4), True, time(8), time(12), m1.id)
@@ -60,8 +57,8 @@ def test_slots_overlap_shift_and_removal(session_factory) -> None:
     same = bll.add(admin, s1.id, date(2026, 12, 3), None, False, time(11, 30), time(13), None)
     assert [w.same_session for w in same.warnings] == [True]
 
-    # Reporter de 7 jours décale les créneaux ; trop court, c'est refusé.
-    sessions.reschedule(admin, s1.id, date(2026, 12, 8), date(2026, 12, 11))
+    # Décaler la demande de 7 jours décale les créneaux ; trop court, c'est refusé.
+    move_request(session_factory, admin, s1.request_id, date(2026, 12, 8), date(2026, 12, 11), TODAY)
     assert sorted({s.day.day for s in bll.list(admin, s1.id)}) == [8, 9, 10, 11]
 
     # Retirer un créneau : l'historique de la session le garde.

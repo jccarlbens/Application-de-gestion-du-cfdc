@@ -12,10 +12,10 @@ from app.bll.bll_training_session import BllTrainingSession
 from app.bll.bll_user import AccountInput, BllUser
 from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training import DalTraining
-from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
 from app.dal.dal_user import DalUser
 from app.entities.ent_user import EntActor, Role
+from tests.integration.world import record_request
 from tests.unit.fakes import FakeEmail
 
 pytestmark = pytest.mark.integration
@@ -42,10 +42,9 @@ def test_calendar_period_domain_and_trainer_slots(session_factory) -> None:
     vitesses = trainings.add_module(admin, ramp.id, "Vitesses", None, paul.id)
 
     dal_slots = DalSessionSlot(session_factory)
-    sessions = BllTrainingSession(DalTrainingSession(session_factory), DalTraining(session_factory),
-                                  DalTrainingRequest(session_factory), today=lambda: TODAY, slots=dal_slots)
-    long = sessions.plan(admin, ramp.id, None, "Longue", date(2026, 10, 15), date(2027, 1, 10))
-    short = sessions.plan(admin, welcome.id, None, None, date(2026, 12, 2), date(2026, 12, 3))
+    sessions = BllTrainingSession(DalTrainingSession(session_factory), today=lambda: TODAY)
+    long = record_request(session_factory, admin, ramp.id, date(2026, 10, 15), date(2027, 1, 10), TODAY)
+    short = record_request(session_factory, admin, welcome.id, date(2026, 12, 2), date(2026, 12, 3), TODAY)
     mine = {long.id, short.id}
 
     december = (date(2026, 12, 1), date(2026, 12, 31))
@@ -60,7 +59,7 @@ def test_calendar_period_domain_and_trainer_slots(session_factory) -> None:
     slots.add(admin, long.id, date(2026, 12, 2), None, False, time(8), time(12), vitesses.id)
     slots.add(admin, long.id, date(2027, 1, 5), None, False, time(8), time(12), vitesses.id)  # au-delà de 30 jours
     upcoming = slots.my_upcoming(as_paul)
-    assert [(s.day, s.training_title, s.session_label) for s in upcoming] == [(date(2026, 12, 2), ramp.title, "Longue")]
+    assert [(s.day, s.training_title, s.session_label) for s in upcoming] == [(date(2026, 12, 2), ramp.title, None)]
 
     # Le module passe à Rose : ses créneaux la suivent.
     trainings.assign_trainer(admin, vitesses.id, rose.id)

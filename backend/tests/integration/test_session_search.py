@@ -8,8 +8,6 @@ import pytest
 
 from app.bll.bll_training_session import BllTrainingSession
 from app.dal.dal_participant import ParticipantModel
-from app.dal.dal_training import DalTraining
-from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
 from app.entities.ent_user import EntActor, Role
 from tests.integration.world import World
@@ -21,9 +19,7 @@ TODAY = date(2031, 6, 15)
 
 
 def search(session_factory, **filters):
-    bll = BllTrainingSession(
-        DalTrainingSession(session_factory), DalTraining(session_factory), DalTrainingRequest(session_factory), today=lambda: TODAY
-    )
+    bll = BllTrainingSession(DalTrainingSession(session_factory), today=lambda: TODAY)
     return bll.list(EntActor(user_id=uuid.uuid4(), roles=frozenset({Role.SECRETARY})), **filters)
 
 

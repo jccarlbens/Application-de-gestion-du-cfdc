@@ -31,7 +31,6 @@ export type TrainingSession = {
   deletionReason?: string | null
 }
 
-export const LABEL_MAX = 100
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
 

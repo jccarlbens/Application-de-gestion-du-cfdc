@@ -24,7 +24,7 @@ describe('describeEntry pour les sessions', () => {
     [entry({ action: 'create', after: { starts_on: '2026-12-02', ends_on: '2026-12-05' } }), 'Session planifiée du 02/12/2026 au 05/12/2026'],
     [
       entry({ before: { starts_on: '2026-12-02', ends_on: '2026-12-05' }, after: { starts_on: '2026-12-09', ends_on: '2026-12-09' } }),
-      'Session reportée : le 09/12/2026',
+      'Dates de la session changées : le 09/12/2026',
     ],
     [entry({ before: { status: 'planned', cancel_reason: null }, after: { status: 'cancelled', cancel_reason: 'Formateur absent' } }), 'Session annulée : Formateur absent'],
     [entry({ before: { status: 'cancelled' }, after: { status: 'planned' } }), 'Session remise en « planifiée » (annulation corrigée)'],

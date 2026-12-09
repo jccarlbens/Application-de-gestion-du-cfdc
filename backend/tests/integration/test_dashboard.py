@@ -68,17 +68,8 @@ def test_activity_counts_what_was_recorded_and_still_stands(session_factory) -> 
 
 def test_waiting_counts(session_factory) -> None:
     dal = DalDashboard(session_factory)
-    before = dal.requests_to_plan()
     world = World(session_factory)
     ramp = world.training(RAMP)
-    world.request(ramp, date(2031, 6, 1))
-    planned = world.request(ramp, date(2031, 6, 1))
-    world.session(ramp, date(2031, 6, 20), date(2031, 6, 21), request=planned)
-    world.request(ramp, date(2031, 6, 1), closed=True)
-    failed = world.request(ramp, date(2031, 6, 1))
-    world.session(ramp, date(2031, 6, 20), date(2031, 6, 21), status="cancelled", request=failed)
-    # Seule la demande reçue, sans session ni classement, est à planifier (US-033).
-    assert dal.requests_to_plan() == before + 1
 
     now = datetime.now(UTC)
     for status, decided in (("pending", None), ("corrected", now), ("refused", now - timedelta(days=8)), ("cancelled", now)):

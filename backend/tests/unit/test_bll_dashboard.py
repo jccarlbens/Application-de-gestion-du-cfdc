@@ -38,9 +38,6 @@ class FakeDal:
         self.since = since
         return 3, 2, 14
 
-    def requests_to_plan(self):
-        return 4
-
     def my_corrections(self, user_id, since):
         return 1, 2
 
@@ -49,9 +46,6 @@ class FakeOverviewDal:
     def figures(self, period_from, period_to, today):
         self.period = (period_from, period_to)
         return EntOverviewFigures(5, 40, 30, 10, 45, 6, 4, 2, [])
-
-    def requests_to_plan(self):
-        return []
 
     def upcoming_sessions(self, today, until):
         return []
@@ -76,18 +70,18 @@ def bll(dal=None):
 
 def blocks(d):
     w = d.waiting
-    waiting = None if w is None else (w.requests_to_plan, w.corrections_pending, w.my_corrections_pending, w.my_corrections_answered)
+    waiting = None if w is None else (w.corrections_pending, w.my_corrections_pending, w.my_corrections_answered)
     return d.upcoming.mine_only, d.activity is not None, waiting, d.month is not None
 
 
 @pytest.mark.parametrize(
     ("role", "expected"),
     [
-        (Role.SECRETARY, (False, True, (None, None, 1, 2), False)),
-        (Role.COORDINATOR, (False, True, (4, None, 1, 2), True)),
-        (Role.SERVICE_HEAD, (False, True, (None, None, 1, 2), True)),
-        (Role.TRAINER, (True, False, (None, None, 1, 2), False)),
-        (Role.IT_ADMIN, (False, True, (4, 7, None, None), True)),
+        (Role.SECRETARY, (False, True, (None, 1, 2), False)),
+        (Role.COORDINATOR, (False, True, (None, 1, 2), True)),
+        (Role.SERVICE_HEAD, (False, True, (None, 1, 2), True)),
+        (Role.TRAINER, (True, False, (None, 1, 2), False)),
+        (Role.IT_ADMIN, (False, True, (7, None, None), True)),
         (Role.DIRECTION, (False, True, None, True)),
     ],
 )
@@ -129,7 +123,7 @@ def test_the_route() -> None:
         http = TestClient(app)
         body = http.get("/api/v1/dashboard").json()
         assert body["activity"] is None and body["month"] is None and body["upcoming"]["mine_only"] is True
-        assert body["waiting"] == {"requests_to_plan": None, "corrections_pending": None, "my_corrections_pending": 1, "my_corrections_answered": 2}
+        assert body["waiting"] == {"corrections_pending": None, "my_corrections_pending": 1, "my_corrections_answered": 2}
         who["actor"] = actor(Role.COORDINATOR)
         body = http.get("/api/v1/dashboard").json()
         assert body["month"] == {"period_from": "2026-12-01", "period_to": "2026-12-31", "sessions_held": 5, "people_trained": 40, "requests_received": 6}

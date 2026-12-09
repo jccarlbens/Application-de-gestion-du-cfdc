@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-09T16:35:14Z
+updated: 2026-12-09T18:45:03Z
 ---
 
 # GLOSSARY.md — CUFDC
@@ -17,7 +17,7 @@ updated: 2026-12-09T16:35:14Z
 | Terme | Définition |
 |---|---|
 | **Secrétaire** | Rôle qui saisit les informations : formations, sessions, participants. Plusieurs personnes peuvent l'avoir |
-| **Coordonnateur** | Rôle qui planifie les sessions en réponse aux demandes de formation (ou classe une demande sans suite), voit tout, y compris les données personnelles des participants, et peut créer des comptes |
+| **Coordonnateur** | Rôle qui supervise les sessions de formation (il les annule au besoin), voit tout, y compris les données personnelles des participants, et peut créer des comptes |
 | **Chef de service du CUFDC** | Rôle qui suit les formations, supervise cours et formateurs et organise les horaires. **Toujours un chef de service du CUFDC** : le chef du service qui demande une formation n'a pas accès à l'application |
 | **Formateur** | Rôle limité : il voit ses modules, leurs documents de cours, ses sessions (celles où il a un créneau) et les seuls noms de leurs inscrits |
 | **Administrateur informatique** | La « sentinelle » : crée, désactive et débloque les comptes, change les rôles, dépose les documents de cours, valide les demandes de correction, fait les sauvegardes |
@@ -77,12 +77,10 @@ updated: 2026-12-09T16:35:14Z
 | **Domaine** | Le premier niveau de classement des formations : « Sûreté-Sécurité », « Accueil ». Chaque domaine contient des sous-domaines. Liste tenue par l'administrateur |
 | **Sous-domaine** | Le second niveau de classement, à l'intérieur d'un domaine : par exemple « Conduite sur la rampe » (Sûreté-Sécurité) ou « Protocole » (Accueil). Une formation se range dans un seul sous-domaine |
 | **Module** | Un cours d'une formation, dispensé par **un seul** formateur, avec ses documents de cours |
-| **Session** (de formation) | Une occurrence datée d'une formation, sur un ou plusieurs jours, **sans durée maximale** (décidé le 2026-11-24, US-015). Planifiée par le coordonnateur ; elle peut être reportée (ses dates changent) ou annulée, jamais supprimée |
+| **Session** (de formation) | Une occurrence datée d'une formation, sur un ou plusieurs jours, **sans durée maximale** (décidé le 2026-11-24, US-015). Elle naît de sa demande de formation, à ses dates (US-039, 2026-12-09) : une demande, une session. Ses dates changent quand on ajuste la demande ; le coordonnateur peut l'annuler ; supprimer la demande l'emporte, et la restaurer la ramène |
 | **Créneau** | Une plage horaire d'une session : une date, une heure de début, une heure de fin, et éventuellement le module enseigné. Les horaires d'une session sont l'ensemble de ses créneaux |
-| **Demande de formation** | La requête administrative écrite d'un service demandeur, enregistrée dès sa réception. Elle se planifie directement : il n'y a plus de validation ni de refus (US-033, 2026-12-09) |
-| **État d'une demande** | Calculé, jamais saisi (US-033) : **Reçue** (aucune session vivante, pas classée), **Planifiée** (au moins une session planifiée ou terminée), **Sans suite** (classée sans suite, ou toutes ses sessions ont échoué). Les anciens « en attente », « validée » et « refusée » n'existent plus |
-| **Classer sans suite** | Ce que fait le coordonnateur ou l'administrateur d'une demande qui ne sera pas planifiée, avec un motif obligatoire. Planifier ensuite une session lève le classement |
-| **Demande à planifier** | Une demande reçue, non supprimée : ce que comptent l'accueil et la vue d'ensemble (remplace « en attente » et « à valider ») |
+| **Demande de formation** | La requête administrative écrite d'un service demandeur, enregistrée dès sa réception. Elle se saisit avec les dates de début et de fin de la formation, et crée sa session (US-039) ; il n'y a ni validation ni refus (US-033), ni « période souhaitée » |
+| **État d'une demande** | Celui de sa session, jamais saisi (US-039) : **Planifiée**, **Terminée** (date de fin passée), **Annulée**. Les anciens « en attente », « validée », « refusée » (avant US-033), « reçue » et « sans suite » (US-033) n'existent plus, ni « classer sans suite » ni « demande à planifier » |
 | **Inscription** | Un participant dans une session, avec qui l'a inscrit. Une personne inscrite est **réputée présente** ; si elle ne vient pas, elle est **retirée** de la session, avec un motif (l'historique garde tout) |
 | **Présence** | Il n'y a pas de relevé de présence : être inscrit à une session, c'est y être présent ; un absent est retiré (décidé le 2026-11-30) |
 | **Évaluation** | Une note sur 100 et des commentaires. **Hors de la V1** (décidé le 2026-11-30) : l'application ne la suit pas |

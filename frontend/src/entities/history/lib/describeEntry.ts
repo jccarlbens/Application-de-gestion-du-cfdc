@@ -121,7 +121,8 @@ const REQUEST_FIELDS: Record<string, string> = {
   desired_period: 'période souhaitée',
   comment: 'commentaire',
 }
-// Les champs de l'ancienne décision (avant US-033) et ceux du classement sans suite.
+// Les champs de l'ancienne décision (avant US-033) et ceux du classement sans suite (US-033,
+// retiré par US-039) : le journal d'avant les garde.
 const DECISION_FIELDS = new Set(['status', 'decided_by', 'decided_at', 'decision_reason'])
 const CLOSE_FIELDS = new Set(['closed_by', 'closed_at', 'close_reason'])
 
@@ -168,7 +169,8 @@ function periodOf(values: Record<string, unknown> | null): string {
   return values.starts_on === values.ends_on ? `le ${day(values.starts_on)}` : `du ${day(values.starts_on)} au ${day(values.ends_on)}`
 }
 
-/** Une session de formation (US-015) : planifiée, reportée, annulée, remise en planifiée. */
+/** Une session de formation (US-015) : planifiée (avec sa demande depuis US-039), ses dates
+ *  changées, annulée, remise en planifiée. */
 function describeSession(entry: HistoryEntry): EntryDescription | null {
   if (entry.action === 'create') return { text: `Session planifiée ${periodOf(entry.after)}`.trim(), needsDetails: false }
   if (entry.action !== 'update') return null
@@ -181,7 +183,8 @@ function describeSession(entry: HistoryEntry): EntryDescription | null {
         : 'Session remise en « planifiée » (annulation corrigée)',
     )
   }
-  if (keys.includes('starts_on') || keys.includes('ends_on')) parts.push(`Session reportée : ${periodOf(entry.after)}`)
+  // Avant US-039, un report ; depuis, les dates suivent celles de sa demande.
+  if (keys.includes('starts_on') || keys.includes('ends_on')) parts.push(`Dates de la session changées : ${periodOf(entry.after)}`)
   if (keys.includes('label')) parts.push('Libellé modifié')
   return parts.length ? { text: parts.join(' ; '), needsDetails: false } : null
 }

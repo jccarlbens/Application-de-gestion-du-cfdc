@@ -34,7 +34,6 @@ class EntDashboardActivity:
 class EntDashboardWaiting:
     """Ce qui attend le rôle ; chaque nombre à `None` quand il ne le concerne pas."""
 
-    requests_to_plan: int | None
     corrections_pending: int | None
     my_corrections_pending: int | None
     my_corrections_answered: int | None

@@ -147,7 +147,7 @@ function TrainingDetails({ id, viewer }: { id: string; viewer: Viewer }) {
         </>
       )}
       <ModulesSection trainingId={t.id} viewer={viewer} />
-      <TrainingSessions trainingId={t.id} viewer={viewer} />
+      <TrainingSessions trainingId={t.id} />
       {canRequestCorrection(viewer.roles) && <TrainingCorrection trainingId={t.id} title={t.title} />}
       {isAdmin(viewer.roles) && !t.deletedAt && (
         <RecordDeletion type="training" id={t.id} deletedAt={null} reason={null} refresh={reload} />

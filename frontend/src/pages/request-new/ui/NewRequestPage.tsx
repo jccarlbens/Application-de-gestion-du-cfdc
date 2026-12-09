@@ -18,7 +18,8 @@ function NewRequestForm() {
     receivedOn: localToday(),
     trainingId: '',
     expectedParticipants: '',
-    desiredPeriod: '',
+    startsOn: '',
+    endsOn: '',
     comment: '',
   })
   const mutation = useMutation({
@@ -35,7 +36,7 @@ function NewRequestForm() {
   }
 
   const error = mutation.error instanceof ApiError ? mutation.error.message : mutation.error ? 'Le serveur ne répond pas.' : null
-  const complete = Boolean(value.requestingService.trim() && value.trainingId && value.expectedParticipants)
+  const complete = Boolean(value.requestingService.trim() && value.trainingId && value.expectedParticipants && value.startsOn && value.endsOn)
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">

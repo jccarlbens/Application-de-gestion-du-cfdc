@@ -12,7 +12,6 @@ import { ParticipantPage, ParticipantsPage } from '../pages/participants'
 import { NewRequestPage } from '../pages/request-new'
 import { RequestsPage } from '../pages/requests'
 import { SessionPage } from '../pages/session'
-import { NewSessionPage } from '../pages/session-new'
 import { SessionsPage } from '../pages/sessions'
 import { ForgotPasswordPage, SetPasswordPage } from '../pages/set-password'
 import { MyModulesPage, MySessionsPage } from '../pages/trainer-space'
@@ -41,7 +40,6 @@ export const router = createBrowserRouter([
   { path: '/demandes/nouvelle', element: <NewRequestPage /> },
   { path: '/demandes/:id', element: <RequestPage /> },
   { path: '/sessions', element: <SessionsPage /> },
-  { path: '/sessions/nouvelle', element: <NewSessionPage /> },
   { path: '/sessions/:id', element: <SessionPage /> },
   { path: '/participants', element: <ParticipantsPage /> },
   { path: '/mes-demandes-de-correction', element: <MyCorrectionsPage /> },

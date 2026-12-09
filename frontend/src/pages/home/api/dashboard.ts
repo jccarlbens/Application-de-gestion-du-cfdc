@@ -9,7 +9,6 @@ type DashboardDto = {
   upcoming: { sessions: UpcomingDto[]; total: number; mine_only: boolean }
   activity: { requests_received: number; sessions_planned: number; participants_enrolled: number } | null
   waiting: {
-    requests_to_plan: number | null
     corrections_pending: number | null
     my_corrections_pending: number | null
     my_corrections_answered: number | null
@@ -23,7 +22,6 @@ export type Dashboard = {
   upcoming: { sessions: UpcomingSession[]; total: number; mineOnly: boolean }
   activity: { requestsReceived: number; sessionsPlanned: number; participantsEnrolled: number } | null
   waiting: {
-    requestsToPlan: number | null
     correctionsPending: number | null
     myCorrectionsPending: number | null
     myCorrectionsAnswered: number | null
@@ -48,7 +46,6 @@ export function toDashboard(d: DashboardDto): Dashboard {
       participantsEnrolled: d.activity.participants_enrolled,
     },
     waiting: d.waiting && {
-      requestsToPlan: d.waiting.requests_to_plan,
       correctionsPending: d.waiting.corrections_pending,
       myCorrectionsPending: d.waiting.my_corrections_pending,
       myCorrectionsAnswered: d.waiting.my_corrections_answered,

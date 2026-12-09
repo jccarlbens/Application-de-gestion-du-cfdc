@@ -8,8 +8,8 @@ import { json, me, renderApp } from './renderApp'
 function request(overrides: Record<string, unknown> = {}) {
   return {
     id: 'r-1', requesting_service: 'Service de sûreté', is_external: false, received_on: '2026-11-20',
-    training_id: 't-1', training_title: 'Conduite sur la rampe', expected_participants: 12, desired_period: 'mars 2027',
-    comment: null, state: 'received', closed_by_name: null, closed_at: null, close_reason: null,
+    training_id: 't-1', training_title: 'Conduite sur la rampe', expected_participants: 12, comment: null,
+    session_id: 's-1', starts_on: '2026-12-02', ends_on: '2026-12-05', state: 'planned',
     recorded_by_name: 'Sonia Saintil (S02-02)', created_at: '2026-11-24T15:00:00Z', ...overrides,
   }
 }
@@ -27,15 +27,18 @@ function calls(fetchMock: ReturnType<typeof renderApp>) {
 }
 
 describe('RequestsPage', () => {
-  it('montre les demandes reçues par défaut', async () => {
+  it('montre les demandes planifiées par défaut ; les états sont ceux de la session (US-039)', async () => {
     const fetchMock = renderApp(<RequestsPage />, {
       at: '/demandes', path: '/demandes',
-      responses: { '/auth/me': () => json(me(['direction'])), '/training-requests?state=received': () => json([request()]) },
+      responses: { '/auth/me': () => json(me(['direction'])), '/training-requests?state=planned': () => json([request()]) },
     })
     expect(await screen.findByRole('link', { name: '20/11/2026' })).toHaveAttribute('href', '/demandes/r-1')
-    expect(screen.getAllByText('Reçue').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Planifiée').length).toBeGreaterThan(0)
+    expect([...screen.getByLabelText('État').querySelectorAll('option')].map((o) => o.textContent)).toEqual([
+      'Planifiée', 'Terminée', 'Annulée', 'Toutes',
+    ])
     expect(screen.queryByRole('link', { name: 'Nouvelle demande' })).not.toBeInTheDocument()
-    expect(calls(fetchMock).some(([url]) => url.endsWith('/training-requests?state=received'))).toBe(true)
+    expect(calls(fetchMock).some(([url]) => url.endsWith('/training-requests?state=planned'))).toBe(true)
   })
 
   it('refuse le formateur', async () => {
@@ -60,10 +63,18 @@ describe('NewRequestPage', () => {
     await screen.findByRole('option', { name: 'Conduite sur la rampe' })
     await userEvent.selectOptions(screen.getByLabelText('Formation demandée'), 't-1')
     await userEvent.type(screen.getByLabelText('Nombre de participants prévu'), '700')
+    // Les dates de la formation sont obligatoires (US-039) : sans elles, rien ne part.
+    expect(screen.getByRole('button', { name: 'Enregistrer la demande' })).toBeDisabled()
+    await userEvent.type(screen.getByLabelText('Date de début de la formation'), '2026-12-02')
+    await userEvent.type(screen.getByLabelText('Date de fin de la formation'), '2026-12-05')
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la demande' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('de 1 à 500')
     const body = JSON.parse(String(calls(fetchMock).find(([url, init]) => url.endsWith('/training-requests') && init?.method === 'POST')?.[1]?.body))
-    expect(body).toMatchObject({ requesting_service: 'Service de sûreté', is_external: true, training_id: 't-1', expected_participants: 700 })
+    expect(body).toMatchObject({
+      requesting_service: 'Service de sûreté', is_external: true, training_id: 't-1', expected_participants: 700,
+      starts_on: '2026-12-02', ends_on: '2026-12-05',
+    })
+    expect(body).not.toHaveProperty('desired_period')
     expect(body.received_on).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })
@@ -82,41 +93,42 @@ describe('RequestPage', () => {
     })
   }
 
-  function sessionsAt(list: unknown[] = []) {
-    return { '/training-requests/r-1/sessions': () => json(list) }
-  }
-
-  it('ne laisse pas le chef de service classer, ajuster ni planifier', async () => {
-    page(['service_head'], {}, sessionsAt())
+  it('ne laisse pas le chef de service modifier', async () => {
+    page(['service_head'])
     await screen.findByRole('heading', { name: 'Service de sûreté' })
-    expect(screen.queryByRole('button', { name: 'Classer sans suite' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Modifier' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Classer sans suite' })).not.toBeInTheDocument()
+  })
+
+  it('montre les dates de la formation, qui mènent à sa session, sans « Planifier » ni « Classer sans suite »', async () => {
+    page(['coordinator'])
+    expect(await screen.findByRole('link', { name: 'du 2 au 5 décembre 2026' })).toHaveAttribute('href', '/sessions/s-1')
     expect(screen.queryByRole('link', { name: 'Planifier une session' })).not.toBeInTheDocument()
-  })
-
-  it('laisse le coordonnateur planifier directement une demande reçue', async () => {
-    page(['coordinator'], {}, sessionsAt())
-    expect(await screen.findByRole('link', { name: 'Planifier une session' })).toHaveAttribute('href', '/sessions/nouvelle?demande=r-1')
-    expect(screen.queryByRole('button', { name: /Valider|refuser/ })).not.toBeInTheDocument()
-  })
-
-  it('laisse le coordonnateur classer sans suite avec un motif', async () => {
-    const closed = request({ state: 'closed', closed_by_name: 'Rose Pierre (E05-55)', closed_at: '2026-12-09T15:00:00Z', close_reason: 'En double' })
-    const fetchMock = page(['coordinator'], {}, { ...sessionsAt(), '/training-requests/r-1/close': () => json(closed) })
-    await userEvent.click(await screen.findByRole('button', { name: 'Classer sans suite' }))
-    await userEvent.type(screen.getByLabelText('Motif du classement sans suite'), ' En double ')
-    await userEvent.click(within(screen.getByRole('form', { name: 'Classer sans suite' })).getByRole('button', { name: 'Classer sans suite' }))
-    const call = calls(fetchMock).find(([url]) => url.endsWith('/close'))
-    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ reason: 'En double' })
-    expect(await screen.findByText('Rose Pierre (E05-55) — En double')).toBeInTheDocument()
-    expect(screen.getAllByText('Sans suite').length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Classer sans suite' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Période souhaitée')).not.toBeInTheDocument()
   })
 
-  it("ne propose pas de classer une demande planifiée, mais laisse l'ajuster", async () => {
-    page(['coordinator'], { state: 'planned' }, sessionsAt())
-    await screen.findAllByText('Planifiée')
-    expect(screen.queryByRole('button', { name: 'Classer sans suite' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument()
+  it('laisse la secrétaire changer les dates ; la formation, portée par la session, ne change plus', async () => {
+    const moved = request({ starts_on: '2026-12-09', ends_on: '2026-12-12' })
+    const fetchMock = page(['secretary'], {}, { '/training-requests/r-1': () => json(moved) })
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifier' }))
+    const form = screen.getByRole('form', { name: 'Ajuster la demande' })
+    expect(within(form).getByLabelText('Formation demandée')).toBeDisabled()
+    expect(within(form).getByText('Cette demande a sa session : sa formation ne change plus.')).toBeInTheDocument()
+    const start = within(form).getByLabelText('Date de début de la formation')
+    await userEvent.clear(start)
+    await userEvent.type(start, '2026-12-09')
+    const end = within(form).getByLabelText('Date de fin de la formation')
+    await userEvent.clear(end)
+    await userEvent.type(end, '2026-12-12')
+    await userEvent.click(within(form).getByRole('button', { name: 'Enregistrer les modifications' }))
+    const call = calls(fetchMock).find(([url, init]) => url.endsWith('/training-requests/r-1') && init?.method === 'PUT')
+    expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ starts_on: '2026-12-09', ends_on: '2026-12-12', training_id: 't-1' })
+    expect(await screen.findByRole('link', { name: 'du 9 au 12 décembre 2026' })).toBeInTheDocument()
+  })
+
+  it('montre une demande annulée', async () => {
+    page(['coordinator'], { state: 'cancelled' })
+    expect((await screen.findAllByText('Annulée')).length).toBeGreaterThan(0)
   })
 })

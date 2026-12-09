@@ -9,12 +9,11 @@ type Dto = {
   training_id: string
   training_title: string
   expected_participants: number
-  desired_period: string | null
   comment: string | null
-  state: RequestState
-  closed_by_name: string | null
-  closed_at: string | null
-  close_reason: string | null
+  session_id: string | null
+  starts_on: string | null
+  ends_on: string | null
+  state: RequestState | null
   recorded_by_name: string
   deleted_at?: string | null
   deletion_reason?: string | null
@@ -28,12 +27,11 @@ const toRequest = (d: Dto): TrainingRequest => ({
   trainingId: d.training_id,
   trainingTitle: d.training_title,
   expectedParticipants: d.expected_participants,
-  desiredPeriod: d.desired_period,
   comment: d.comment,
+  sessionId: d.session_id,
+  startsOn: d.starts_on,
+  endsOn: d.ends_on,
   state: d.state,
-  closedByName: d.closed_by_name,
-  closedAt: d.closed_at,
-  closeReason: d.close_reason,
   recordedByName: d.recorded_by_name,
   deletedAt: d.deleted_at ?? null,
   deletionReason: d.deletion_reason ?? null,
@@ -47,7 +45,8 @@ function toBody(input: TrainingRequestInput) {
     received_on: input.receivedOn || null,
     training_id: input.trainingId || null,
     expected_participants: Number.isNaN(participants) ? null : participants,
-    desired_period: input.desiredPeriod.trim() || null,
+    starts_on: input.startsOn || null,
+    ends_on: input.endsOn || null,
     comment: input.comment.trim() || null,
   }
 }
@@ -67,9 +66,4 @@ export async function createTrainingRequest(input: TrainingRequestInput): Promis
 
 export async function adjustTrainingRequest(id: string, input: TrainingRequestInput): Promise<TrainingRequest> {
   return toRequest(await apiPut<Dto>(`/training-requests/${id}`, toBody(input)))
-}
-
-/** Classer une demande sans suite (US-033) : le coordonnateur ou l'administrateur, avec un motif. */
-export async function closeTrainingRequest(id: string, reason: string): Promise<TrainingRequest> {
-  return toRequest(await apiPostJson<Dto>(`/training-requests/${id}/close`, { reason: reason.trim() }))
 }

@@ -1,36 +1,29 @@
 """Les règles des sessions de formation (US-015).
 
-- Planifier, reporter, annuler : coordonnateur et administrateur (PRD.md §5).
-  Reporter et annuler sont l'autre exception voulue à la règle « seul
-  l'administrateur modifie » (PRD.md §2).
-- Une session rattachée à une demande prend sa formation ; toute demande non
-  supprimée se planifie (US-033 : plus de validation), et une demande classée
-  sans suite est rouverte.
-- Durée indéterminée : la fin ne précède pas le début ; les dates passées sont
-  permises, pour enregistrer une formation déjà donnée.
+- Une session naît de sa demande de formation, et ses dates se changent en
+  ajustant la demande (US-039) : il n'y a plus ni « planifier » ni « reporter »
+  ici.
+- Annuler : coordonnateur et administrateur (PRD.md §5), avec un motif ; c'est
+  l'autre exception voulue à la règle « seul l'administrateur modifie »
+  (PRD.md §2). Une session annulée ne revient à « planifiée » que par
+  l'administrateur.
 - « Terminée » se déduit : date de fin passée dans le calendrier de l'AAN.
-  Une session terminée ne se reporte plus, et une session annulée ne revient
-  pas à « planifiée » : seul l'administrateur corrige.
 """
 
 from collections.abc import Callable
 from datetime import date
 from uuid import UUID
 
-from app.bll.bll_training import CATALOGUE_READERS, clean
+from app.bll.bll_training import CATALOGUE_READERS
 from app.bll.bll_training_request import local_today
 from app.bll.bll_user import audit_actor
 from app.bll.bll_visibility import not_deleted, visible
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
-from app.dal.dal_session_slot import DalSessionSlot
-from app.dal.dal_training import DalTraining
-from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
 from app.entities.ent_training_session import EntTrainingSession, SessionStatus
 from app.entities.ent_user import EntActor, Role
 
-LABEL_MAX = 100
 REASON_MAX = 2000
 
 READERS = CATALOGUE_READERS
@@ -38,18 +31,8 @@ PLANNERS = frozenset({Role.COORDINATOR, Role.IT_ADMIN})
 
 
 class BllTrainingSession:
-    def __init__(
-        self,
-        dal: DalTrainingSession | None = None,
-        trainings: DalTraining | None = None,
-        requests: DalTrainingRequest | None = None,
-        today: Callable[[], date] = local_today,
-        slots: DalSessionSlot | None = None,
-    ) -> None:
+    def __init__(self, dal: DalTrainingSession | None = None, today: Callable[[], date] = local_today) -> None:
         self._dal = dal or DalTrainingSession()
-        self._slots = slots or DalSessionSlot()
-        self._trainings = trainings or DalTraining()
-        self._requests = requests or DalTrainingRequest()
         self._today = today
 
     def today(self) -> date:
@@ -89,49 +72,6 @@ class BllTrainingSession:
 
     # --- Écriture --------------------------------------------------------------
 
-    def plan(
-        self, actor: EntActor, training_id: UUID | None, request_id: UUID | None, label: str | None,
-        starts_on: date | None, ends_on: date | None,
-    ) -> EntTrainingSession:
-        self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique planifient une session.")
-        if request_id is not None:
-            request = not_deleted(self._requests.get(request_id), "Cette demande de formation est supprimée.")
-            # La session prend la formation de la demande (US-015, décision 1).
-            if training_id is not None and training_id != request.training_id:
-                raise InvalidInputError("Une session rattachée à une demande porte la formation de cette demande.")
-            training_id = request.training_id
-        if training_id is None or not self._trainings.training_exists(training_id):
-            raise InvalidInputError("Choisissez une formation du catalogue.")
-        starts_on, ends_on = self._dates(starts_on, ends_on)
-        label = self._label(label)
-        with acting_as(audit_actor(actor)):
-            # Planifier rouvre une demande classée sans suite (US-033, décision 3).
-            if request_id is not None and request.closed_at is not None:
-                self._requests.reopen(request_id)
-            return self._dal.create(training_id, request_id, label, starts_on, ends_on, actor.user_id)
-
-    def reschedule(self, actor: EntActor, session_id: UUID, starts_on: date | None, ends_on: date | None) -> EntTrainingSession:
-        self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique reportent une session.")
-        current = not_deleted(self._dal.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
-        admin = Role.IT_ADMIN in actor.roles
-        if current.status is SessionStatus.CANCELLED:
-            raise InvalidInputError("Cette session est annulée : remettez-la d'abord en « planifiée ».")
-        if current.is_finished(self._today()) and not admin:
-            raise ForbiddenError("Cette session est terminée : seul l'administrateur informatique peut changer ses dates.")
-        starts_on, ends_on = self._dates(starts_on, ends_on)
-        # Les créneaux se décalent comme le début (US-016, décision 1A) ; aucun
-        # ne doit tomber après la nouvelle fin.
-        shift = starts_on - current.starts_on
-        for slot in self._slots.list(session_id):
-            if slot.day + shift > ends_on:
-                raise InvalidInputError(
-                    f"Le créneau du {slot.day.strftime('%d/%m/%Y')}, décalé au {(slot.day + shift).strftime('%d/%m/%Y')}, "
-                    "tomberait après la nouvelle date de fin : "
-                    "raccourcissez moins la session, ou demandez à l'administrateur de retirer ce créneau."
-                )
-        with acting_as(audit_actor(actor)):
-            return self._dal.reschedule(session_id, starts_on, ends_on)
-
     def cancel(self, actor: EntActor, session_id: UUID, reason: str | None) -> EntTrainingSession:
         self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique annulent une session.")
         current = not_deleted(self._dal.get(session_id), "Cette session est supprimée : restaurez-la d'abord.")
@@ -155,21 +95,6 @@ class BllTrainingSession:
             return self._dal.update(session_id, status=SessionStatus.PLANNED.value, cancel_reason=None)
 
     # --- Validation -----------------------------------------------------------
-
-    @staticmethod
-    def _dates(starts_on: date | None, ends_on: date | None) -> tuple[date, date]:
-        if starts_on is None or ends_on is None:
-            raise InvalidInputError("Les dates de début et de fin sont obligatoires.")
-        if ends_on < starts_on:
-            raise InvalidInputError("La date de fin ne peut pas précéder la date de début.")
-        return starts_on, ends_on
-
-    @staticmethod
-    def _label(label: str | None) -> str | None:
-        label = clean(label or "") or None
-        if label is not None and len(label) > LABEL_MAX:
-            raise InvalidInputError(f"Le libellé ne doit pas dépasser {LABEL_MAX} caractères.")
-        return label
 
     @staticmethod
     def _require(actor: EntActor, roles, message: str) -> None:

@@ -13,6 +13,40 @@ from app.dal.dal_training_session import TrainingSessionModel
 from app.dal.dal_user import DalUser
 from tests.unit.fakes import FakeEmail
 
+
+def record_request(factory, actor, training_id, starts_on, ends_on, today, service="Service", participants=12):
+    """Enregistre une demande avec ses dates, par la BLL : elle crée sa session
+    (US-039). Rend la session, telle que la DAL la lit."""
+    from app.bll.bll_training_request import BllTrainingRequest
+    from app.dal.dal_training import DalTraining
+    from app.dal.dal_training_request import DalTrainingRequest
+    from app.dal.dal_training_session import DalTrainingSession
+
+    requests = BllTrainingRequest(DalTrainingRequest(factory), DalTraining(factory), today=lambda: today)
+    request = requests.create(actor, {
+        "requesting_service": service, "is_external": False, "received_on": today, "training_id": training_id,
+        "expected_participants": participants, "comment": None, "starts_on": starts_on, "ends_on": ends_on,
+    })
+    return DalTrainingSession(factory).get(request.session_id)
+
+
+def move_request(factory, actor, request_id, starts_on, ends_on, today):
+    """Change les dates d'une demande, ses autres champs inchangés : sa
+    session et ses créneaux suivent (US-039, décision 2)."""
+    from app.bll.bll_training_request import BllTrainingRequest
+    from app.dal.dal_session_slot import DalSessionSlot
+    from app.dal.dal_training import DalTraining
+    from app.dal.dal_training_request import DalTrainingRequest
+
+    requests = BllTrainingRequest(DalTrainingRequest(factory), DalTraining(factory), today=lambda: today,
+                                  slots=DalSessionSlot(factory))
+    r = requests.get(actor, request_id)
+    return requests.adjust(actor, request_id, {
+        "requesting_service": r.requesting_service, "is_external": r.is_external, "received_on": r.received_on,
+        "training_id": r.training_id, "expected_participants": r.expected_participants, "comment": r.comment,
+        "starts_on": starts_on, "ends_on": ends_on,
+    })
+
 NOW = datetime(2031, 6, 15, 12, tzinfo=UTC)
 
 
@@ -63,13 +97,11 @@ class World:
             withdrawn_at=NOW if withdrawn else None,
         ))
 
-    def request(self, training, received, external=False, closed=False):
-        """Une demande reçue ; `closed` la classe sans suite (US-033)."""
+    def request(self, training, received, external=False):
+        """Une demande seule, posée en base (sa session se pose à part)."""
         return self._add(TrainingRequestModel(
             requesting_service="Service", is_external=external, received_on=received, training_id=training.id,
             expected_participants=5, recorded_by=self.user.id,
-            closed_by=self.user.id if closed else None, closed_at=NOW if closed else None,
-            close_reason="Abandonnée" if closed else None,
         ))
 
     def delete(self, model_type, model_id):

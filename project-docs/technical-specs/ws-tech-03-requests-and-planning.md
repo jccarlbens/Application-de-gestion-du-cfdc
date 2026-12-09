@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-09T16:35:14Z
+updated: 2026-12-09T18:45:03Z
 ---
 
 # WS-03 — Demandes et planification : implémentation
@@ -13,22 +13,19 @@ updated: 2026-12-09T16:35:14Z
 
 | Table | Contenu | Journal |
 |---|---|---|
-| `training_requests` | `requesting_service` (150), `is_external`, `received_on` (date), `training_id`, `expected_participants`, `desired_period` (100), `comment` (2 000), `closed_by`, `closed_at` (UTC), `close_reason` (2 000), `recorded_by`, `created_at` ; plus de `status` ni de décision depuis US-033 | journalisée, sujet `training_requests` |
-| `training_sessions` | `training_id`, `request_id` (nullable), `label` (100), `starts_on`, `ends_on` (dates), `status` (`planned`, `cancelled`), `cancel_reason`, `planned_by`, `created_at` | journalisée, sujet `training_sessions` |
+| `training_requests` | `requesting_service` (150), `is_external`, `received_on` (date), `training_id`, `expected_participants`, `comment` (2 000), `recorded_by`, `created_at` ; plus de `status` ni de décision depuis US-033, plus de `desired_period` ni de classement (`closed_*`) depuis US-039 | journalisée, sujet `training_requests` |
+| `training_sessions` | `training_id`, `request_id` (nullable pour les sessions d'avant US-039, toujours rempli depuis), `label` (100, plus saisi), `starts_on`, `ends_on` (dates), `status` (`planned`, `cancelled`), `cancel_reason`, `planned_by`, `created_at` | journalisée, sujet `training_sessions` |
 | `session_slots` | `session_id`, `day` (date), `starts_at`, `ends_at` (heures), `module_id` (nullable), `added_by`, `created_at` | journalisée **sous sa session** |
 
 **Migrations :** `b7595d03451e` (demandes), `5fc32d3d2405` (sessions), `60436f85eb0e` (créneaux). Chacune a été vérifiée dans les deux sens.
 - **`a3c9d2e7f033` (US-033)** retire `status`, `decided_by`, `decided_at`, `decision_reason` et l'index `ix_training_requests_status`, et ajoute les colonnes du classement. Elle **convertit** : une demande refusée devient classée sans suite (auteur, date, motif de la décision) ; elle **écrit elle-même** au journal (`actor_label` « Conversion des données (US-033) »), une entrée par demande validée ou refusée, puisqu'une migration ne passe pas par `acting_as`. Son retour arrière est approché : classée → `refused`, le reste → `pending`.
+- **`b4d8e1f2a039` (US-039)** donne à chaque demande non supprimée **sans aucune session** une session d'un jour, à sa date de réception, « planifiée », `planned_by` = qui l'a enregistrée ; elle écrit l'entrée `create` au journal (`actor_label` « Conversion des données (US-039) », sujet `training_sessions`). Puis elle retire `desired_period`, `closed_by` (et sa clé étrangère), `closed_at` et `close_reason`. Son retour arrière remet les colonnes, vides, et garde les sessions créées. Vérifiée avec des données (une demande sans session, une avec, une supprimée, une classée) et dans les deux sens.
 
 - **Les noms évitent les homonymes :** `training_requests`, pas `requests` (les demandes de correction sont `correction_requests`, Epic 5) ; `training_sessions`, pas `sessions` (`auth_sessions` existe depuis US-004).
-- **Dates et heures prévues sans fuseau** (`Date`, `Time`), dans le calendrier de l'AAN ; les traces (`closed_at`, `created_at`) restent en UTC. Règle : `SOLUTION_DESIGN.md` §6.
-- **L'état d'une demande se calcule** (US-033), comme « Terminée » pour une session : `dal_training_request.request_state()` est une expression SQL `CASE`, utilisée par la liste (filtre `?state=`), la fiche, la vue d'ensemble (`dal_overview`) et l'accueil (`dal_dashboard`) :
-  - `planned` s'il existe une session non supprimée et non annulée ;
-  - sinon `closed` si `closed_at` est rempli, ou s'il existe des sessions non supprimées (toutes annulées : « échouées » jusqu'à US-038) ;
-  - sinon `received`.
-
-  `RequestState` (`ent_training_request.py`) porte les trois valeurs. L'import de `TrainingSessionModel` est fait **dans** `request_state()`, pour éviter l'import circulaire entre les deux DAL.
-- **Le classement vit sur la demande** (`closed_by`, `closed_at`, `close_reason`), en plus du journal : la liste l'affiche sans lire le journal.
+- **Dates et heures prévues sans fuseau** (`Date`, `Time`), dans le calendrier de l'AAN ; les traces (`created_at`) restent en UTC. Règle : `SOLUTION_DESIGN.md` §6.
+- **Une demande lit sa session** (US-039) par une sous-requête `LATERAL` (`dal_training_request._main_session()`) : la première session non supprimée, par `created_at` ; elle apporte `session_id`, `starts_on`, `ends_on` et le statut. L'import de `TrainingSessionModel` est fait **dans** les fonctions, pour éviter l'import circulaire entre les deux DAL.
+- **L'état d'une demande est celui de sa session**, calculé dans l'entité (`EntTrainingRequest.state(today)`) : `cancelled`, `finished` si `ends_on < today`, sinon `planned` ; `None` pour une demande supprimée sans session vivante. Le filtre `?state=` s'applique dans la BLL, puisque « terminée » dépend d'aujourd'hui. `RequestState` porte les trois valeurs.
+- **Créer une demande crée sa session dans la même transaction** (`DalTrainingRequest.create(data, starts_on, ends_on, recorded_by)` : la demande, un `flush`, puis la session). **L'ajuster** passe les nouvelles dates à `dal_training_session.move_session`, qui déplace la session et décale ses créneaux, dans la transaction de la mise à jour.
 - **« Terminée » n'est jamais stocké.** `EntTrainingSession.display_status(today)` le calcule à chaque lecture : `ends_on < today` et non annulée. **Ne pas ajouter de statut `finished` en base** : il faudrait le mettre à jour chaque nuit.
 - **L'ordre** suit `created_at`, rempli par `clock_timestamp()` (même raison que les modules : `ws-tech-02-trainings-and-modules.md`).
 
@@ -42,14 +39,11 @@ updated: 2026-12-09T16:35:14Z
 ## Règles (BLL)
 
 - **`bll_training_request.py` :**
-  - **constantes :** `READERS` (tous sauf le formateur), `RECORDERS` (secrétaire, coordonnateur, chef de service, administrateur), `ADJUSTERS` (secrétaire, coordonnateur, administrateur), `CLOSERS` (coordonnateur, administrateur) ;
-  - **classer sans suite** (`close`) : refusé pour une demande supprimée, planifiée ou déjà classée ; motif obligatoire, 2 000 caractères au plus ;
-  - **ajuster** ne change plus la formation d'une demande `planned` ;
-  - **`bll_training_session.plan`** accepte toute demande non supprimée, et appelle `dal_training_request.reopen` (sous le même `acting_as`) si elle était classée : l'effacement du classement est journalisé.
+  - **constantes :** `READERS` (tous sauf le formateur), `RECORDERS` (secrétaire, coordonnateur, chef de service, administrateur), `ADJUSTERS` (secrétaire, coordonnateur, administrateur) ;
+  - **dates** (`_dates`) : obligatoires, la fin pas avant le début ;
+  - **ajuster** ne change plus la formation d'une demande qui a sa session ; de nouvelles dates passent par `_check_move` : session annulée refusée, formation terminée réservée à l'administrateur (`403`), et aucun créneau décalé (du même nombre de jours que le début, lus par `DalSessionSlot`) ne doit tomber après la nouvelle fin.
 - **`bll_training_session.py` :**
-  - `PLANNERS` (coordonnateur, administrateur) ;
-  - **planifier depuis une demande :** demande `approved` seulement, et la formation est celle de la demande (refus si l'écran en envoie une autre) ;
-  - **reporter :** refusé pour une session annulée ; pour une session terminée, réservé à l'administrateur (`403`) ;
+  - `PLANNERS` (coordonnateur, administrateur) annulent ; **plus de `plan` ni de `reschedule`** (US-039) : une session naît de sa demande, et ses dates suivent la demande ;
   - **remettre en « planifiée »** passe par une route à part (`/restore`), réservée à l'administrateur, plutôt que par un champ modifiable : l'historique peut ainsi dire « annulation corrigée » ;
   - **lister :** `list(actor, period, domain_id, statuses)`. Le filtre sur le statut s'applique **après** le calcul de « terminée », dans la BLL.
 - **`bll_session_slot.py` :**
@@ -58,10 +52,15 @@ updated: 2026-12-09T16:35:14Z
   - **avertissements :** `DalSessionSlot.conflicts` cherche, avec le formateur **actuel** du module, les créneaux qui chevauchent dans les sessions non annulées, et les créneaux qui se chevauchent dans la même session. Ils reviennent avec la réponse (`warnings`) ; rien n'est refusé ;
   - **`my_upcoming(actor)`** : les créneaux des `UPCOMING_DAYS` (30) prochains jours dont l'acteur est le formateur actuel, sessions annulées exclues. Il lit l'identifiant **de la session de connexion**, jamais un identifiant envoyé par l'écran.
 
-## Report d'une session et ses créneaux
+## Les dates d'une session et ses créneaux
 
-- **`DalTrainingSession.reschedule`** décale les créneaux du même nombre de jours que le début, **dans la même transaction** que les nouvelles dates. C'est pourquoi `SessionSlotModel` vit dans `dal_training_session.py`.
-- La BLL vérifie d'abord qu'aucun créneau décalé ne tombe après la nouvelle date de fin, et refuse le report sinon, en nommant le créneau.
+- **`move_session(session, session_id, starts_on, ends_on)`** (`dal_training_session.py`) décale les créneaux du même nombre de jours que le début, **dans la transaction de l'appelant** (l'ajustement de la demande). C'est pourquoi `SessionSlotModel` vit dans `dal_training_session.py`.
+- La BLL des demandes vérifie d'abord qu'aucun créneau décalé ne tombe après la nouvelle date de fin, et refuse sinon, en nommant le créneau.
+
+## Supprimer une demande (US-039, décision 4)
+
+- `dal_deletion` : une demande se supprime si **sa session n'a pas d'inscrit** actif ; la marquer marque aussi ses sessions vivantes, avec le même horodatage, auteur et motif ; la restaurer restaure les sessions dont `deleted_at` est **égal** au sien (donc celles qu'elle a emportées, pas une supprimée avant).
+- Une session dont la demande est vivante ne se supprime pas seule : « elle naît d'une demande de formation, supprimez plutôt la demande ».
 
 ## Le journal et les créneaux
 
@@ -72,37 +71,37 @@ updated: 2026-12-09T16:35:14Z
 
 | Route | Accès (route) | Règle fine (BLL) |
 |---|---|---|
-| `GET /training-requests?state=…`, `GET /training-requests/{id}` | tous sauf formateur | `state` : `received`, `planned`, `closed` |
-| `POST /training-requests` | secrétaire, coordonnateur, chef de service, administrateur | naît `received` |
-| `PUT /training-requests/{id}` | secrétaire, coordonnateur, administrateur | pas la formation d'une demande planifiée |
-| `POST /training-requests/{id}/close` | coordonnateur, administrateur | ni planifiée, ni déjà classée ; motif |
+| `GET /training-requests?state=…`, `GET /training-requests/{id}` | tous sauf formateur | `state` : `planned`, `finished`, `cancelled` ; la réponse porte `session_id`, `starts_on`, `ends_on`, `state` |
+| `POST /training-requests` | secrétaire, coordonnateur, chef de service, administrateur | `starts_on` et `ends_on` obligatoires ; crée la session |
+| `PUT /training-requests/{id}` | secrétaire, coordonnateur, administrateur | formation figée ; dates : limites ci-dessus |
 | `GET /training-sessions?from=&to=&domain_id=&status=` | tous sauf formateur | `from` et `to` : les sessions qui **touchent** la période ; `status` répétable, statut déduit |
 | `GET /training-sessions/{id}`, `GET /trainings/{id}/sessions`, `GET /training-requests/{id}/sessions` | tous sauf formateur | |
-| `POST /training-sessions` | coordonnateur, administrateur | demande non supprimée ; formation de la demande ; lève un classement |
-| `PUT /training-sessions/{id}/dates`, `POST /training-sessions/{id}/cancel` | coordonnateur, administrateur | session terminée : administrateur ; motif obligatoire |
+| `POST /training-sessions/{id}/cancel` | coordonnateur, administrateur | motif obligatoire |
 | `POST /training-sessions/{id}/restore` | administrateur | |
 | `GET /training-sessions/{id}/slots` | tous sauf formateur | avec module et formateur actuel |
 | `POST /training-sessions/{id}/slots` | coordonnateur, chef de service, administrateur | pas de session annulée ; renvoie `warnings` |
 | `PUT /session-slots/{id}`, `DELETE /session-slots/{id}` | administrateur | |
 | `GET /me/slots` | formateur | les siens, 30 jours |
 
+`POST /training-requests/{id}/close`, `POST /training-sessions` et `PUT /training-sessions/{id}/dates` sont retirés (US-039).
+
 **Le filtre par domaine** remonte de la formation au domaine par le sous-domaine (jointure de `SubdomainModel` et `DomainModel` dans la DAL) ; la session renvoie aussi `domain_id` et `domain_name`.
 
 ## Historique
 
 - Les genres `training_requests` et `training_sessions` sont dans `bll_history._READERS` (tous sauf le formateur). Les créneaux n'ont pas de genre à eux : ils s'inscrivent sous leur session.
-- **À l'écran :** `entities/history/lib/describeEntry.ts` écrit les phrases des trois tables (« Demande classée sans suite : … », « Classement sans suite levé (session planifiée) », « Session reportée : … », « Créneau décalé au … »).
+- **À l'écran :** `entities/history/lib/describeEntry.ts` écrit les phrases des trois tables (« Demande ajustée : … », « Dates de la session changées : … », « Créneau décalé au … » ; les phrases du classement sans suite restent pour le journal d'avant US-039).
 
 ## Frontend
 
 - **Entités :**
-  - `entities/training-request` : appels (`closeTrainingRequest`), états (`STATE_LABELS`, `RequestStateBadge`), `RequestFields`, `localToday` ;
+  - `entities/training-request` : appels, états (`STATE_LABELS`, `RequestStateBadge`), `RequestFields` (avec les dates, et `isTrainingLocked`), `localToday` ;
   - `entities/training-session` :
     - sessions : appels, `formatPeriod`, `SessionList`, `SessionStatusBadge` ;
     - créneaux (`model/slot.ts`) : `formatTime`, `formatDayLong`, `slotsByDay`, `QUARTER_HOURS` ;
     - calendrier (`model/calendar.ts`) : `monthGrid` (semaines du lundi au dimanche), `shiftMonth`, `parseMonth`, `sessionsOn`, `statusesFor`, `MAX_PER_DAY` ;
-  - `entities/viewer` : `canAdjustRequest`, `canDecideRequest`, `canPlanSession`, `canArrangeHours`.
-- **Pages :** `requests`, `request-new`, `request` (avec ses sessions), `sessions` (le calendrier), `session-new`, `session` (avec `HoursSection`) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` (devenu `trainer-space` à US-020) montre les prochains créneaux.
+  - `entities/viewer` : `canAdjustRequest`, `canPlanSession` (annuler), `canArrangeHours`.
+- **Pages :** `requests`, `request-new`, `request` (les dates mènent à sa session), `sessions` (le calendrier), `session` (avec `HoursSection`) ; `session-new` est retirée (US-039) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` (devenu `trainer-space` à US-020) montre les prochains créneaux.
 - **Le calendrier** demande les sessions de **toute la grille**, jours des mois voisins compris, et garde le mois dans l'adresse (`?mois=AAAA-MM`). Sur téléphone, la grille est masquée par CSS (`md:`) au profit de la liste du mois.
 - **`shared/api.apiDelete`** sert au retrait d'un créneau.
 - **Majuscule d'un jour :** `first-letter:uppercase`, pas `capitalize` (qui écrivait « Mercredi 9 Décembre »). Elle ne s'applique qu'à un élément en bloc.

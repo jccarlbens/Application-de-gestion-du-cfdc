@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PERIOD_MAX, SERVICE_MAX, TEXT_MAX, localToday, type TrainingRequestInput } from '../model/trainingRequest'
+import { SERVICE_MAX, TEXT_MAX, localToday, type TrainingRequestInput } from '../model/trainingRequest'
 
 const inputClass =
   'mt-1 w-full rounded-md border border-brand-100 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100'
@@ -12,11 +12,14 @@ export function RequestFields({
   value,
   trainings,
   canCreateTraining,
+  isTrainingLocked = false,
   onChange,
 }: {
   value: TrainingRequestInput
   trainings: readonly TrainingOption[]
   canCreateTraining: boolean
+  /** Sa session porte sa formation : elle ne change plus (US-033, US-039). */
+  isTrainingLocked?: boolean
   onChange: (value: TrainingRequestInput) => void
 }) {
   const groups = [...new Set(trainings.map((t) => t.group))]
@@ -71,6 +74,7 @@ export function RequestFields({
         Formation demandée
         <select
           className={inputClass}
+          disabled={isTrainingLocked}
           value={value.trainingId}
           onChange={(event) => onChange({ ...value, trainingId: event.target.value })}
         >
@@ -88,7 +92,10 @@ export function RequestFields({
           ))}
         </select>
       </label>
-      {canCreateTraining && (
+      {isTrainingLocked && (
+        <p className="text-sm text-brand-900">Cette demande a sa session : sa formation ne change plus.</p>
+      )}
+      {canCreateTraining && !isTrainingLocked && (
         <p className="text-sm text-brand-900">
           Formation absente du catalogue ?{' '}
           <Link to="/formations/nouvelle" className="text-brand-700 underline">
@@ -96,16 +103,27 @@ export function RequestFields({
           </Link>
         </p>
       )}
-      <label className="block text-sm font-medium text-brand-900">
-        Période souhaitée <span className="font-normal">(facultative)</span>
-        <input
-          className={inputClass}
-          maxLength={PERIOD_MAX}
-          placeholder="par exemple : mars 2027"
-          value={value.desiredPeriod}
-          onChange={(event) => onChange({ ...value, desiredPeriod: event.target.value })}
-        />
-      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-medium text-brand-900">
+          Date de début de la formation
+          <input
+            type="date"
+            className={inputClass}
+            value={value.startsOn}
+            onChange={(event) => onChange({ ...value, startsOn: event.target.value })}
+          />
+        </label>
+        <label className="block text-sm font-medium text-brand-900">
+          Date de fin de la formation
+          <input
+            type="date"
+            className={inputClass}
+            min={value.startsOn || undefined}
+            value={value.endsOn}
+            onChange={(event) => onChange({ ...value, endsOn: event.target.value })}
+          />
+        </label>
+      </div>
       <label className="block text-sm font-medium text-brand-900">
         Commentaire <span className="font-normal">(facultatif)</span>
         <textarea

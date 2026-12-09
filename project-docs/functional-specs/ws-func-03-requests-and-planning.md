@@ -1,12 +1,12 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-09T16:35:14Z
+updated: 2026-12-09T18:45:03Z
 ---
 
 # WS-03 — Demandes et planification : comportement
 
 **Répond à :** comment une demande de formation devient-elle une session datée, avec ses horaires, et que voit chacun au calendrier ?
-**Construit par :** Epic 3 (US-014 à US-017).
+**Construit par :** Epic 3 (US-014 à US-017) ; revu par US-033 et US-039 (Epic 8).
 **Implémentation :** `technical-specs/ws-tech-03-requests-and-planning.md`. **Journal :** `ws-func-05-traceability.md`.
 
 ## Qui fait quoi
@@ -15,51 +15,49 @@ updated: 2026-12-09T16:35:14Z
 |---|---|---|---|---|---|---|
 | Voir les demandes, les sessions, leurs horaires, le calendrier et leurs historiques | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Enregistrer une demande de formation | ✅ | ✅ | ✅ | — | ✅ | — |
-| Ajuster une demande (sa formation, seulement tant qu'aucune session vivante n'y répond) | ✅ | ✅ | — | — | ✅ | — |
-| Classer une demande sans suite, avec un motif | — | ✅ | — | — | ✅ | — |
-| Planifier une session, la reporter, l'annuler | — | ✅ | — | — | ✅ | — |
-| Reporter une session terminée, remettre une session annulée en « planifiée » | — | — | — | — | ✅ | — |
+| Ajuster une demande, ses dates comprises (pas sa formation) | ✅ | ✅ | — | — | ✅ | — |
+| Changer les dates d'une formation terminée, remettre une session annulée en « planifiée » | — | — | — | — | ✅ | — |
+| Annuler une session | — | ✅ | — | — | ✅ | — |
 | Ajouter des créneaux à une session | — | ✅ | ✅ | — | ✅ | — |
 | Modifier ou retirer un créneau | — | — | — | — | ✅ | — |
 | Voir ses prochains créneaux dans « Mes modules » | — | — | — | ✅ | — | — |
 
-**Rien ne se supprime**, sauf un créneau retiré par l'administrateur, dont l'historique de la session garde le contenu. **Deux exceptions voulues** à la règle « seul l'administrateur modifie ce qui est enregistré » (`PRD.md` §2) : **ajuster une demande**, et **reporter ou annuler une session**. Chaque changement est journalisé.
+**Rien ne s'efface** : supprimer masque une fiche (`ws-func-05-traceability.md`) ; un créneau retiré par l'administrateur disparaît de la fiche, et l'historique de la session garde son contenu. **Deux exceptions voulues** à la règle « seul l'administrateur modifie ce qui est enregistré » (`PRD.md` §2) : **ajuster une demande**, ses dates comprises, et **annuler une session**. Chaque changement est journalisé.
 
 ## Demandes de formation
 
 Attention à l'homonyme : une **demande de formation** n'est pas une demande de correction (`ws-func-05-traceability.md`).
 
-- **Elle s'enregistre dès sa réception**, « Reçue ». Champs :
+- **Elle s'enregistre dès sa réception, avec ses dates, et crée sa session** (US-039, 2026-12-09) : une demande, une session, enregistrées ensemble. Champs :
   - **service demandeur**, en texte libre (150 caractères), avec une case **interne à l'AAN / entreprise externe** : la liste des services n'a pas encore été fournie ;
   - **date de réception** : aujourd'hui par défaut, jamais dans le futur ;
   - **formation demandée**, prise dans le catalogue. Si elle n'y est pas, on la crée d'abord : le formulaire propose un lien « Nouvelle formation » ;
   - **nombre de participants prévu**, de 1 à 500 ;
-  - **période souhaitée** (facultative, 100 caractères) et **commentaire** (facultatif, 2 000).
-- **Il n'y a ni validation ni refus** (US-033, 2026-12-09) : une demande reçue se planifie directement ; une formation est ensuite faite, ou elle échoue avant son début.
-- **Son état se calcule**, il ne se saisit pas :
-  - **Reçue** : aucune session vivante, et pas classée sans suite ;
-  - **Planifiée** : au moins une session planifiée ou terminée ;
-  - **Sans suite** : classée sans suite, ou toutes ses sessions ont échoué (jusqu'à US-038 : ont été annulées).
-- **Classer sans suite** : le coordonnateur ou l'administrateur, pour une demande qui ne sera pas planifiée, avec un **motif obligatoire**. La fiche montre « Classée sans suite : nom — motif ». Refusé pour une demande planifiée (« Cette demande a des sessions planifiées : elle ne se classe pas sans suite. »), déjà classée, ou supprimée. **Planifier ensuite une session lève le classement**, au journal.
-- **Ajuster** reste possible dans tous les états, sauf **la formation**, qui ne change plus dès qu'une session vivante répond à la demande : « Cette demande a des sessions : sa formation ne change plus. »
-- **Écran « Demandes de formation »** : de la plus récente à la plus ancienne, filtrées par état (« Reçue » par défaut ; Planifiée, Sans suite, Toutes), avec la date, le service, la formation, le nombre de participants et l'état. Sur téléphone, des cartes.
-- **La fiche d'une demande** montre ses sessions et, pour le coordonnateur et l'administrateur, le bouton « Planifier une session » sur toute demande non supprimée.
-- **Les anciennes décisions** (avant US-033) ont été converties : une demande refusée est devenue « Sans suite », avec son motif, son auteur et sa date ; une demande en attente ou validée n'a plus rien d'enregistré, son état se calcule.
+  - **dates de début et de fin de la formation**, obligatoires : « Les dates de début et de fin de la formation sont obligatoires. », « La date de fin ne peut pas précéder la date de début. » ; elles remplacent la période souhaitée ;
+  - **commentaire** (facultatif, 2 000).
+- **Il n'y a ni validation ni refus** (US-033), **ni planification à part** (US-039) : la formation est ensuite faite, ou elle échoue avant son début, et la session est annulée.
+- **Son état est celui de sa session**, calculé : **Planifiée**, **Terminée** (date de fin passée), **Annulée**. « Reçue », « Sans suite » et « Classer sans suite » n'existent plus.
+- **Ajuster** reste possible dans tous les états, sauf **la formation**, qui ne change plus : « Cette demande a sa session : sa formation ne change plus. » **Changer ses dates déplace sa session**, aux limites d'un report :
+  - une session annulée ne bouge plus : « Sa session est annulée : ses dates ne changent plus. » ;
+  - une formation terminée : l'administrateur seul (« Cette formation est terminée : seul l'administrateur informatique peut changer ses dates. ») ;
+  - ses créneaux **se décalent** du même nombre de jours que le début ; si l'un d'eux tomberait après la nouvelle date de fin, le changement est refusé : « Le créneau du 07/12/2026, décalé au 14/12/2026, tomberait après la nouvelle date de fin : raccourcissez moins la formation, ou demandez à l'administrateur de retirer ce créneau. » (sans « décalé au … » quand seule la fin change).
+- **Supprimer une demande** (l'administrateur) emporte sa session, si personne n'y est inscrit (« sa session a des inscrits ») ; la restaurer ramène sa session et ses créneaux. Une session née d'une demande ne se supprime pas seule : « supprimez plutôt la demande ».
+- **Écran « Demandes de formation »** : de la plus récente à la plus ancienne, filtrées par état (« Planifiée » par défaut ; Terminée, Annulée, Toutes), avec la date, le service, la formation, le nombre de participants et l'état. Sur téléphone, des cartes.
+- **La fiche d'une demande** montre les dates de la formation, qui mènent à sa session ; « Modifier » change aussi les dates.
+- **Les données d'avant** ont été converties : avant US-033, une demande refusée devenait « Sans suite » ; à US-039, chaque demande sans session a reçu une session d'un jour, à sa date de réception, au journal (« Conversion des données (US-039) »).
 
 ## Sessions
 
 Attention à l'homonyme : une **session de formation** n'est pas une session de connexion.
 
-- **Planifier** : une formation, une date de début, une date de fin, un **libellé** facultatif (« Groupe A »), une demande d'origine facultative.
+- **Elle naît de sa demande** (US-039) : la formation et les dates de la demande ; plus de « Planifier une session », ni de libellé saisi (les libellés d'avant restent affichés).
   - **Durée indéterminée** : un jour ou trois mois ; seule la fin ne peut pas précéder le début.
   - **Dates passées permises**, pour enregistrer une formation déjà donnée.
-  - **Depuis une demande** : toute demande non supprimée, reçue ou classée sans suite (qu'elle rouvre) ; la session prend **sa formation**, sans pouvoir la changer. Une demande peut donner plusieurs sessions (par exemple 40 personnes en deux groupes) ; une session répond à une demande au plus.
-  - On planifie depuis la fiche d'une demande, depuis la fiche d'une formation, ou depuis le calendrier.
 - **Statut affiché :** « Planifiée », « Terminée » ou « Annulée ».
   - **« Terminée » se déduit** : la date de fin est passée, dans le calendrier de l'AAN. Une session qui finit aujourd'hui est encore « Planifiée ».
-- **Reporter** une session planifiée non terminée : de nouvelles dates. Ses créneaux **se décalent** du même nombre de jours que le début. Si l'un d'eux tomberait après la nouvelle date de fin, le report est refusé : « Le créneau du 07/12/2026, décalé au 14/12/2026, tomberait après la nouvelle date de fin : raccourcissez moins la session, ou demandez à l'administrateur de retirer ce créneau. » Une session terminée ne se reporte plus, sauf par l'administrateur.
+- **Ses dates se changent en modifiant sa demande** (§ Demandes de formation) ; la fiche le dit. « Reporter » n'existe plus.
 - **Annuler** avec un motif : la session reste visible, « Annulée ». Elle ne revient pas à « planifiée », sauf correction par l'administrateur (« annulation corrigée »).
-- **La fiche d'une session** : formation, libellé, dates, statut, demande d'origine, horaires, historique. Les fiches d'une formation et d'une demande listent leurs sessions.
+- **La fiche d'une session** : formation, libellé (s'il en a un), dates, statut, demande d'origine, horaires, historique. La fiche d'une formation liste ses sessions.
 
 ## Horaires : les créneaux
 
@@ -79,7 +77,6 @@ Attention à l'homonyme : une **session de formation** n'est pas une session de 
 - **Un clic sur un jour** liste toutes ses sessions sous la grille ; un clic sur une session ouvre sa fiche.
 - **Filtres :** par **domaine**, et par **statut** : par défaut « Planifiées et terminées » (les annulées masquées) ; « Toutes », « Planifiées », « Terminées », « Annulées ».
 - **Sur téléphone**, la liste des sessions du mois affiché remplace la grille, avec la même navigation et les mêmes filtres.
-- Le coordonnateur et l'administrateur y trouvent le bouton « Planifier une session ».
 - Le calendrier montre les sessions, pas les créneaux : les heures sont sur la fiche de chaque session.
 - **Une vue « Liste »** (US-028), à côté du calendrier, cherche les sessions par formation et sur une période libre : `functional-specs/ws-func-06-consultation.md` § Rechercher des sessions.
 
@@ -92,7 +89,7 @@ Attention à l'homonyme : une **session de formation** n'est pas une session de 
 
 ## Historique
 
-Chaque demande et chaque session a son historique, lisible par tous ceux qui voient la fiche. Exemples :
-- « Demande enregistrée : Service de sûreté », « Demande ajustée : … », « Demande classée sans suite : Le service a renoncé », « Classement sans suite levé (session planifiée) » ; la conversion d'US-033 : « Refus converti en classement sans suite : … », « Validation retirée : une demande reçue se planifie désormais directement » ; les entrées d'avant restent lisibles (« Demande validée », « Demande refusée (décision corrigée) : … ») ;
-- « Session planifiée du 2 au 5 décembre 2026 », « Session reportée : … », « Session annulée : Salle indisponible », « Session remise en « planifiée » (annulation corrigée) » ;
+Chaque demande et chaque session a son historique, lisible par tous ceux qui voient la fiche. Le changement des dates s'inscrit dans l'historique de la session, pas dans celui de la demande. Exemples :
+- « Demande enregistrée : Service de sûreté », « Demande ajustée : … » ; d'US-033 à US-039 : « Demande classée sans suite : … », « Classement sans suite levé (session planifiée) » ; la conversion d'US-033 : « Refus converti en classement sans suite : … », « Validation retirée : une demande reçue se planifie désormais directement » ; les entrées d'avant restent lisibles (« Demande validée », « Demande refusée (décision corrigée) : … ») ;
+- « Session planifiée du 2 au 5 décembre 2026 » (à l'enregistrement de sa demande ; par « Conversion des données (US-039) » pour une demande d'avant), « Dates de la session changées : … », « Session annulée : Salle indisponible », « Session remise en « planifiée » (annulation corrigée) » ;
 - les créneaux s'inscrivent dans l'historique de leur session : « Créneau ajouté », « Créneau décalé au … », « Créneau retiré ».

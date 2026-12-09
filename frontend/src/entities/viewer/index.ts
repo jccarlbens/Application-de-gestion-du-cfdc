@@ -4,7 +4,6 @@ export {
   ROLE_LABELS,
   canAdjustRequest,
   canArrangeHours,
-  canCloseRequest,
   canEnroll,
   canManageAccounts,
   canReadAllCorrections,

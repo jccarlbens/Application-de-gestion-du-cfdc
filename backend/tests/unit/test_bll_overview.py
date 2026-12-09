@@ -21,9 +21,6 @@ class FakeDal:
         self.calls.append(("figures", period_from, period_to, today))
         return EntOverviewFigures(0, 0, 0, 0, 0, 0, 0, 0, [])
 
-    def requests_to_plan(self):
-        return []
-
     def upcoming_sessions(self, today, until):
         self.calls.append(("upcoming", today, until))
         return []

@@ -1,4 +1,4 @@
-import { apiGet, apiPostAction, apiPostJson, apiPut } from '../../../shared/api'
+import { apiGet, apiPostAction, apiPostJson } from '../../../shared/api'
 import type { SessionStatus, TrainingSession } from '../model/trainingSession'
 
 type Dto = {
@@ -54,24 +54,6 @@ export async function fetchTrainingSessions(scope: SessionScope = {}): Promise<T
 
 export async function fetchTrainingSession(id: string): Promise<TrainingSession> {
   return toSession(await apiGet<Dto>(`/training-sessions/${encodeURIComponent(id)}`))
-}
-
-export type SessionPlan = { trainingId: string; requestId: string; label: string; startsOn: string; endsOn: string }
-
-export async function planTrainingSession(plan: SessionPlan): Promise<TrainingSession> {
-  return toSession(
-    await apiPostJson<Dto>('/training-sessions', {
-      training_id: plan.requestId ? null : plan.trainingId || null,
-      request_id: plan.requestId || null,
-      label: plan.label.trim() || null,
-      starts_on: plan.startsOn || null,
-      ends_on: plan.endsOn || null,
-    }),
-  )
-}
-
-export async function rescheduleTrainingSession(id: string, startsOn: string, endsOn: string): Promise<TrainingSession> {
-  return toSession(await apiPut<Dto>(`/training-sessions/${id}/dates`, { starts_on: startsOn || null, ends_on: endsOn || null }))
 }
 
 export async function cancelTrainingSession(id: string, reason: string): Promise<TrainingSession> {

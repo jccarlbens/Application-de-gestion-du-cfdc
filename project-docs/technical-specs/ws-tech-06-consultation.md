@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T16:35:14Z
+updated: 2026-12-09T18:45:03Z
 ---
 
 # WS-06 — Consultation : implémentation
@@ -20,7 +20,7 @@ updated: 2026-12-09T16:35:14Z
 | Couche | Fichier | Rôle |
 |---|---|---|
 | Entités | `app/entities/ent_overview.py` | `EntOverview` (période, aujourd'hui, chiffres, deux listes, `upcoming_until`), `EntOverviewFigures`, `EntDomainFigures`, `EntRequestToPlan`, `EntUpcomingSession` |
-| DAL | `app/dal/dal_overview.py` | `DalOverview.figures(from, to, today)`, `requests_to_plan()` (état `received` calculé par `request_state()`, US-033), `upcoming_sessions(today, until)` |
+| DAL | `app/dal/dal_overview.py` | `DalOverview.figures(from, to, today)`, `upcoming_sessions(today, until)` |
 | BLL | `app/bll/bll_overview.py` | `OVERVIEW_READERS` ; le mois en cours par défaut (`current_month`) ; refus d'un début après la fin ; `UPCOMING_DAYS = 30` ; aujourd'hui par `local_today` (fuseau de l'AAN) |
 | API | `app/api/v1/overview.py`, `dto/dto_overview.py` | `GET /api/v1/overview?from=AAAA-MM-JJ&to=AAAA-MM-JJ`, `require_roles(*OVERVIEW_READERS)` |
 
@@ -43,7 +43,7 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 
 ### Tests
 
-- `tests/integration/test_overview.py` : chaque règle de compte sur PostgreSQL (personnes distinctes, retirés, annulées, non terminées, bornes, fiches supprimées, domaines, interne / externe, demandes reçues et à planifier, à venir). Les données sont posées en 2031 pour ne pas croiser celles de la base de développement.
+- `tests/integration/test_overview.py` : chaque règle de compte sur PostgreSQL (personnes distinctes, retirés, annulées, non terminées, bornes, fiches supprimées, domaines, interne / externe, demandes reçues, à venir). Les données sont posées en 2031 pour ne pas croiser celles de la base de développement.
 - `tests/unit/test_bll_overview.py` : les rôles, la période par défaut, le refus, les 30 jours.
 - `tests/unit/test_route_permissions.py` : la route et ses quatre rôles.
 - Frontend : `tests/pure/overviewPeriod.test.ts`, `tests/rendered/overview.test.tsx`.
@@ -64,7 +64,7 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 ### Frontend
 
 - `entities/training-session/model/search.ts` : `SessionSearch`, `searchFromParams` / `searchToParams` (l'adresse), `searchQuery` (la requête de l'API), `searchError`, `isListView` ; `api/trainingSessions.ts` : `searchTrainingSessions(query)`.
-- `pages/sessions/ui/SessionsHeader.tsx` (le titre, « Calendrier / Liste », « Planifier une session »), `SessionSearchView.tsx` (la vue « Liste ») ; `SessionsPage` choisit la vue d'après `vue=liste`.
+- `pages/sessions/ui/SessionsHeader.tsx` (le titre, « Calendrier / Liste » ; « Planifier une session » retiré par US-039), `SessionSearchView.tsx` (la vue « Liste ») ; `SessionsPage` choisit la vue d'après `vue=liste`.
 - **Le retour depuis une session :** les liens de la liste passent `state.back` (l'adresse de la recherche) ; `pages/session` le reprend pour son lien « Sessions », seulement s'il commence par `/sessions?`.
 - Un changement de filtre remplace l'entrée d'historique (`replace`) : le retour du navigateur saute les étapes de la recherche.
 
@@ -119,7 +119,7 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 ### Le bilan
 
 - `BllExport.overview(actor, from, to)` passe par **`BllOverview.overview`** (injectable). Il a donc ses rôles, sa période par défaut (le mois en cours) et son refus d'un début après la fin.
-- Le compteur « Demandes à planifier » (`requests_to_plan`) est la longueur de la liste (`requests_to_plan_list`), comme dans `dto_overview`. Les titres des deux listes du jour portent la date d'aujourd'hui (`o.today`).
+- Le titre de la liste du jour porte la date d'aujourd'hui (`o.today`). « Demandes à planifier » (compteur, liste, section) est retiré par US-039.
 - Les deux notes de l'écran sont dans `OVERVIEW_DEFINITION` et `BY_DOMAIN_NOTE`.
 - Le fichier s'appelle `file_slug("bilan", from, "au", to)` ; le PDF est en A4 portrait.
 
@@ -169,16 +169,14 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 
 ### Backend
 
-- **Entités** (`ent_dashboard.py`) : `DASHBOARD_DAYS = 7`, `UPCOMING_MAX = 5` ; `EntDashboard(today, upcoming, activity, waiting, month, month_from, month_to)` ; `EntDashboardUpcoming(sessions, total, mine_only)` ; `EntDashboardActivity` (trois nombres) ; `EntDashboardWaiting` (quatre nombres, chacun `None` quand le rôle n'est pas concerné).
+- **Entités** (`ent_dashboard.py`) : `DASHBOARD_DAYS = 7`, `UPCOMING_MAX = 5` ; `EntDashboard(today, upcoming, activity, waiting, month, month_from, month_to)` ; `EntDashboardUpcoming(sessions, total, mine_only)` ; `EntDashboardActivity` (trois nombres) ; `EntDashboardWaiting` (trois nombres depuis US-039, chacun `None` quand le rôle n'est pas concerné).
 - **DAL** (`dal_dashboard.py`, aucune table) :
   - `upcoming_sessions(today, until, limit, session_ids)` : réutilise `_live_sessions` de `dal_overview` (non annulées, non supprimées, formation non supprimée), garde `ends_on >= today` et `starts_on <= until`, trie par `starts_on` puis titre, et rend aussi le total ;
   - `activity(since)` : demandes (`_live_requests`, `created_at`), sessions (`created_at`), inscriptions (`enrolled_at`, non retirées, participant et session non supprimés) ;
-  - `requests_to_plan()` : demandes non supprimées dont `request_state()` vaut `received` (US-033) ;
   - `my_corrections(user_id, answered_since)` : en attente, et `corrected` ou `refused` avec `decided_at >= since`.
 - **BLL** (`bll_dashboard.py`) :
   - qui voit toutes les sessions : un rôle de `CATALOGUE_READERS` ; sinon (formateur seul), les identifiants viennent de `DalParticipant.trainer_session_ids` ;
   - l'activité suit la même règle ;
-  - les demandes à planifier : `REQUEST_PLANNERS` (coordonnateur, administrateur) ;
   - les corrections en attente : `bll_correction.DECIDERS`, par `DalCorrection.count_pending` ;
   - mes corrections : `bll_correction.REQUESTERS` ;
   - pas de bloc « ce qui m'attend » quand rien ne s'applique (direction) ;

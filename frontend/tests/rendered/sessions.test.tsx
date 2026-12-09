@@ -1,7 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SessionPage } from '../../src/pages/session'
-import { NewSessionPage } from '../../src/pages/session-new'
 import { SessionsPage } from '../../src/pages/sessions'
 import { json, me, renderApp } from './renderApp'
 
@@ -54,7 +53,6 @@ describe('SessionsPage, le calendrier (US-017)', () => {
     expect(within(grid).getAllByRole('link', { name: 'Conduite sur la rampe' })).toHaveLength(5)
     expect(within(grid).getAllByRole('link', { name: 'Conduite sur la rampe' })[0]).toHaveAttribute('href', '/sessions/s-2')
     expect(grid.querySelector('[aria-current="date"]')).toHaveTextContent('3')
-    expect(screen.queryByRole('link', { name: 'Planifier une session' })).not.toBeInTheDocument()
     const urls = calls(fetchMock).map(([url]) => url)
     expect(urls).toContain(`/api/v1${DECEMBER}&status=planned&status=finished`)
   })
@@ -64,7 +62,8 @@ describe('SessionsPage, le calendrier (US-017)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'vendredi 4 décembre 2026' }))
     const day = screen.getByRole('region', { name: 'vendredi 4 décembre 2026' })
     expect(within(day).getByText('Groupe A')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Planifier une session' })).toBeInTheDocument()
+    // Une session naît de sa demande (US-039) : plus de « Planifier une session ».
+    expect(screen.queryByRole('link', { name: 'Planifier une session' })).not.toBeInTheDocument()
   })
 
   it('n’affiche que 3 sessions par jour, puis « +N autres »', async () => {
@@ -97,31 +96,6 @@ describe('SessionsPage, le calendrier (US-017)', () => {
   })
 })
 
-describe('NewSessionPage', () => {
-  it('planifie depuis une demande : la formation est celle de la demande', async () => {
-    const fetchMock = renderApp(<NewSessionPage />, {
-      at: '/sessions/nouvelle?demande=r-1', path: '/sessions/nouvelle',
-      responses: {
-        '/auth/me': () => json(me(['coordinator'])),
-        '/training-requests/r-1': () => json({
-          id: 'r-1', requesting_service: 'Service de sûreté', is_external: false, received_on: '2026-11-20', training_id: 't-1',
-          training_title: 'Conduite sur la rampe', expected_participants: 40, desired_period: null, comment: null, state: 'received',
-          closed_by_name: null, closed_at: null, close_reason: null, recorded_by_name: 'X',
-        }),
-        '/training-sessions': () => json({ detail: 'La date de fin ne peut pas précéder la date de début.' }, 422),
-      },
-    })
-    expect(await screen.findByText('Service de sûreté')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Formation')).not.toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('Date de début'), '2026-12-05')
-    await userEvent.type(screen.getByLabelText('Date de fin'), '2026-12-02')
-    await userEvent.click(screen.getByRole('button', { name: 'Planifier la session' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('précéder')
-    const body = JSON.parse(String(calls(fetchMock).find(([url, init]) => url.endsWith('/training-sessions') && init?.method === 'POST')?.[1]?.body))
-    expect(body).toEqual({ training_id: null, request_id: 'r-1', label: null, starts_on: '2026-12-05', ends_on: '2026-12-02' })
-  })
-})
-
 describe('SessionPage', () => {
   function page(roles: string[], overrides: Record<string, unknown> = {}) {
     return renderApp(<SessionPage />, {
@@ -141,16 +115,11 @@ describe('SessionPage', () => {
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
   })
 
-  it('laisse le coordonnateur reporter et annuler une session planifiée', async () => {
+  it('laisse le coordonnateur annuler une session ; ses dates se changent par sa demande (US-039)', async () => {
     page(['coordinator'])
-    expect(await screen.findByRole('button', { name: 'Reporter' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Annuler la session' })).toBeInTheDocument()
-  })
-
-  it('ne laisse pas le coordonnateur reporter une session terminée', async () => {
-    page(['coordinator'], { status: 'finished' })
-    await screen.findByRole('button', { name: 'Annuler la session' })
+    expect(await screen.findByRole('button', { name: 'Annuler la session' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
+    expect(screen.getByText('Ses dates se changent en modifiant sa demande de formation.')).toBeInTheDocument()
   })
 
   it("propose à l'administrateur de remettre une session annulée en « planifiée »", async () => {
@@ -158,19 +127,5 @@ describe('SessionPage', () => {
     expect(await screen.findByText('Formateur absent')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remettre en « planifiée »' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
-  })
-})
-
-describe('SessionPage, administrateur', () => {
-  it('lui laisse reporter une session terminée', async () => {
-    renderApp(<SessionPage />, {
-      at: '/sessions/s-1', path: '/sessions/:id',
-      responses: {
-        '/auth/me': () => json(me(['it_admin'])),
-        '/training-sessions/s-1': () => json(session({ status: 'finished' })),
-        '/history/training_sessions/s-1': () => json([]),
-      },
-    })
-    expect(await screen.findByRole('button', { name: 'Reporter' })).toBeInTheDocument()
   })
 })

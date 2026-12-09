@@ -1,5 +1,8 @@
 """Les demandes de formation (US-014), journalisées. Le nom `training_requests`
-évite l'homonyme avec les demandes de correction (Epic 5)."""
+évite l'homonyme avec les demandes de correction (Epic 5).
+
+Depuis US-039, enregistrer une demande crée sa session, et ajuster ses dates
+déplace sa session, dans la même transaction."""
 
 import uuid
 from datetime import date, datetime
@@ -11,11 +14,11 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
-    case,
     func,
     select,
+    true,
 )
-from sqlalchemy.orm import Mapped, Session, aliased, mapped_column, sessionmaker
+from sqlalchemy.orm import Mapped, Session, mapped_column, sessionmaker
 
 from app.core.exceptions import RecordNotFoundError
 from app.dal.dal_audit import AuditPolicy
@@ -25,7 +28,6 @@ from app.dal.database import Base, SessionLocal, SoftDeleted
 from app.entities.ent_training_request import (
     EntTrainingRequest,
     EntTrainingRequestInput,
-    RequestState,
 )
 from app.entities.ent_training_session import SessionStatus
 
@@ -41,61 +43,39 @@ class TrainingRequestModel(SoftDeleted, Base):
     received_on: Mapped[date] = mapped_column(Date, index=True)
     training_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trainings.id"), index=True)
     expected_participants: Mapped[int] = mapped_column(Integer)
-    desired_period: Mapped[str | None] = mapped_column(String(100))
     comment: Mapped[str | None] = mapped_column(String(2000))
-    # Classée sans suite (US-033, décision 3) ; l'état lui-même se calcule.
-    closed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
-    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    close_reason: Mapped[str | None] = mapped_column(String(2000))
     recorded_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
 
 
-_CLOSER = aliased(UserModel)
-_RECORDER = aliased(UserModel)
+def _main_session():
+    """Sa session (US-039) : la première créée, non supprimée. Import tardif :
+    le module des sessions importe déjà celui-ci."""
+    from app.dal.dal_training_session import TrainingSessionModel as S
 
-
-def request_state():
-    """L'état d'une demande, en SQL (US-033, décision 2) : planifiée dès
-    qu'une session non supprimée n'a pas échoué ; sinon sans suite si elle est
-    classée ou si toutes ses sessions ont échoué ; sinon reçue. Jusqu'à US-038,
-    une session échouée est une session « annulée »."""
-    # Import tardif : le module des sessions importe déjà celui-ci.
-    from app.dal.dal_training_session import TrainingSessionModel
-
-    sessions = select(func.count(TrainingSessionModel.id)).where(
-        TrainingSessionModel.request_id == TrainingRequestModel.id, TrainingSessionModel.deleted_at.is_(None)
+    return (
+        select(S.id.label("session_id"), S.starts_on, S.ends_on, S.status)
+        .where(S.request_id == TrainingRequestModel.id, S.deleted_at.is_(None))
+        .order_by(S.created_at)
+        .limit(1)
+        .lateral("main_session")
     )
-    live = sessions.where(TrainingSessionModel.status != SessionStatus.CANCELLED.value).scalar_subquery()
-    return case(
-        (live > 0, RequestState.PLANNED.value),
-        (TrainingRequestModel.closed_at.is_not(None), RequestState.CLOSED.value),
-        (sessions.scalar_subquery() > 0, RequestState.CLOSED.value),
-        else_=RequestState.RECEIVED.value,
-    )
-
-
-def _name(user):
-    return (user.first_name + " " + user.last_name + " (" + user.badge + ")")
 
 
 def _select():
+    recorder = (UserModel.first_name + " " + UserModel.last_name + " (" + UserModel.badge + ")").label("recorder")
+    main = _main_session()
     return (
-        select(
-            TrainingRequestModel,
-            TrainingModel.title,
-            _name(_CLOSER).label("closer"),
-            _name(_RECORDER).label("recorder"),
-            request_state().label("state"),
-        )
+        select(TrainingRequestModel, TrainingModel.title, recorder, main.c.session_id, main.c.starts_on, main.c.ends_on, main.c.status)
         .join(TrainingModel, TrainingModel.id == TrainingRequestModel.training_id)
-        .join(_RECORDER, _RECORDER.id == TrainingRequestModel.recorded_by)
-        .outerjoin(_CLOSER, _CLOSER.id == TrainingRequestModel.closed_by)
+        .join(UserModel, UserModel.id == TrainingRequestModel.recorded_by)
+        .outerjoin(main, true())
     )
 
 
 def _entity(
-    model: TrainingRequestModel, training_title: str, closer: str | None, recorder: str, state: str
+    model: TrainingRequestModel, training_title: str, recorder: str,
+    session_id: uuid.UUID | None, starts_on: date | None, ends_on: date | None, status: str | None,
 ) -> EntTrainingRequest:
     return EntTrainingRequest(
         id=model.id,
@@ -105,14 +85,13 @@ def _entity(
         training_id=model.training_id,
         training_title=training_title,
         expected_participants=model.expected_participants,
-        desired_period=model.desired_period,
         comment=model.comment,
-        state=RequestState(state),
-        closed_by_name=closer,
-        closed_at=model.closed_at,
-        close_reason=model.close_reason,
         recorded_by_name=recorder,
         created_at=model.created_at,
+        session_id=session_id,
+        starts_on=starts_on,
+        ends_on=ends_on,
+        session_status=status,
         deleted_at=model.deleted_at,
         deletion_reason=model.deletion_reason,
     )
@@ -122,16 +101,15 @@ class DalTrainingRequest:
     def __init__(self, session_factory: sessionmaker[Session] = SessionLocal) -> None:
         self._sessions = session_factory
 
-    def list(self, state: RequestState | None = None) -> list[EntTrainingRequest]:
-        """De la plus récente à la plus ancienne (US-014, décision 5)."""
+    def list(self) -> list[EntTrainingRequest]:
+        """De la plus récente à la plus ancienne (US-014, décision 5). La BLL
+        filtre par état : « terminée » dépend du jour."""
         with self._sessions() as session:
             query = (
                 _select()
                 .where(TrainingRequestModel.deleted_at.is_(None))
                 .order_by(TrainingRequestModel.received_on.desc(), TrainingRequestModel.created_at.desc())
             )
-            if state is not None:
-                query = query.where(request_state() == state.value)
             return [_entity(*row) for row in session.execute(query)]
 
     def get(self, request_id: uuid.UUID) -> EntTrainingRequest:
@@ -141,37 +119,41 @@ class DalTrainingRequest:
                 raise RecordNotFoundError("Cette demande de formation n'existe pas.")
             return _entity(*row)
 
-    def create(self, data: EntTrainingRequestInput, recorded_by: uuid.UUID) -> EntTrainingRequest:
+    def create(
+        self, data: EntTrainingRequestInput, starts_on: date, ends_on: date, recorded_by: uuid.UUID
+    ) -> EntTrainingRequest:
+        """La demande et sa session, dans une seule transaction (US-039)."""
+        from app.dal.dal_training_session import TrainingSessionModel
+
         with self._sessions() as session:
             model = TrainingRequestModel(**data.__dict__, recorded_by=recorded_by)
             session.add(model)
+            session.flush()
+            session.add(TrainingSessionModel(
+                training_id=model.training_id, request_id=model.id, starts_on=starts_on, ends_on=ends_on,
+                planned_by=recorded_by, status=SessionStatus.PLANNED.value,
+            ))
             session.commit()
             request_id = model.id
         return self.get(request_id)
 
-    def update(self, request_id: uuid.UUID, data: EntTrainingRequestInput) -> EntTrainingRequest:
-        """Une modification ordinaire, champ par champ, que le journal voit."""
+    def update(
+        self, request_id: uuid.UUID, data: EntTrainingRequestInput,
+        session_id: uuid.UUID | None = None, dates: tuple[date, date] | None = None,
+    ) -> EntTrainingRequest:
+        """Une modification ordinaire, champ par champ, que le journal voit ; avec
+        `dates`, sa session se déplace dans la même transaction (US-039)."""
+        from app.dal.dal_training_session import move_session
+
         with self._sessions() as session:
             model = self._model(session, request_id)
             for key, value in data.__dict__.items():
                 setattr(model, key, value)
+            session.flush()
+            if session_id is not None and dates is not None:
+                move_session(session, session_id, *dates)
             session.commit()
         return self.get(request_id)
-
-    def close(self, request_id: uuid.UUID, closed_by: uuid.UUID, reason: str, now: datetime) -> EntTrainingRequest:
-        """Classer sans suite (US-033, décision 3)."""
-        with self._sessions() as session:
-            model = self._model(session, request_id)
-            model.closed_by, model.closed_at, model.close_reason = closed_by, now, reason
-            session.commit()
-        return self.get(request_id)
-
-    def reopen(self, request_id: uuid.UUID) -> None:
-        """Effacer le classement : une session vient d'être planifiée."""
-        with self._sessions() as session:
-            model = self._model(session, request_id)
-            model.closed_by = model.closed_at = model.close_reason = None
-            session.commit()
 
     @staticmethod
     def _model(session: Session, request_id: uuid.UUID) -> TrainingRequestModel:

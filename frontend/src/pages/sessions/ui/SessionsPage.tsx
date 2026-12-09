@@ -21,7 +21,7 @@ import {
   type StatusFilter,
   type TrainingSession,
 } from '../../../entities/training-session'
-import { canSeeCatalogue, type Viewer } from '../../../entities/viewer'
+import { canSeeCatalogue } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
@@ -91,7 +91,7 @@ function DayCell({
 
 /** « Sessions et calendrier » (US-017) : une grille par mois ; sur téléphone,
  *  la liste des sessions du mois. */
-function Calendar({ viewer }: { viewer: Viewer }) {
+function Calendar() {
   const today = localToday()
   const [params, setParams] = useSearchParams()
   const month = parseMonth(params.get('mois'), monthOf(today))
@@ -121,7 +121,7 @@ function Calendar({ viewer }: { viewer: Viewer }) {
 
   return (
     <>
-      <SessionsHeader viewer={viewer} view="calendar" />
+      <SessionsHeader view="calendar" />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => goTo(shiftMonth(month, -1))} className="rounded-md border border-brand-100 px-3 py-1.5 text-sm text-brand-900 hover:border-brand-600">
@@ -228,9 +228,9 @@ function Calendar({ viewer }: { viewer: Viewer }) {
 }
 
 /** Le calendrier, ou la liste de recherche (US-028) si l'adresse dit `vue=liste`. */
-function SessionsView({ viewer }: { viewer: Viewer }) {
+function SessionsView() {
   const [params] = useSearchParams()
-  return isListView(params) ? <SessionSearchView viewer={viewer} /> : <Calendar viewer={viewer} />
+  return isListView(params) ? <SessionSearchView /> : <Calendar />
 }
 
 export function SessionsPage() {
@@ -239,7 +239,7 @@ export function SessionsPage() {
       {(viewer) =>
         canSeeCatalogue(viewer.roles) ? (
           <div className="max-w-5xl">
-            <SessionsView viewer={viewer} />
+            <SessionsView />
           </div>
         ) : (
           <AccessDenied />
