@@ -7,6 +7,7 @@ from datetime import date, time
 import pytest
 from fastapi.testclient import TestClient
 
+from app.api.v1 import participants as participants_routes
 from app.api.v1.participants import get_bll_participant
 from app.api.v1.security import get_current_actor
 from app.bll.bll_participant import BllParticipant
@@ -21,7 +22,11 @@ ENROLLMENT, SLOT = uuid.uuid4(), uuid.uuid4()
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    # La route date le statut des sessions avec le jour réel : on le fige au
+    # TODAY des tests, sinon la session « planifiée » devient « terminée »
+    # passé sa date de fin.
+    monkeypatch.setattr(participants_routes, "local_today", lambda: TODAY)
     planned = _session()
     bll = BllParticipant(FakeParticipants(), FakeSessions(planned), today=lambda: TODAY, clock=lambda: NOW)
     person = bll.enroll(actor(Role.IT_ADMIN), planned.id, participant=PERSON).participant
