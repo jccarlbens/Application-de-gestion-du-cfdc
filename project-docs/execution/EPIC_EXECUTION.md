@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-03T20:40:54Z
+updated: 2026-12-09T13:52:11Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -184,9 +184,16 @@ La vue d'ensemble de l'unité, la recherche (par formation et par période ; un 
 **Dossier :** `epic-008-v1-adjustments/`
 **Workstreams :** WS-01 à WS-06, selon l'ajustement
 **Milestone GitHub :** « Epic 8 — Ajustements de la V1 »
-**Statut :** ⏳ Pas démarré — créé le 2026-12-03, à la clôture de l'Epic 6
+**Statut :** 🔄 En cours — créé le 2026-12-03, à la clôture de l'Epic 6 ; US-031 à US-037 créées le 2026-12-09, construites dans cet ordre (US-036 après US-035)
 
 Les ajustements que l'équipe demande après avoir utilisé l'application (`PLAN.md`). Chacun est une user story, créée puis affinée avant construction ; son comportement va dans la paire de spécifications du Workstream qu'il touche.
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
+| US-031 | Écrire le message d'accueil | 🔲 À faire | [US-031.md](epic-008-v1-adjustments/US-031.md) |
+| US-032 | Voir le tableau de bord de l'accueil | 🔲 À faire | [US-032.md](epic-008-v1-adjustments/US-032.md) |
+| US-033 | Planifier une session sur une demande en attente | 🔲 À faire | [US-033.md](epic-008-v1-adjustments/US-033.md) |
+| US-034 | Déposer les documents de ses modules | 🔲 À faire | [US-034.md](epic-008-v1-adjustments/US-034.md) |
+| US-035 | Organiser l'horaire d'une session en glissant les modules | 🔲 À faire | [US-035.md](epic-008-v1-adjustments/US-035.md) |
+| US-036 | Préparer l'horaire type d'une formation | 🔲 À faire | [US-036.md](epic-008-v1-adjustments/US-036.md) |
+| US-037 | Réunir les demandes et la planification dans un menu | 🔲 À faire | [US-037.md](epic-008-v1-adjustments/US-037.md) |
