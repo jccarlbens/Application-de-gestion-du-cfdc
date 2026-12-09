@@ -121,14 +121,26 @@ const REQUEST_FIELDS: Record<string, string> = {
   desired_period: 'période souhaitée',
   comment: 'commentaire',
 }
+// Les champs de l'ancienne décision (avant US-033) et ceux du classement sans suite.
 const DECISION_FIELDS = new Set(['status', 'decided_by', 'decided_at', 'decision_reason'])
+const CLOSE_FIELDS = new Set(['closed_by', 'closed_at', 'close_reason'])
 
-/** Une demande de formation (US-014) : enregistrée, ajustée, validée ou refusée. */
+/** La conversion d'US-033 : l'ancienne décision disparaît ; un refus devient un classement sans suite. */
+function describeConversion(entry: HistoryEntry): EntryDescription {
+  if (entry.after?.closed_at) {
+    return { text: `Refus converti en classement sans suite : ${String(entry.after.close_reason ?? '')}`, needsDetails: false }
+  }
+  return { text: 'Validation retirée : une demande reçue se planifie désormais directement', needsDetails: false }
+}
+
+/** Une demande de formation (US-014) : enregistrée, ajustée, classée sans suite (US-033),
+ *  et, dans le journal d'avant US-033, validée ou refusée. */
 function describeRequest(entry: HistoryEntry): EntryDescription | null {
   if (entry.action === 'create') {
     return { text: `Demande enregistrée : ${String(entry.after?.requesting_service ?? '')}`, needsDetails: false }
   }
   if (entry.action !== 'update') return null
+  if (entry.before && 'status' in entry.before && entry.after && !('status' in entry.after)) return describeConversion(entry)
   const keys = changedKeys(entry)
   const parts: string[] = []
   if (keys.includes('status')) {
@@ -138,7 +150,14 @@ function describeRequest(entry: HistoryEntry): EntryDescription | null {
   } else if (keys.includes('decision_reason')) {
     parts.push('Motif de la décision modifié')
   }
-  const adjusted = keys.filter((k) => !DECISION_FIELDS.has(k)).map((k) => REQUEST_FIELDS[k] ?? k)
+  if (keys.includes('closed_at')) {
+    parts.push(
+      entry.after?.closed_at
+        ? `Demande classée sans suite : ${String(entry.after.close_reason ?? '')}`
+        : 'Classement sans suite levé (session planifiée)',
+    )
+  }
+  const adjusted = keys.filter((k) => !DECISION_FIELDS.has(k) && !CLOSE_FIELDS.has(k)).map((k) => REQUEST_FIELDS[k] ?? k)
   if (adjusted.length) parts.push(`Demande ajustée : ${adjusted.join(', ')}`)
   return parts.length ? { text: parts.join(' ; '), needsDetails: adjusted.length > 0 } : null
 }

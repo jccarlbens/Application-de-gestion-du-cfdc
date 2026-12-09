@@ -1,4 +1,5 @@
-"""Les règles des demandes de formation (US-014)."""
+"""Les règles des demandes de formation (US-014), sans validation ni refus
+depuis US-033 : l'état se calcule, une demande se classe sans suite."""
 
 import uuid
 from dataclasses import replace
@@ -11,7 +12,7 @@ from app.api.v1.security import get_current_actor
 from app.api.v1.training_requests import get_bll_training_request
 from app.bll.bll_training_request import BllTrainingRequest
 from app.core.exceptions import ForbiddenError, InvalidInputError, RecordNotFoundError
-from app.entities.ent_training_request import EntTrainingRequest, RequestStatus
+from app.entities.ent_training_request import EntTrainingRequest, RequestState
 from app.entities.ent_user import Role
 from app.main import app
 from tests.unit.fakes import actor
@@ -21,17 +22,20 @@ NOW = datetime(2026, 11, 24, 15, 0, tzinfo=UTC)
 TRAINING = uuid.uuid4()
 
 
+OTHER_TRAINING = uuid.uuid4()
+
+
 class FakeTrainings:
     def training_exists(self, training_id) -> bool:
-        return training_id == TRAINING
+        return training_id in (TRAINING, OTHER_TRAINING)
 
 
 class FakeDal:
     def __init__(self) -> None:
         self.rows: dict[uuid.UUID, EntTrainingRequest] = {}
 
-    def list(self, status=None):
-        rows = [r for r in self.rows.values() if status is None or r.status is status]
+    def list(self, state=None):
+        rows = [r for r in self.rows.values() if state is None or r.state is state]
         return sorted(rows, key=lambda r: r.received_on, reverse=True)
 
     def get(self, request_id):
@@ -41,8 +45,8 @@ class FakeDal:
 
     def create(self, data, recorded_by):
         row = EntTrainingRequest(
-            id=uuid.uuid4(), training_title="Rampe", status=RequestStatus.PENDING, decided_by_name=None,
-            decided_at=None, decision_reason=None, recorded_by_name="X", created_at=NOW, **data.__dict__,
+            id=uuid.uuid4(), training_title="Rampe", state=RequestState.RECEIVED, closed_by_name=None,
+            closed_at=None, close_reason=None, recorded_by_name="X", created_at=NOW, **data.__dict__,
         )
         self.rows[row.id] = row
         return row
@@ -51,11 +55,15 @@ class FakeDal:
         self.rows[request_id] = replace(self.rows[request_id], **data.__dict__)
         return self.rows[request_id]
 
-    def decide(self, request_id, status, decided_by, reason, now):
+    def close(self, request_id, closed_by, reason, now):
         self.rows[request_id] = replace(
-            self.rows[request_id], status=status, decided_by_name=str(decided_by), decided_at=now, decision_reason=reason
+            self.rows[request_id], state=RequestState.CLOSED, closed_by_name=str(closed_by), closed_at=now, close_reason=reason
         )
         return self.rows[request_id]
+
+    def plan(self, request_id):
+        """Comme si une session venait d'être planifiée (l'état se calcule en base)."""
+        self.rows[request_id] = replace(self.rows[request_id], state=RequestState.PLANNED)
 
 
 @pytest.fixture
@@ -72,9 +80,9 @@ def _data(**overrides):
 
 
 @pytest.mark.parametrize("role", [Role.SECRETARY, Role.COORDINATOR, Role.SERVICE_HEAD, Role.IT_ADMIN])
-def test_these_roles_record_a_pending_request(bll, role) -> None:
+def test_these_roles_record_a_received_request(bll, role) -> None:
     request = bll.create(actor(role), _data())
-    assert request.status is RequestStatus.PENDING
+    assert request.state is RequestState.RECEIVED
     assert (request.requesting_service, request.desired_period, request.comment) == ("Service de sûreté", "mars 2027", None)
 
 
@@ -110,48 +118,54 @@ def test_input_is_checked_in_french(bll, overrides, message) -> None:
 
 
 @pytest.mark.parametrize("role", [Role.COORDINATOR, Role.IT_ADMIN])
-def test_coordinator_and_admin_approve_or_refuse(bll, role) -> None:
-    one = bll.create(actor(Role.SECRETARY), _data())
-    two = bll.create(actor(Role.SECRETARY), _data())
-    assert bll.decide(actor(role), one.id, "approved", None).status is RequestStatus.APPROVED
-    refused = bll.decide(actor(role), two.id, "refused", " Pas de formateur disponible ")
-    assert (refused.status, refused.decision_reason, refused.decided_at) == (RequestStatus.REFUSED, "Pas de formateur disponible", NOW)
-
-
-@pytest.mark.parametrize("role", [Role.SECRETARY, Role.SERVICE_HEAD, Role.DIRECTION])
-def test_others_do_not_decide(bll, role) -> None:
+def test_coordinator_and_admin_close_a_request_with_a_reason(bll, role) -> None:
     request = bll.create(actor(Role.SECRETARY), _data())
-    with pytest.raises(ForbiddenError, match="décident"):
-        bll.decide(actor(role), request.id, "approved", None)
+    closed = bll.close(actor(role), request.id, " Budget du service non approuvé ")
+    assert (closed.state, closed.close_reason, closed.closed_at) == (RequestState.CLOSED, "Budget du service non approuvé", NOW)
 
 
-def test_a_refusal_needs_a_reason_and_pending_is_not_a_decision(bll) -> None:
+@pytest.mark.parametrize("role", [Role.SECRETARY, Role.SERVICE_HEAD, Role.DIRECTION, Role.TRAINER])
+def test_others_do_not_close(bll, role) -> None:
+    request = bll.create(actor(Role.SECRETARY), _data())
+    with pytest.raises(ForbiddenError, match="classent"):
+        bll.close(actor(role), request.id, "Motif")
+
+
+def test_closing_needs_a_reason_and_no_live_session(bll) -> None:
     request = bll.create(actor(Role.SECRETARY), _data())
     with pytest.raises(InvalidInputError, match="motif"):
-        bll.decide(actor(Role.COORDINATOR), request.id, "refused", "  ")
-    with pytest.raises(InvalidInputError, match="en attente"):
-        bll.decide(actor(Role.COORDINATOR), request.id, "pending", None)
-    with pytest.raises(InvalidInputError):
-        bll.decide(actor(Role.COORDINATOR), request.id, "peut-être", None)
+        bll.close(actor(Role.COORDINATOR), request.id, "  ")
+    with pytest.raises(InvalidInputError, match="2000"):
+        bll.close(actor(Role.COORDINATOR), request.id, "m" * 2001)
+    bll.close(actor(Role.COORDINATOR), request.id, "Abandonnée")
+    with pytest.raises(InvalidInputError, match="déjà classée"):
+        bll.close(actor(Role.COORDINATOR), request.id, "Encore")
+    planned = bll.create(actor(Role.SECRETARY), _data())
+    bll._dal.plan(planned.id)
+    with pytest.raises(InvalidInputError, match="sessions planifiées"):
+        bll.close(actor(Role.COORDINATOR), planned.id, "Abandonnée")
 
 
-def test_a_decision_is_final_except_for_the_admin(bll) -> None:
+def test_a_deleted_request_is_not_closed(bll) -> None:
     request = bll.create(actor(Role.SECRETARY), _data())
-    bll.decide(actor(Role.COORDINATOR), request.id, "approved", None)
-    with pytest.raises(ForbiddenError, match="seul l'administrateur"):
-        bll.decide(actor(Role.COORDINATOR), request.id, "refused", "Erreur")
-    corrected = bll.decide(actor(Role.IT_ADMIN), request.id, "refused", "Demande en double")
-    assert corrected.status is RequestStatus.REFUSED
-    with pytest.raises(InvalidInputError, match="en attente"):
-        bll.decide(actor(Role.IT_ADMIN), request.id, "pending", None)
+    bll._dal.rows[request.id] = replace(bll._dal.rows[request.id], deleted_at=NOW)
+    with pytest.raises(InvalidInputError, match="supprimée"):
+        bll.close(actor(Role.IT_ADMIN), request.id, "Motif")
 
 
 @pytest.mark.parametrize("role", [Role.SECRETARY, Role.COORDINATOR, Role.IT_ADMIN])
-def test_these_roles_adjust_even_after_the_decision_without_touching_the_status(bll, role) -> None:
+def test_these_roles_adjust_a_planned_request_but_not_its_training(bll, role) -> None:
     request = bll.create(actor(Role.SECRETARY), _data())
-    bll.decide(actor(Role.COORDINATOR), request.id, "approved", None)
+    bll._dal.plan(request.id)
     adjusted = bll.adjust(actor(role), request.id, _data(expected_participants=40))
-    assert (adjusted.expected_participants, adjusted.status) == (40, RequestStatus.APPROVED)
+    assert (adjusted.expected_participants, adjusted.state) == (40, RequestState.PLANNED)
+    with pytest.raises(InvalidInputError, match="sa formation ne change plus"):
+        bll.adjust(actor(role), request.id, _data(training_id=OTHER_TRAINING))
+
+
+def test_the_training_of_a_received_request_still_changes(bll) -> None:
+    request = bll.create(actor(Role.SECRETARY), _data())
+    assert bll.adjust(actor(Role.SECRETARY), request.id, _data(training_id=OTHER_TRAINING)).training_id == OTHER_TRAINING
 
 
 @pytest.mark.parametrize("role", [Role.SERVICE_HEAD, Role.DIRECTION, Role.TRAINER])
@@ -161,11 +175,12 @@ def test_others_do_not_adjust(bll, role) -> None:
         bll.adjust(actor(role), request.id, _data())
 
 
-def test_listing_filters_by_status_and_trainers_do_not_see(bll) -> None:
+def test_listing_filters_by_state_and_trainers_do_not_see(bll) -> None:
     pending = bll.create(actor(Role.SECRETARY), _data())
     other = bll.create(actor(Role.SECRETARY), _data(received_on=date(2026, 11, 22)))
-    bll.decide(actor(Role.COORDINATOR), other.id, "approved", None)
-    assert [r.id for r in bll.list(actor(Role.DIRECTION), "pending")] == [pending.id]
+    bll.close(actor(Role.COORDINATOR), other.id, "Abandonnée")
+    assert [r.id for r in bll.list(actor(Role.DIRECTION), "received")] == [pending.id]
+    assert [r.id for r in bll.list(actor(Role.DIRECTION), "closed")] == [other.id]
     assert [r.id for r in bll.list(actor(Role.DIRECTION))] == [other.id, pending.id]
     with pytest.raises(InvalidInputError):
         bll.list(actor(Role.DIRECTION), "inconnu")
@@ -181,10 +196,12 @@ def test_routes_answer_in_french() -> None:
         client = TestClient(app)
         body = {"requesting_service": "Sûreté", "training_id": str(TRAINING), "expected_participants": 12, "received_on": "2026-11-20"}
         created = client.post("/api/v1/training-requests", json=body)
-        assert created.status_code == 201 and created.json()["status"] == "pending"
+        assert created.status_code == 201 and created.json()["state"] == "received"
         bad = client.post("/api/v1/training-requests", json={**body, "expected_participants": 0})
         assert bad.status_code == 422 and "de 1 à 500" in bad.json()["detail"]
-        decision = client.post(f"/api/v1/training-requests/{created.json()['id']}/decision", json={"status": "approved"})
-        assert decision.status_code == 403
+        closing = client.post(f"/api/v1/training-requests/{created.json()['id']}/close", json={"reason": "Abandonnée"})
+        assert closing.status_code == 403
+        gone = client.post(f"/api/v1/training-requests/{created.json()['id']}/decision", json={"status": "approved"})
+        assert gone.status_code in (404, 405)
     finally:
         app.dependency_overrides.clear()

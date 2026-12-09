@@ -1,7 +1,7 @@
 import { apiGet } from '../../../shared/api'
 
 type DomainDto = { domain_id: string; domain_name: string; sessions_held: number; people_trained: number; enrollments: number }
-type PendingDto = {
+type RequestToPlanDto = {
   id: string; requesting_service: string; is_external: boolean; received_on: string; training_title: string; expected_participants: number
 }
 type UpcomingDto = {
@@ -19,15 +19,15 @@ type OverviewDto = {
   requests_received: number
   requests_received_internal: number
   requests_received_external: number
-  requests_pending: number
+  requests_to_plan: number
   by_domain: DomainDto[]
-  pending_requests: PendingDto[]
+  requests_to_plan_list: RequestToPlanDto[]
   upcoming_sessions: UpcomingDto[]
   upcoming_until: string
 }
 
 export type DomainFigures = { domainId: string; domainName: string; sessionsHeld: number; peopleTrained: number; enrollments: number }
-export type PendingRequest = {
+export type RequestToPlan = {
   id: string; requestingService: string; isExternal: boolean; receivedOn: string; trainingTitle: string; expectedParticipants: number
 }
 export type UpcomingSession = {
@@ -45,9 +45,9 @@ export type Overview = {
   requestsReceived: number
   requestsReceivedInternal: number
   requestsReceivedExternal: number
-  requestsPending: number
+  requestsToPlan: number
   byDomain: DomainFigures[]
-  pendingRequests: PendingRequest[]
+  requestsToPlanList: RequestToPlan[]
   upcomingSessions: UpcomingSession[]
   upcomingUntil: string
 }
@@ -65,11 +65,11 @@ export function toOverview(d: OverviewDto): Overview {
     requestsReceived: d.requests_received,
     requestsReceivedInternal: d.requests_received_internal,
     requestsReceivedExternal: d.requests_received_external,
-    requestsPending: d.requests_pending,
+    requestsToPlan: d.requests_to_plan,
     byDomain: d.by_domain.map((x) => ({
       domainId: x.domain_id, domainName: x.domain_name, sessionsHeld: x.sessions_held, peopleTrained: x.people_trained, enrollments: x.enrollments,
     })),
-    pendingRequests: d.pending_requests.map((x) => ({
+    requestsToPlanList: d.requests_to_plan_list.map((x) => ({
       id: x.id, requestingService: x.requesting_service, isExternal: x.is_external, receivedOn: x.received_on,
       trainingTitle: x.training_title, expectedParticipants: x.expected_participants,
     })),

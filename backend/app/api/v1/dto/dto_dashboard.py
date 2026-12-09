@@ -19,7 +19,7 @@ class DashboardActivityResponse(BaseModel):
 
 
 class DashboardWaitingResponse(BaseModel):
-    requests_to_decide: int | None
+    requests_to_plan: int | None
     corrections_pending: int | None
     my_corrections_pending: int | None
     my_corrections_answered: int | None

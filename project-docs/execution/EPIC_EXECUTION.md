@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-09T15:39:23Z
+updated: 2026-12-09T16:35:14Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -192,7 +192,7 @@ Les ajustements que l'équipe demande après avoir utilisé l'application (`PLAN
 |---|---|---|---|
 | US-031 | Écrire le message d'accueil | ✅ Terminé | [US-031.md](epic-008-v1-adjustments/US-031.md) |
 | US-032 | Voir le tableau de bord de l'accueil | ✅ Terminé | [US-032.md](epic-008-v1-adjustments/US-032.md) |
-| US-033 | Planifier directement une demande reçue | 🔲 À faire | [US-033.md](epic-008-v1-adjustments/US-033.md) |
+| US-033 | Planifier directement une demande reçue | 🟡 En cours | [US-033.md](epic-008-v1-adjustments/US-033.md) |
 | US-034 | Déposer les documents de ses modules | 🔲 À faire | [US-034.md](epic-008-v1-adjustments/US-034.md) |
 | US-035 | Organiser l'horaire d'une session en glissant les modules | 🔲 À faire | [US-035.md](epic-008-v1-adjustments/US-035.md) |
 | US-036 | Préparer l'horaire type d'une formation | 🔲 À faire | [US-036.md](epic-008-v1-adjustments/US-036.md) |

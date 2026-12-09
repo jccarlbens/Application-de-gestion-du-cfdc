@@ -39,7 +39,6 @@ def test_a_session_from_an_approved_request_is_moved_cancelled_and_told(session_
     requests = BllTrainingRequest(requests_dal, trainings, today=lambda: TODAY)
     request = requests.create(coordinator, {"requesting_service": "Sûreté", "is_external": False, "received_on": TODAY,
                                             "training_id": training.id, "expected_participants": 40, "desired_period": None, "comment": None})
-    requests.decide(coordinator, request.id, "approved", None)
 
     bll = BllTrainingSession(DalTrainingSession(session_factory), trainings, requests_dal, today=lambda: TODAY)
     group_a = bll.plan(coordinator, None, request.id, "Groupe A", date(2026, 12, 2), date(2026, 12, 5))

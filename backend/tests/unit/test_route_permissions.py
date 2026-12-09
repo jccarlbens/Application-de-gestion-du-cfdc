@@ -90,7 +90,7 @@ EXPECTED = {
     ("POST", "/api/v1/training-requests"): WRITERS,
     ("GET", "/api/v1/training-requests/{request_id}"): CATALOGUE,
     ("PUT", "/api/v1/training-requests/{request_id}"): {Role.SECRETARY, Role.COORDINATOR, Role.IT_ADMIN},
-    ("POST", "/api/v1/training-requests/{request_id}/decision"): {Role.COORDINATOR, Role.IT_ADMIN},
+    ("POST", "/api/v1/training-requests/{request_id}/close"): {Role.COORDINATOR, Role.IT_ADMIN},
     ("GET", "/api/v1/training-sessions"): CATALOGUE,
     ("GET", "/api/v1/trainings/{training_id}/sessions"): CATALOGUE,
     ("GET", "/api/v1/training-requests/{request_id}/sessions"): CATALOGUE,

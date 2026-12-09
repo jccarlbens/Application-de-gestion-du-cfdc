@@ -3,8 +3,9 @@
 - Planifier, reporter, annuler : coordonnateur et administrateur (PRD.md §5).
   Reporter et annuler sont l'autre exception voulue à la règle « seul
   l'administrateur modifie » (PRD.md §2).
-- Une session rattachée à une demande vise une demande **validée**, et prend
-  sa formation.
+- Une session rattachée à une demande prend sa formation ; toute demande non
+  supprimée se planifie (US-033 : plus de validation), et une demande classée
+  sans suite est rouverte.
 - Durée indéterminée : la fin ne précède pas le début ; les dates passées sont
   permises, pour enregistrer une formation déjà donnée.
 - « Terminée » se déduit : date de fin passée dans le calendrier de l'AAN.
@@ -22,11 +23,10 @@ from app.bll.bll_user import audit_actor
 from app.bll.bll_visibility import not_deleted, visible
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
+from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
-from app.dal.dal_session_slot import DalSessionSlot
 from app.dal.dal_training_session import DalTrainingSession
-from app.entities.ent_training_request import RequestStatus
 from app.entities.ent_training_session import EntTrainingSession, SessionStatus
 from app.entities.ent_user import EntActor, Role
 
@@ -96,8 +96,6 @@ class BllTrainingSession:
         self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique planifient une session.")
         if request_id is not None:
             request = not_deleted(self._requests.get(request_id), "Cette demande de formation est supprimée.")
-            if request.status is not RequestStatus.APPROVED:
-                raise InvalidInputError("Une session ne répond qu'à une demande validée.")
             # La session prend la formation de la demande (US-015, décision 1).
             if training_id is not None and training_id != request.training_id:
                 raise InvalidInputError("Une session rattachée à une demande porte la formation de cette demande.")
@@ -105,8 +103,12 @@ class BllTrainingSession:
         if training_id is None or not self._trainings.training_exists(training_id):
             raise InvalidInputError("Choisissez une formation du catalogue.")
         starts_on, ends_on = self._dates(starts_on, ends_on)
+        label = self._label(label)
         with acting_as(audit_actor(actor)):
-            return self._dal.create(training_id, request_id, self._label(label), starts_on, ends_on, actor.user_id)
+            # Planifier rouvre une demande classée sans suite (US-033, décision 3).
+            if request_id is not None and request.closed_at is not None:
+                self._requests.reopen(request_id)
+            return self._dal.create(training_id, request_id, label, starts_on, ends_on, actor.user_id)
 
     def reschedule(self, actor: EntActor, session_id: UUID, starts_on: date | None, ends_on: date | None) -> EntTrainingSession:
         self._require(actor, PLANNERS, "Seuls le coordonnateur et l'administrateur informatique reportent une session.")

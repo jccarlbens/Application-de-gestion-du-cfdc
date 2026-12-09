@@ -17,12 +17,12 @@ function overview(overrides: Record<string, unknown> = {}) {
   return {
     period_from: '2026-12-01', period_to: '2026-12-31', today: '2026-12-03',
     sessions_held: 3, people_trained: 7, people_trained_internal: 5, people_trained_external: 2, enrollments: 9,
-    requests_received: 4, requests_received_internal: 3, requests_received_external: 1, requests_pending: 1,
+    requests_received: 4, requests_received_internal: 3, requests_received_external: 1, requests_to_plan: 1,
     by_domain: [
       { domain_id: 'd-1', domain_name: 'Sûreté-Sécurité', sessions_held: 2, people_trained: 6, enrollments: 7 },
       { domain_id: 'd-2', domain_name: 'Accueil', sessions_held: 1, people_trained: 2, enrollments: 2 },
     ],
-    pending_requests: [
+    requests_to_plan_list: [
       { id: 'r-1', requesting_service: 'Service des opérations', is_external: false, received_on: '2026-11-20', training_title: 'Rampe', expected_participants: 12 },
     ],
     upcoming_sessions: [
@@ -41,7 +41,7 @@ function page(roles: string[], at = '/vue-ensemble', responses: Record<string, (
 }
 
 describe("La vue d'ensemble (US-027)", () => {
-  it('montre le mois en cours : compteurs, domaines, demandes en attente, sessions à venir', async () => {
+  it('montre le mois en cours : compteurs, domaines, demandes à planifier, sessions à venir', async () => {
     page(['direction'])
     expect(await screen.findByRole('heading', { name: 'décembre 2026' })).toBeInTheDocument()
     const figures = await screen.findByLabelText('Chiffres de la période')
@@ -50,7 +50,7 @@ describe("La vue d'ensemble (US-027)", () => {
     const domains = screen.getByRole('region', { name: 'Par domaine' })
     expect(within(domains).getByRole('row', { name: /Sûreté-Sécurité/ })).toHaveTextContent('Sûreté-Sécurité267')
     expect(within(domains).getByText(/compte dans chacun/)).toBeInTheDocument()
-    const pending = screen.getByRole('region', { name: 'Demandes en attente' })
+    const pending = screen.getByRole('region', { name: 'Demandes à planifier' })
     expect(within(pending).getByRole('link', { name: 'Rampe' })).toHaveAttribute('href', '/demandes/r-1')
     expect(pending).toHaveTextContent('Service des opérations (interne) — reçue le 20/11/2026 — 12 participants prévus')
     const upcoming = screen.getByRole('region', { name: /Sessions en cours et à venir/ })

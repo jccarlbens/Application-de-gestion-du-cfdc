@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-03T16:16:27Z
+updated: 2026-12-09T16:35:14Z
 ---
 
 # WS-03 — Demandes et planification : comportement
@@ -15,9 +15,8 @@ updated: 2026-12-03T16:16:27Z
 |---|---|---|---|---|---|---|
 | Voir les demandes, les sessions, leurs horaires, le calendrier et leurs historiques | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Enregistrer une demande de formation | ✅ | ✅ | ✅ | — | ✅ | — |
-| Ajuster une demande (tous les champs sauf le statut) | ✅ | ✅ | — | — | ✅ | — |
-| Valider ou refuser une demande en attente | — | ✅ | — | — | ✅ | — |
-| Corriger une décision déjà prise | — | — | — | — | ✅ | — |
+| Ajuster une demande (sa formation, seulement tant qu'aucune session vivante n'y répond) | ✅ | ✅ | — | — | ✅ | — |
+| Classer une demande sans suite, avec un motif | — | ✅ | — | — | ✅ | — |
 | Planifier une session, la reporter, l'annuler | — | ✅ | — | — | ✅ | — |
 | Reporter une session terminée, remettre une session annulée en « planifiée » | — | — | — | — | ✅ | — |
 | Ajouter des créneaux à une session | — | ✅ | ✅ | — | ✅ | — |
@@ -30,17 +29,22 @@ updated: 2026-12-03T16:16:27Z
 
 Attention à l'homonyme : une **demande de formation** n'est pas une demande de correction (`ws-func-05-traceability.md`).
 
-- **Elle s'enregistre dès sa réception**, au statut **en attente**. Champs :
+- **Elle s'enregistre dès sa réception**, « Reçue ». Champs :
   - **service demandeur**, en texte libre (150 caractères), avec une case **interne à l'AAN / entreprise externe** : la liste des services n'a pas encore été fournie ;
   - **date de réception** : aujourd'hui par défaut, jamais dans le futur ;
   - **formation demandée**, prise dans le catalogue. Si elle n'y est pas, on la crée d'abord : le formulaire propose un lien « Nouvelle formation » ;
   - **nombre de participants prévu**, de 1 à 500 ;
   - **période souhaitée** (facultative, 100 caractères) et **commentaire** (facultatif, 2 000).
-- **Décision :** le coordonnateur ou l'administrateur la **valide**, ou la **refuse** avec un motif obligatoire. La demande garde qui a décidé, quand, et le motif.
-  - **La décision est définitive.** Le coordonnateur qui veut y revenir reçoit « Cette demande a déjà reçu une décision : seul l'administrateur informatique peut la corriger. » L'administrateur corrige, sans jamais revenir à « en attente » ; l'historique dit « (décision corrigée) ».
-- **Ajuster** reste possible après la décision : tous les champs sauf le statut.
-- **Écran « Demandes de formation »** : de la plus récente à la plus ancienne, filtrées par statut (« en attente » par défaut), avec la date, le service, la formation, le nombre de participants et le statut. Sur téléphone, des cartes.
-- **La fiche d'une demande** montre ses sessions, et, pour une demande validée, le bouton « Planifier une session ».
+- **Il n'y a ni validation ni refus** (US-033, 2026-12-09) : une demande reçue se planifie directement ; une formation est ensuite faite, ou elle échoue avant son début.
+- **Son état se calcule**, il ne se saisit pas :
+  - **Reçue** : aucune session vivante, et pas classée sans suite ;
+  - **Planifiée** : au moins une session planifiée ou terminée ;
+  - **Sans suite** : classée sans suite, ou toutes ses sessions ont échoué (jusqu'à US-038 : ont été annulées).
+- **Classer sans suite** : le coordonnateur ou l'administrateur, pour une demande qui ne sera pas planifiée, avec un **motif obligatoire**. La fiche montre « Classée sans suite : nom — motif ». Refusé pour une demande planifiée (« Cette demande a des sessions planifiées : elle ne se classe pas sans suite. »), déjà classée, ou supprimée. **Planifier ensuite une session lève le classement**, au journal.
+- **Ajuster** reste possible dans tous les états, sauf **la formation**, qui ne change plus dès qu'une session vivante répond à la demande : « Cette demande a des sessions : sa formation ne change plus. »
+- **Écran « Demandes de formation »** : de la plus récente à la plus ancienne, filtrées par état (« Reçue » par défaut ; Planifiée, Sans suite, Toutes), avec la date, le service, la formation, le nombre de participants et l'état. Sur téléphone, des cartes.
+- **La fiche d'une demande** montre ses sessions et, pour le coordonnateur et l'administrateur, le bouton « Planifier une session » sur toute demande non supprimée.
+- **Les anciennes décisions** (avant US-033) ont été converties : une demande refusée est devenue « Sans suite », avec son motif, son auteur et sa date ; une demande en attente ou validée n'a plus rien d'enregistré, son état se calcule.
 
 ## Sessions
 
@@ -49,8 +53,8 @@ Attention à l'homonyme : une **session de formation** n'est pas une session de 
 - **Planifier** : une formation, une date de début, une date de fin, un **libellé** facultatif (« Groupe A »), une demande d'origine facultative.
   - **Durée indéterminée** : un jour ou trois mois ; seule la fin ne peut pas précéder le début.
   - **Dates passées permises**, pour enregistrer une formation déjà donnée.
-  - **Depuis une demande** : seulement une demande **validée**, et la session prend **sa formation**, sans pouvoir la changer. Sinon : « Une session ne répond qu'à une demande validée. » Une demande peut donner plusieurs sessions (par exemple 40 personnes en deux groupes) ; une session répond à une demande au plus.
-  - On planifie depuis la fiche d'une demande validée, depuis la fiche d'une formation, ou depuis le calendrier.
+  - **Depuis une demande** : toute demande non supprimée, reçue ou classée sans suite (qu'elle rouvre) ; la session prend **sa formation**, sans pouvoir la changer. Une demande peut donner plusieurs sessions (par exemple 40 personnes en deux groupes) ; une session répond à une demande au plus.
+  - On planifie depuis la fiche d'une demande, depuis la fiche d'une formation, ou depuis le calendrier.
 - **Statut affiché :** « Planifiée », « Terminée » ou « Annulée ».
   - **« Terminée » se déduit** : la date de fin est passée, dans le calendrier de l'AAN. Une session qui finit aujourd'hui est encore « Planifiée ».
 - **Reporter** une session planifiée non terminée : de nouvelles dates. Ses créneaux **se décalent** du même nombre de jours que le début. Si l'un d'eux tomberait après la nouvelle date de fin, le report est refusé : « Le créneau du 07/12/2026, décalé au 14/12/2026, tomberait après la nouvelle date de fin : raccourcissez moins la session, ou demandez à l'administrateur de retirer ce créneau. » Une session terminée ne se reporte plus, sauf par l'administrateur.
@@ -89,6 +93,6 @@ Attention à l'homonyme : une **session de formation** n'est pas une session de 
 ## Historique
 
 Chaque demande et chaque session a son historique, lisible par tous ceux qui voient la fiche. Exemples :
-- « Demande enregistrée : Service de sûreté », « Demande ajustée : … », « Demande validée », « Demande refusée (décision corrigée) : Demande en double » ;
+- « Demande enregistrée : Service de sûreté », « Demande ajustée : … », « Demande classée sans suite : Le service a renoncé », « Classement sans suite levé (session planifiée) » ; la conversion d'US-033 : « Refus converti en classement sans suite : … », « Validation retirée : une demande reçue se planifie désormais directement » ; les entrées d'avant restent lisibles (« Demande validée », « Demande refusée (décision corrigée) : … ») ;
 - « Session planifiée du 2 au 5 décembre 2026 », « Session reportée : … », « Session annulée : Salle indisponible », « Session remise en « planifiée » (annulation corrigée) » ;
 - les créneaux s'inscrivent dans l'historique de leur session : « Créneau ajouté », « Créneau décalé au … », « Créneau retiré ».

@@ -91,7 +91,7 @@ function Figures({ data }: { data: Overview }) {
       <Figure label="Personnes formées" value={data.peopleTrained} detail={split(data.peopleTrainedInternal, data.peopleTrainedExternal)} />
       <Figure label="Inscriptions" value={data.enrollments} />
       <Figure label="Demandes reçues" value={data.requestsReceived} detail={split(data.requestsReceivedInternal, data.requestsReceivedExternal)} />
-      <Figure label="Demandes en attente" value={data.requestsPending} detail="aujourd'hui" />
+      <Figure label="Demandes à planifier" value={data.requestsToPlan} detail="aujourd'hui" />
     </dl>
   )
 }
@@ -129,11 +129,11 @@ function ByDomain({ data }: { data: Overview }) {
   )
 }
 
-function PendingRequests({ data }: { data: Overview }) {
-  if (data.pendingRequests.length === 0) return <p className="text-brand-900">Aucune demande en attente.</p>
+function RequestsToPlan({ data }: { data: Overview }) {
+  if (data.requestsToPlanList.length === 0) return <p className="text-brand-900">Aucune demande à planifier.</p>
   return (
     <ul className="space-y-2">
-      {data.pendingRequests.map((r) => (
+      {data.requestsToPlanList.map((r) => (
         <li key={r.id} className="rounded-md border border-brand-100 bg-white p-3 text-sm">
           <Link to={`/demandes/${r.id}`} className="font-medium text-brand-700 underline">{r.trainingTitle}</Link>
           <p className="text-brand-900">
@@ -229,7 +229,7 @@ function OverviewContent() {
             Une session tenue est planifiée, non annulée, et terminée dans la période ; une personne formée compte une fois, quel que soit son nombre de sessions.
           </p>
           <Section title="Par domaine"><ByDomain data={overview.data} /></Section>
-          <Section title="Demandes en attente"><PendingRequests data={overview.data} /></Section>
+          <Section title="Demandes à planifier"><RequestsToPlan data={overview.data} /></Section>
           <Section title="Sessions en cours et à venir (30 jours)"><UpcomingSessions data={overview.data} /></Section>
         </>
       )}

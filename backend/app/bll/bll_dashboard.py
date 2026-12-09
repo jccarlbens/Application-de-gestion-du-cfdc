@@ -2,7 +2,7 @@
 blocs auxquels il a droit ailleurs (affinage, tableau « Qui voit quel bloc ») :
 - sessions à venir : tous ; le formateur seul ne voit que les siennes ;
 - activité récente : ceux qui voient les demandes, sessions et participants ;
-- ce qui m'attend : demandes à valider (coordonnateur, administrateur),
+- ce qui m'attend : demandes à planifier (US-033 ; coordonnateur, administrateur),
   corrections en attente (administrateur), mes demandes de correction (ceux
   qui en font) ; la direction n'a pas ce bloc ;
 - chiffres du mois : ceux de la vue d'ensemble, calculés par elle."""
@@ -28,7 +28,7 @@ from app.entities.ent_dashboard import (
 )
 from app.entities.ent_user import EntActor, Role
 
-REQUEST_DECIDERS = frozenset({Role.COORDINATOR, Role.IT_ADMIN})
+REQUEST_PLANNERS = frozenset({Role.COORDINATOR, Role.IT_ADMIN})
 
 
 class BllDashboard:
@@ -67,7 +67,7 @@ class BllDashboard:
         return EntDashboard(today, upcoming, activity, self._waiting(actor, since), month, month_from, month_to)
 
     def _waiting(self, actor: EntActor, since: datetime) -> EntDashboardWaiting | None:
-        requests = self._dal.requests_to_decide() if actor.roles & REQUEST_DECIDERS else None
+        requests = self._dal.requests_to_plan() if actor.roles & REQUEST_PLANNERS else None
         corrections = self._corrections.count_pending() if actor.roles & CORRECTION_DECIDERS else None
         mine_pending = mine_answered = None
         if actor.roles & CORRECTION_REQUESTERS:

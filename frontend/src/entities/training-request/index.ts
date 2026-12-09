@@ -1,20 +1,20 @@
 export {
   adjustTrainingRequest,
+  closeTrainingRequest,
   createTrainingRequest,
-  decideTrainingRequest,
   fetchTrainingRequest,
   fetchTrainingRequests,
 } from './api/trainingRequests'
 export {
   PERIOD_MAX,
   SERVICE_MAX,
-  STATUS_LABELS,
+  STATE_LABELS,
   TEXT_MAX,
   formatDate,
   localToday,
-  type RequestStatus,
+  type RequestState,
   type TrainingRequest,
   type TrainingRequestInput,
 } from './model/trainingRequest'
-export { RequestStatusBadge } from './ui/RequestStatusBadge'
+export { RequestStateBadge } from './ui/RequestStateBadge'
 export { RequestFields, type TrainingOption } from './ui/RequestFields'

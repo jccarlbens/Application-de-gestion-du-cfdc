@@ -221,7 +221,7 @@ class BllExport:
     # --- Le bilan de la vue d'ensemble (US-030) ----------------------------------
 
     def overview(self, actor: EntActor, period_from: date | None = None, period_to: date | None = None) -> EntReport:
-        """Tout l'écran, dans son ordre. Les demandes en attente et les sessions à
+        """Tout l'écran, dans son ordre. Les demandes à planifier et les sessions à
         venir sont celles du jour, quelle que soit la période : leurs titres
         portent la date (décision 1 de l'affinage de US-030)."""
         o = self._overview.overview(actor, period_from, period_to)
@@ -241,7 +241,7 @@ class BllExport:
                         ["Personnes formées", f.people_trained, f.people_trained_internal, f.people_trained_external],
                         ["Inscriptions", f.enrollments, None, None],
                         ["Demandes reçues", f.requests_received, f.requests_received_internal, f.requests_received_external],
-                        [f"Demandes en attente au {on}", len(o.pending_requests), None, None],
+                        [f"Demandes à planifier au {on}", len(o.requests_to_plan), None, None],
                     ],
                     note=OVERVIEW_DEFINITION,
                 ),
@@ -256,7 +256,7 @@ class BllExport:
                     note=BY_DOMAIN_NOTE if f.by_domain else "",
                 ),
                 EntSection(
-                    title=f"Demandes en attente au {on}",
+                    title=f"Demandes à planifier au {on}",
                     columns=[
                         EntColumn("Formation", weight=3), EntColumn("Service demandeur", weight=2.5),
                         EntColumn("Interne / Externe", weight=1.4), EntColumn("Reçue le", DATE, 1.2),
@@ -264,9 +264,9 @@ class BllExport:
                     ],
                     rows=[
                         [r.training_title, r.requesting_service, "Externe" if r.is_external else "Interne", r.received_on, r.expected_participants]
-                        for r in o.pending_requests
+                        for r in o.requests_to_plan
                     ],
-                    empty_text="Aucune demande en attente.",
+                    empty_text="Aucune demande à planifier.",
                 ),
                 EntSection(
                     title=f"Sessions en cours et à venir au {on} (30 jours)",

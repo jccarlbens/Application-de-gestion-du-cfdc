@@ -48,7 +48,6 @@ def test_enroll_find_withdraw_and_reenroll(session_factory) -> None:
     training = BllTraining(DalTraining(session_factory)).create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     requests = BllTrainingRequest(DalTrainingRequest(session_factory), DalTraining(session_factory), today=lambda: TODAY)
     request = requests.create(admin, {"requesting_service": "Sûreté", "training_id": training.id, "expected_participants": 40})
-    requests.decide(admin, request.id, "approved", None)
     dal_sessions = DalTrainingSession(session_factory)
     sessions = BllTrainingSession(dal_sessions, DalTraining(session_factory), DalTrainingRequest(session_factory), today=lambda: TODAY)
     session = sessions.plan(admin, None, request.id, None, date(2026, 12, 1), date(2026, 12, 8))
