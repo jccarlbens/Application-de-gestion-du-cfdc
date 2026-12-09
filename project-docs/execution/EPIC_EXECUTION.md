@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-09T16:35:14Z
+updated: 2026-12-09T17:20:10Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -184,7 +184,7 @@ La vue d'ensemble de l'unité, la recherche (par formation et par période ; un 
 **Dossier :** `epic-008-v1-adjustments/`
 **Workstreams :** WS-01 à WS-06, selon l'ajustement
 **Milestone GitHub :** « Epic 8 — Ajustements de la V1 »
-**Statut :** 🔄 En cours — créé le 2026-12-03, à la clôture de l'Epic 6 ; US-031 à US-037 créées le 2026-12-09, construites dans cet ordre (US-036 après US-035) ; US-038 créée le même jour à l'affinage de US-033, construite juste après elle
+**Statut :** 🔄 En cours — créé le 2026-12-03, à la clôture de l'Epic 6 ; US-031 à US-037 créées le 2026-12-09, construites dans cet ordre (US-036 après US-035) ; US-038 créée le même jour à l'affinage de US-033 ; US-039 créée le même jour après la fusion de US-033, construite avant US-038
 
 Les ajustements que l'équipe demande après avoir utilisé l'application (`PLAN.md`). Chacun est une user story, créée puis affinée avant construction ; son comportement va dans la paire de spécifications du Workstream qu'il touche.
 
@@ -198,3 +198,4 @@ Les ajustements que l'équipe demande après avoir utilisé l'application (`PLAN
 | US-036 | Préparer l'horaire type d'une formation | 🔲 À faire | [US-036.md](epic-008-v1-adjustments/US-036.md) |
 | US-037 | Réunir les demandes et la planification dans un menu | 🔲 À faire | [US-037.md](epic-008-v1-adjustments/US-037.md) |
 | US-038 | Déclarer une session échouée | 🔲 À faire | [US-038.md](epic-008-v1-adjustments/US-038.md) |
+| US-039 | Saisir les dates de la formation avec la demande | 🔲 À faire | [US-039.md](epic-008-v1-adjustments/US-039.md) |
