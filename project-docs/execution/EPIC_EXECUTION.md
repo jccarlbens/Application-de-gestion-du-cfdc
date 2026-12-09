@@ -3,7 +3,7 @@ created: 2026-11-09T00:00:00Z
 | US-018 | Inscrire des participants | ✅ Terminé | [US-018.md](epic-004-participants-and-tracking/US-018.md) |
 | US-019 | Écran « Participants » | ✅ Terminé | [US-019.md](epic-004-participants-and-tracking/US-019.md) |
 | US-020 | Participants du formateur | ✅ Terminé | [US-020.md](epic-004-participants-and-tracking/US-020.md) |
-updated: 2026-12-09T18:45:03Z
+updated: 2026-12-09T20:11:06Z
 ---
 
 # EPIC_EXECUTION.md — CUFDC
@@ -198,4 +198,4 @@ Les ajustements que l'équipe demande après avoir utilisé l'application (`PLAN
 | US-036 | Préparer l'horaire type d'une formation | 🔲 À faire | [US-036.md](epic-008-v1-adjustments/US-036.md) |
 | US-037 | Réunir les demandes et la planification dans un menu | 🔲 À faire | [US-037.md](epic-008-v1-adjustments/US-037.md) |
 | US-038 | Déclarer une session échouée | 🔲 À faire | [US-038.md](epic-008-v1-adjustments/US-038.md) |
-| US-039 | Saisir les dates de la formation avec la demande | 🟡 En cours | [US-039.md](epic-008-v1-adjustments/US-039.md) |
+| US-039 | Saisir les dates de la formation avec la demande | ✅ Terminé | [US-039.md](epic-008-v1-adjustments/US-039.md) |
