@@ -76,7 +76,7 @@ def _doc(**overrides) -> EntDocument:
     base = EntDocument(
         id=uuid.uuid4(), module_id=uuid.uuid4(), module_title="Vitesses", training_id=uuid.uuid4(),
         training_title="Rampe", trainer_id=TRAINER_ID, file_name="Cours.pdf", content_type="application/pdf",
-        size_bytes=10, uploaded_by_name="Ada Admin (Z01-01)", uploaded_at=datetime(2026, 11, 20, tzinfo=UTC),
+        size_bytes=10, uploaded_by=TRAINER_ID, uploaded_by_name="Rose Formatrice (B01-01)", uploaded_at=datetime(2026, 11, 20, tzinfo=UTC),
         replaced_by_id=None, storage_name="abc",
     )
     return replace(base, **overrides)
@@ -87,7 +87,8 @@ class FakeDalDocument:
         self.documents = {d.id: d for d in documents}
         self.added: list[tuple] = []
         self.tmp = tmp
-        self.modules = {d.module_id for d in documents}
+        # Module → formateur actuel.
+        self.modules = {d.module_id: d.trainer_id for d in documents}
 
     def get(self, document_id):
         if document_id not in self.documents:
@@ -97,11 +98,10 @@ class FakeDalDocument:
     def list_for_training(self, training_id):
         return [d for d in self.documents.values() if d.training_id == training_id]
 
-    def list_all(self):
-        return list(self.documents.values())
-
-    def module_exists(self, module_id):
-        return module_id in self.modules
+    def module_trainer(self, module_id):
+        if module_id not in self.modules:
+            raise RecordNotFoundError("Ce module n'existe pas.")
+        return self.modules[module_id]
 
     def add(self, module_id, new, uploaded_by, replaces=None):
         self.added.append((module_id, new.file_name, uploaded_by, replaces))
@@ -153,35 +153,54 @@ def test_a_lost_file_says_so(tmp_path) -> None:
         BllDocument(dal).open(actor(Role.IT_ADMIN), doc.id)
 
 
-@pytest.mark.parametrize("role", [Role.SECRETARY, Role.COORDINATOR, Role.SERVICE_HEAD, Role.DIRECTION, Role.TRAINER])
-def test_only_the_admin_uploads_and_replaces(role) -> None:
+@pytest.mark.parametrize(
+    "who",
+    [actor(Role.IT_ADMIN), actor(Role.SECRETARY), actor(Role.COORDINATOR), actor(Role.SERVICE_HEAD), actor(Role.DIRECTION),
+     trainer(uuid.uuid4()), EntActor(user_id=TRAINER_ID, roles=frozenset({Role.IT_ADMIN}))],
+)
+def test_only_the_current_trainer_uploads_and_replaces(who) -> None:
+    """US-034 : l'administrateur ne dépose plus ; un autre formateur non plus."""
     doc = _doc()
     bll = BllDocument(FakeDalDocument([doc]))
-    with pytest.raises(ForbiddenError):
-        bll.upload(actor(role), doc.module_id, "Cours.pdf", files.pdf())
-    with pytest.raises(ForbiddenError):
-        bll.replace(actor(role), doc.id, "Cours.pdf", files.pdf())
+    with pytest.raises(ForbiddenError, match="formateur du module"):
+        bll.upload(who, doc.module_id, "Cours.pdf", files.pdf())
+    with pytest.raises(ForbiddenError, match="formateur du module"):
+        bll.replace(who, doc.id, "Cours.pdf", files.pdf())
 
 
-def test_the_admin_uploads_and_replaces(tmp_path) -> None:
+def test_the_trainer_uploads_and_replaces_his_own_documents() -> None:
     doc = _doc()
     dal = FakeDalDocument([doc])
-    admin = actor(Role.IT_ADMIN)
-    BllDocument(dal).upload(admin, doc.module_id, "Nouveau.pdf", files.pdf())
-    BllDocument(dal).replace(admin, doc.id, "Cours-v2.pptx", files.pptx())
+    BllDocument(dal).upload(trainer(), doc.module_id, "Nouveau.pdf", files.pdf())
+    BllDocument(dal).replace(trainer(), doc.id, "Cours-v2.pptx", files.pptx())
     assert dal.added == [
-        (doc.module_id, "Nouveau.pdf", admin.user_id, None),
-        (doc.module_id, "Cours-v2.pptx", admin.user_id, doc.id),
+        (doc.module_id, "Nouveau.pdf", TRAINER_ID, None),
+        (doc.module_id, "Cours-v2.pptx", TRAINER_ID, doc.id),
     ]
+
+
+def test_the_trainer_does_not_replace_someone_elses_document() -> None:
+    """Déposé par un ancien formateur ou par l'administrateur : il reste tel quel."""
+    doc = _doc(uploaded_by=uuid.uuid4())
+    dal = FakeDalDocument([doc])
+    with pytest.raises(ForbiddenError, match="que vous avez déposés"):
+        BllDocument(dal).replace(trainer(), doc.id, "Cours.pdf", files.pdf())
+    assert dal.added == []
+
+
+def test_a_former_trainer_no_longer_replaces_his_document() -> None:
+    doc = _doc(trainer_id=uuid.uuid4())  # le module a changé de formateur
+    with pytest.raises(ForbiddenError, match="formateur du module"):
+        BllDocument(FakeDalDocument([doc])).replace(trainer(), doc.id, "Cours.pdf", files.pdf())
 
 
 def test_an_unknown_module_or_an_old_version_cannot_receive_a_document() -> None:
     old = _doc(replaced_by_id=uuid.uuid4())
     bll = BllDocument(FakeDalDocument([old]))
     with pytest.raises(RecordNotFoundError):
-        bll.upload(actor(Role.IT_ADMIN), uuid.uuid4(), "Cours.pdf", files.pdf())
+        bll.upload(trainer(), uuid.uuid4(), "Cours.pdf", files.pdf())
     with pytest.raises(InvalidInputError, match="déjà été remplacé"):
-        bll.replace(actor(Role.IT_ADMIN), old.id, "Cours.pdf", files.pdf())
+        bll.replace(trainer(), old.id, "Cours.pdf", files.pdf())
 
 
 def test_replaced_versions_are_listed_for_the_admin_only() -> None:
@@ -192,5 +211,3 @@ def test_replaced_versions_are_listed_for_the_admin_only() -> None:
     assert [d.id for d in bll.list_for_training(actor(Role.SECRETARY), training)] == [current.id]
     with pytest.raises(ForbiddenError):
         bll.list_for_training(actor(Role.TRAINER), training)
-    with pytest.raises(ForbiddenError):
-        bll.list_all(actor(Role.COORDINATOR))

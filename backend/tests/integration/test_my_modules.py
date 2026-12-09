@@ -39,8 +39,9 @@ def test_my_modules_follow_the_current_trainer(session_factory, tmp_path) -> Non
     training = trainings.create_training(admin, title, "Pour la piste", RAMP)
     vitesses = trainings.add_module(admin, training.id, "Vitesses", None, paul_user.id)
     trainings.add_module(admin, training.id, "Balisage", None, rose_user.id)
-    old = documents.upload(admin, vitesses.id, "Cours.pdf", files.pdf())
-    documents.replace(admin, old.id, "Cours-v2.pdf", files.pdf())
+    as_paul = EntActor(user_id=paul_user.id, roles=frozenset({Role.TRAINER}))
+    old = documents.upload(as_paul, vitesses.id, "Cours.pdf", files.pdf())
+    documents.replace(as_paul, old.id, "Cours-v2.pdf", files.pdf())
 
     [mine] = [t for t in trainings.my_modules(paul) if t.title == title]
     assert [m.title for m in mine.modules] == ["Vitesses"]

@@ -39,10 +39,6 @@ export async function fetchTrainingDocuments(trainingId: string): Promise<Course
   return (await apiGet<DocumentDto[]>(`/trainings/${encodeURIComponent(trainingId)}/documents`)).map(toDocument)
 }
 
-export async function fetchAllDocuments(): Promise<CourseDocument[]> {
-  return (await apiGet<DocumentDto[]>('/documents')).map(toDocument)
-}
-
 export async function uploadDocument(moduleId: string, file: File): Promise<CourseDocument> {
   return toDocument(await apiPostForm<DocumentDto>(`/modules/${moduleId}/documents`, form(file)))
 }

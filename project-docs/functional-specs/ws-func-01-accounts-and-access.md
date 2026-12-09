@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T14:52:08Z
+updated: 2026-12-09T20:43:00Z
 ---
 
 # WS-01 — Comptes et accès : comportement
@@ -93,7 +93,6 @@ Réservé à l'administrateur et au coordonnateur.
 | Demandes de formation | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Sessions et calendrier | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Participants | ✅ | ✅ | ✅ | — | ✅ | ✅ |
-| Documents de cours | — | — | — | — | ✅ | — |
 | Mes demandes de correction | ✅ | ✅ | ✅ | ✅ | — | — |
 | Demandes de correction | — | ✅ | — | — | ✅ | — |
 | Comptes | — | ✅ | — | — | ✅ | — |

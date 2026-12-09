@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CorrectionButton } from '../../../entities/correction'
-import { downloadUrl, formatDay, formatSize } from '../../../entities/document'
+import { FilePicker, downloadUrl, formatDay, formatSize, replaceDocument, uploadDocument } from '../../../entities/document'
 import { fetchMyModules, type MyTraining } from '../../../entities/training'
 import { fetchMySlots, formatDayLong, formatTime, type TrainerSlot } from '../../../entities/training-session'
 import { isTrainer } from '../../../entities/viewer'
@@ -31,6 +31,12 @@ function UpcomingSlots({ title, slots }: { title: string; slots: TrainerSlot[] |
 }
 
 function TrainingCard({ training, slots }: { training: MyTraining; slots: TrainerSlot[] | undefined }) {
+  const queryClient = useQueryClient()
+  // Après un dépôt, la liste se relit ; l'historique de la formation aussi.
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['my-modules'] })
+    void queryClient.invalidateQueries({ queryKey: ['documents', training.id] })
+  }
   return (
     <section aria-labelledby={`formation-${training.id}`} className="mb-8 rounded-md border border-brand-100 p-4">
       <h2 id={`formation-${training.id}`} className="text-base font-semibold text-brand-900">
@@ -57,10 +63,25 @@ function TrainingCard({ training, slots }: { training: MyTraining; slots: Traine
                     <span className="text-brand-700">
                       {formatSize(document.sizeBytes)} · {formatDay(document.uploadedAt)}
                     </span>
+                    {/* Seulement ce qu'il a déposé lui-même (US-034) ; le serveur le vérifie. */}
+                    {document.isMine && (
+                      <FilePicker
+                        label={`Remplacer « ${document.fileName} »`}
+                        send={(file) => replaceDocument(document.id, file)}
+                        onSent={refresh}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
             )}
+            <p className="mt-1">
+              <FilePicker
+                label={`Déposer un document dans « ${module.title} »`}
+                send={(file) => uploadDocument(module.id, file)}
+                onSent={refresh}
+              />
+            </p>
             <UpcomingSlots title={module.title} slots={slots?.filter((slot) => slot.moduleId === module.id)} />
             <CorrectionButton
               compact
@@ -96,7 +117,8 @@ function MyModules() {
 }
 
 /** « Mes modules » (US-013) : les modules du formateur, leurs documents et,
- *  depuis US-017, leurs prochains créneaux. */
+ *  depuis US-017, leurs prochains créneaux ; depuis US-034, il y dépose ses
+ *  documents et remplace ceux qu'il a déposés. */
 export function MyModulesPage() {
   return (
     <AppShell>

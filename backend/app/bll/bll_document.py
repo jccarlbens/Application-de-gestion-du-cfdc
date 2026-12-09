@@ -1,6 +1,11 @@
 """Les règles des documents de cours (US-012).
 
-- Déposer et remplacer : l'administrateur informatique (PRD.md §5).
+- Déposer : le formateur **actuel** du module, et lui seul, administrateur
+  compris (US-034).
+- Remplacer : le formateur actuel du module, et seulement un document qu'il a
+  lui-même déposé (US-034).
+- Supprimer : jamais seul ; un document disparaît avec son module ou sa
+  formation (US-023).
 - Ouvrir un document en vigueur : le formateur **actuel** du module et
   l'administrateur ; une version remplacée : l'administrateur seulement
   (affinage de l'Epic 2, Q6 et Q9 ; US-012, décision 7).
@@ -81,16 +86,16 @@ class BllDocument:
         self._dal = dal or DalDocument()
 
     def upload(self, actor: EntActor, module_id: UUID, file_name: str, content: bytes) -> EntDocument:
-        self._require_admin(actor)
+        self._require_trainer_of(actor, self._dal.module_trainer(module_id))
         new = check_file(file_name, content)
-        if not self._dal.module_exists(module_id):
-            raise RecordNotFoundError("Ce module n'existe pas.")
         with acting_as(audit_actor(actor)):
             return self._dal.add(module_id, new, actor.user_id)
 
     def replace(self, actor: EntActor, document_id: UUID, file_name: str, content: bytes) -> EntDocument:
-        self._require_admin(actor)
         old = self._dal.get(document_id)
+        self._require_trainer_of(actor, self._dal.module_trainer(old.module_id))
+        if old.uploaded_by != actor.user_id:
+            raise ForbiddenError("Vous ne remplacez que les documents que vous avez déposés.")
         if not old.is_current:
             raise InvalidInputError("Ce document a déjà été remplacé : remplacez sa version en vigueur.")
         new = check_file(file_name, content)
@@ -106,10 +111,6 @@ class BllDocument:
         if Role.IT_ADMIN in actor.roles:
             return documents
         return [d for d in documents if d.is_current]
-
-    def list_all(self, actor: EntActor) -> list[EntDocument]:
-        self._require_admin(actor)
-        return self._dal.list_all()
 
     def open(self, actor: EntActor, document_id: UUID) -> tuple[EntDocument, Path]:
         document = self._dal.get(document_id)
@@ -133,6 +134,6 @@ class BllDocument:
         )
 
     @staticmethod
-    def _require_admin(actor: EntActor) -> None:
-        if Role.IT_ADMIN not in actor.roles:
-            raise ForbiddenError("Seul l'administrateur informatique dépose et remplace les documents de cours.")
+    def _require_trainer_of(actor: EntActor, trainer_id: UUID | None) -> None:
+        if Role.TRAINER not in actor.roles or trainer_id is None or trainer_id != actor.user_id:
+            raise ForbiddenError("Seul le formateur du module dépose et remplace ses documents.")

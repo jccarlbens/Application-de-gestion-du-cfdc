@@ -17,6 +17,7 @@ class EntDocument:
     file_name: str
     content_type: str
     size_bytes: int
+    uploaded_by: UUID
     uploaded_by_name: str
     uploaded_at: datetime
     replaced_by_id: UUID | None

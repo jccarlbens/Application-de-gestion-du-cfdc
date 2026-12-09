@@ -2,7 +2,6 @@ import { createBrowserRouter } from 'react-router-dom'
 import { AccountPage } from '../pages/account'
 import { NewAccountPage } from '../pages/account-new'
 import { AccountsPage } from '../pages/accounts'
-import { DocumentsPage } from '../pages/documents'
 import { DomainsPage } from '../pages/domains'
 import { CorrectionsPage, DeletedRecordsPage, MyCorrectionsPage } from '../pages/corrections'
 import { HomePage, OverviewPage, SectionPage } from '../pages/home'
@@ -21,7 +20,7 @@ import { TrainingsPage } from '../pages/trainings'
 import { MENU } from '../widgets/app-shell'
 
 // Les menus dont l'écran existe déjà ; les autres mènent à « Bientôt disponible ».
-const BUILT = new Set(['comptes', 'formations', 'documents', 'mes-modules', 'demandes', 'sessions', 'participants', 'mes-sessions', 'mes-corrections', 'corrections', 'vue-ensemble'])
+const BUILT = new Set(['comptes', 'formations', 'mes-modules', 'demandes', 'sessions', 'participants', 'mes-sessions', 'mes-corrections', 'corrections', 'vue-ensemble'])
 
 export const router = createBrowserRouter([
   // Pages réservées aux personnes connectées : sans session, retour à /connexion.
@@ -33,7 +32,6 @@ export const router = createBrowserRouter([
   { path: '/formations/nouvelle', element: <NewTrainingPage /> },
   { path: '/formations/domaines', element: <DomainsPage /> },
   { path: '/formations/:id', element: <TrainingPage /> },
-  { path: '/documents', element: <DocumentsPage /> },
   { path: '/mes-modules', element: <MyModulesPage /> },
   { path: '/mes-sessions', element: <MySessionsPage /> },
   { path: '/demandes', element: <RequestsPage /> },

@@ -301,7 +301,7 @@ function ModuleItem({
       )}
       {mode === 'assign' && <AssignForm module={module} trainers={trainers} onDone={() => setMode('view')} />}
       {mode === 'edit' && <EditModuleForm module={module} trainers={trainers} onDone={() => setMode('view')} />}
-      <ModuleDocuments trainingId={module.trainingId} moduleId={module.id} documents={documents} viewer={viewer} />
+      <ModuleDocuments documents={documents} viewer={viewer} />
     </li>
   )
 }

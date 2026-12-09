@@ -10,7 +10,7 @@ from app.bll.bll_document import BllDocument
 from app.bll.bll_history import BllHistory
 from app.bll.bll_training import BllTraining
 from app.bll.bll_user import AccountInput, BllUser, audit_actor
-from app.core.exceptions import RecordNotFoundError
+from app.core.exceptions import ForbiddenError, RecordNotFoundError
 from app.dal.dal_audit import DalAudit, acting_as
 from app.dal.dal_document import DalDocument, FileStore
 from app.dal.dal_training import DalTraining
@@ -44,9 +44,10 @@ def setup(session_factory, tmp_path):
 
 def test_upload_replace_and_open(setup) -> None:
     s = setup
-    first = s["bll"].upload(s["admin"], s["module"].id, "Cours.pdf", files.pdf())
-    assert (first.uploaded_by_name, first.module_title, first.trainer_id) == ("Ada Admin (B21-21)", "Vitesses", s["module"].trainer.id)
-    second = s["bll"].replace(s["admin"], first.id, "Cours-v2.pptx", files.pptx())
+    first = s["bll"].upload(s["paul"], s["module"].id, "Cours.pdf", files.pdf())
+    assert (first.uploaded_by_name, first.uploaded_by, first.module_title, first.trainer_id) == (
+        "Paul Michel (B22-22)", s["paul"].user_id, "Vitesses", s["module"].trainer.id)
+    second = s["bll"].replace(s["paul"], first.id, "Cours-v2.pptx", files.pptx())
 
     listed = s["bll"].list_for_training(s["admin"], s["training"].id)
     assert [(d.file_name, d.replaced_by_id) for d in listed] == [("Cours.pdf", second.id), ("Cours-v2.pptx", None)]
@@ -58,8 +59,8 @@ def test_upload_replace_and_open(setup) -> None:
 
 def test_uploads_are_told_in_the_history_of_the_training(setup) -> None:
     s = setup
-    first = s["bll"].upload(s["admin"], s["module"].id, "Cours.pdf", files.pdf())
-    s["bll"].replace(s["admin"], first.id, "Cours-v2.pdf", files.pdf())
+    first = s["bll"].upload(s["paul"], s["module"].id, "Cours.pdf", files.pdf())
+    s["bll"].replace(s["paul"], first.id, "Cours-v2.pdf", files.pdf())
     entries = [e for e in s["history"].history(s["admin"], "trainings", str(s["training"].id)) if e.table_name == "course_documents"]
     assert [(e.action.value, (e.after or {}).get("file_name")) for e in entries] == [
         ("create", "Cours.pdf"),
@@ -69,7 +70,24 @@ def test_uploads_are_told_in_the_history_of_the_training(setup) -> None:
     assert entries[2].after["replaced_by_id"] is not None
     # Le module figure dans chaque entrée, dès la création.
     assert {e.after["module_id"] for e in entries} == {str(s["module"].id)}
-    assert {e.actor_name for e in entries} == {"Ada Admin (B21-21)"}
+    # Au nom du formateur qui dépose (US-034).
+    assert {e.actor_name for e in entries} == {"Paul Michel (B22-22)"}
+
+
+def test_a_new_trainer_uploads_but_does_not_replace_his_predecessors_document(setup, session_factory) -> None:
+    """US-034 : le module change de formateur ; l'ancien perd le dépôt, le
+    nouveau dépose, mais ne remplace pas ce que l'ancien a déposé."""
+    s = setup
+    first = s["bll"].upload(s["paul"], s["module"].id, "Cours.pdf", files.pdf())
+    users = BllUser(dal=DalUser(session_factory), email=FakeEmail(), clock=lambda: datetime(2026, 11, 20, tzinfo=UTC))
+    rose = users.create_user(None, AccountInput("B23-23", "Rose", "Pierre", f"{uuid.uuid4()}@example.test", None, ["trainer"]))
+    BllTraining(DalTraining(session_factory)).assign_trainer(s["admin"], s["module"].id, rose.id)
+    as_rose = EntActor(user_id=rose.id, roles=frozenset({Role.TRAINER}))
+    with pytest.raises(ForbiddenError, match="formateur du module"):
+        s["bll"].upload(s["paul"], s["module"].id, "Autre.pdf", files.pdf())
+    with pytest.raises(ForbiddenError, match="que vous avez déposés"):
+        s["bll"].replace(as_rose, first.id, "Cours-v2.pdf", files.pdf())
+    assert s["bll"].upload(as_rose, s["module"].id, "Rose.pdf", files.pdf()).uploaded_by == rose.id
 
 
 def test_no_orphan_file_when_the_record_cannot_be_saved(setup) -> None:

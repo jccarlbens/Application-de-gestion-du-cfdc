@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-09T20:23:39Z
+updated: 2026-12-09T20:43:00Z
 ---
 
 # PRD.md — CUFDC
@@ -52,7 +52,7 @@ L'application joue deux rôles :
 - la **secrétaire** (plusieurs personnes peuvent avoir ce rôle), qui enregistre les informations : formations, sessions, participants ;
 - le **coordonnateur**, qui supervise et planifie les sessions de formation, et qui voit tout ;
 - les **chefs de service du CUFDC**, qui voient tout. Un chef de service extérieur au CUFDC, par exemple celui du service qui demande une formation, **n'a pas accès** à l'application ;
-- les **formateurs**, qui voient leurs modules et les noms de leurs participants, et consultent les documents de cours (fichiers PDF, PowerPoint ou Word déposés par l'administrateur informatique) ;
+- les **formateurs**, qui voient leurs modules et les noms de leurs participants, et consultent les documents de cours (fichiers PDF, PowerPoint ou Word qu'ils déposent eux-mêmes sur leurs modules, depuis US-034) ;
 - l'**administrateur informatique**, qui crée les comptes et effectue les modifications et les suppressions ;
 - la **direction du CUFDC**, qui consulte les informations.
 
@@ -97,8 +97,8 @@ Les évaluations, les attestations et les certificats existent au CUFDC, mais re
 | Secrétaire | Tenir à jour les formations à venir et leurs participants | Sur papier |
 | Coordonnateur | Avoir une vue d'ensemble de l'unité : le calendrier des sessions, le nombre de personnes formées par période | Sur papier |
 | Chef de service du CUFDC | Suivre les formations, superviser les cours et les formateurs, organiser les horaires | Sur papier |
-| Formateur | Voir ses modules et accéder à leurs documents de cours | Sur papier |
-| Administrateur informatique | Jouer le rôle de **sentinelle** : gérer les comptes, valider les demandes de modification et de suppression, déposer les documents de cours | — |
+| Formateur | Voir ses modules, déposer et ouvrir leurs documents de cours | Sur papier |
+| Administrateur informatique | Jouer le rôle de **sentinelle** : gérer les comptes, valider les demandes de modification et de suppression | — |
 
 **La tâche indispensable.** Que l'application soit **simple à utiliser**. Si elle ne l'est pas, le personnel reviendra au papier, et le produit n'aura plus d'objet.
 
@@ -122,7 +122,7 @@ Les évaluations, les attestations et les certificats existent au CUFDC, mais re
 | Voir les données personnelles des participants (NIF, CIN, téléphone) une fois saisies | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
 | Ajouter ou retirer un participant d'une session terminée | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Voir ses modules, leurs documents et les **noms** de ses participants | — | — | — | ✅ | — | — |
-| Déposer des documents de cours | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| Déposer des documents de cours (formateur : sur ses modules seulement, depuis US-034) | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | Demander une modification ou une suppression (le formateur : sur ses modules et ses sessions) | ✅ | ✅ | ✅ | ✅ | — | ❌ |
 | Valider cette demande | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Supprimer ou restaurer une fiche (masquée, jamais effacée) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
@@ -157,7 +157,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 |---|---|---|
 | Enregistrer une formation | Un utilisateur renseigne son intitulé, son sous-domaine (par exemple Sûreté-Sécurité › Conduite sur la rampe) et une description facultative | La formation existe dans le catalogue |
 | Enregistrer un module | Un utilisateur l'ajoute à une formation et lui associe **un seul formateur** | Le module fait partie de la formation |
-| Déposer un document de cours | L'admin joint un fichier PDF, PowerPoint ou Word à un module | Le document est consultable par le formateur actuel du module et l'administrateur |
+| Déposer un document de cours | Le formateur actuel joint un fichier PDF, PowerPoint ou Word à son module, ou remplace un document qu'il a déposé (US-034) | Le document est consultable par le formateur actuel du module et l'administrateur |
 | Consulter ses modules et leurs documents | Un formateur est connecté | La liste de ses modules et leurs documents |
 
 **Demandes et planification**

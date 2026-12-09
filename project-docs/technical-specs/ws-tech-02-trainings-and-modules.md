@@ -1,6 +1,6 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-12-02T15:24:08Z
+updated: 2026-12-09T20:43:00Z
 ---
 
 # WS-02 — Formations et modules : implémentation
@@ -43,6 +43,7 @@ updated: 2026-12-02T15:24:08Z
     - en-tête OLE2 `D0CF11E0A1B11AE1` pour `.doc` et `.ppt`.
 
     Seul le dernier élément du nom est gardé (`PurePath(...).name`).
+  - **`upload` et `replace` (US-034) :** `_require_trainer_of` exige le rôle formateur et `DalDocument.module_trainer(module_id) == actor.user_id` (un module supprimé, ou d'une formation supprimée, répond « n'existe pas ») ; `replace` exige en plus `uploaded_by == actor.user_id`. L'administrateur est refusé. `EntDocument` porte `uploaded_by` (l'identifiant) depuis US-034.
   - **`can_open` :** l'administrateur toujours ; sinon un document **en vigueur**, et le rôle formateur **et** `trainer_id == actor.user_id`.
 
 ## Stockage des fichiers
@@ -71,7 +72,7 @@ updated: 2026-12-02T15:24:08Z
 | `PUT /modules/{id}` | administrateur | |
 | `GET /trainers` | ceux qui enregistrent | formateurs actifs, nom et badge seulement |
 | `GET /trainings/{id}/documents` | tous sauf formateur | versions remplacées : administrateur |
-| `POST /modules/{id}/documents`, `POST /documents/{id}/replace`, `GET /documents` | administrateur | |
+| `POST /modules/{id}/documents`, `POST /documents/{id}/replace` | formateur (US-034) | formateur actuel du module ; remplacer : l'auteur du document seulement. `GET /documents` est retirée |
 | `GET /documents/{id}/download` | formateur, administrateur | formateur actuel, version en vigueur |
 | `GET /me/modules` | formateur | modules de la session |
 
@@ -88,10 +89,10 @@ Le téléchargement est un `FileResponse` sous le nom d'origine, encodé selon l
 
 - **Entités :**
   - `entities/training` : catalogue, modules, formateurs, « Mes modules », `TrainingFields` ;
-  - `entities/document` : appels, `formatSize`, `downloadUrl` ;
+  - `entities/document` : appels, `formatSize`, `downloadUrl`, `FilePicker` (choisir un fichier l'envoie ; 25 Mo vérifiés avant l'envoi ; déplacé de `pages/training` à US-034) ;
   - `entities/history` : panneau commun ;
   - `entities/viewer` : `canSeeCatalogue`, `canRecordTraining`, `isTrainer`.
-- **Pages :** `trainings`, `training-new`, `training` (avec `ModulesSection`, `ModuleDocuments`), `domains`, `documents`, `my-modules` (devenu `trainer-space` à US-020).
+- **Pages :** `trainings`, `training-new`, `training` (avec `ModulesSection`, `ModuleDocuments`), `domains`, `documents` (retirée à US-034), `my-modules` (devenu `trainer-space` à US-020, où le formateur dépose depuis US-034). `GET /me/modules` donne `is_mine` par document, pour montrer « Remplacer » sans dire qui a déposé.
 - **`shared/api.apiPostForm`** envoie un fichier ; le navigateur fixe lui-même l'en-tête `Content-Type`.
 
 ## Tests
