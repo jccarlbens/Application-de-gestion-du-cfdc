@@ -5,7 +5,7 @@
   exception voulue à « seul l'administrateur modifie » (PRD.md §2).
 - Inscrire, retirer : secrétaire, coordonnateur, chef de service,
   administrateur, sur une session planifiée ; sur une session terminée,
-  l'administrateur seul (PRD.md §7) ; sur une session annulée, personne.
+  l'administrateur seul (PRD.md §7) ; sur une session échouée, personne.
 - Réinscrire une personne retirée de la même session : l'administrateur seul.
 - Le NIF, le CIN et le téléphone ne sortent du serveur que pour le
   coordonnateur et l'administrateur (PRD.md §7) : `_shown` les retire pour
@@ -244,8 +244,8 @@ class BllParticipant:
 
     def _check_session(self, actor: EntActor, session: EntTrainingSession, action: str) -> None:
         status = session.display_status(self._today())
-        if status == "cancelled":
-            raise InvalidInputError(f"Cette session est annulée : on ne peut plus y {action}.")
+        if status == "failed":
+            raise InvalidInputError(f"Cette session est échouée : on ne peut plus y {action}.")
         if status == "finished" and Role.IT_ADMIN not in actor.roles:
             raise ForbiddenError(
                 f"Cette session est terminée : seul l'administrateur informatique peut encore y {action}."

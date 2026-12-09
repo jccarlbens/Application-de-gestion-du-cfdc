@@ -31,7 +31,7 @@ def test_upcoming_sessions_window_limit_and_trainer_filter(session_factory) -> N
     in_week = [world.session(ramp, date(2031, 6, 15) + timedelta(days=i), date(2031, 6, 22)) for i in range(1, 7)]
     world.session(ramp, date(2031, 6, 23), date(2031, 6, 24))  # au-delà de 7 jours
     world.session(ramp, date(2031, 6, 10), date(2031, 6, 14))  # finie hier
-    world.session(ramp, date(2031, 6, 16), date(2031, 6, 16), status="cancelled")
+    world.session(ramp, date(2031, 6, 16), date(2031, 6, 16), status="failed")
     gone = world.session(ramp, date(2031, 6, 16), date(2031, 6, 16))
     world.delete(TrainingSessionModel, gone.id)
     world.enroll(running, world.person())

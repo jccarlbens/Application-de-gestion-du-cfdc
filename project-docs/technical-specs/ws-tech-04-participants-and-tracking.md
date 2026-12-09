@@ -1,6 +1,6 @@
 ---
 created: 2026-12-02T00:00:00Z
-updated: 2026-12-02T15:41:33Z
+updated: 2026-12-09T20:23:39Z
 ---
 
 # WS-04 — Participants et suivi : implémentation
@@ -30,7 +30,7 @@ updated: 2026-12-02T15:41:33Z
 - **Numéros :** `number_digits` retire tirets et espaces et exige 10 chiffres.
 - **Téléphone :** `phone_number(number, country)` avec `phonenumbers` (libphonenumber de Google) : vérifié selon le pays (`HT` par défaut), gardé en E.164.
 - **Masquage :** `_shown` retire le NIF, le CIN et le téléphone de **chaque** réponse pour les rôles hors `SEES_PERSONAL_DATA` (liste, fiche, inscriptions, recherche). **Ne pas compter sur l'écran pour masquer.**
-- **Session :** `_check_session` refuse une session annulée, et réserve une session terminée (statut déduit) à l'administrateur.
+- **Session :** `_check_session` refuse une session échouée, et réserve une session terminée (statut déduit) à l'administrateur.
 - **Retrouver :** `lookup(nif | cin)` (le numéro voyage dans le **corps** de la requête, jamais dans l'adresse) ; `search(q)` pour l'inscription ; `page(q, offset)` pour la liste (10 chiffres = un numéro, sinon le nom).
 - **« Mes sessions » :** `my_sessions(actor)` lit l'identifiant **de la session de connexion** ; les sessions viennent des créneaux des modules dont le compte est le formateur actuel (`trainer_session_ids`), puis de `DalTrainingSession.list_by_ids` ; des inscrits, `enrolled_names` ne lit que le prénom et le nom.
 

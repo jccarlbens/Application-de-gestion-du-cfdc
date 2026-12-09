@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T18:45:03Z
+updated: 2026-12-09T20:23:39Z
 ---
 
 # WS-06 — Consultation : implémentation
@@ -43,7 +43,7 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 
 ### Tests
 
-- `tests/integration/test_overview.py` : chaque règle de compte sur PostgreSQL (personnes distinctes, retirés, annulées, non terminées, bornes, fiches supprimées, domaines, interne / externe, demandes reçues, à venir). Les données sont posées en 2031 pour ne pas croiser celles de la base de développement.
+- `tests/integration/test_overview.py` : chaque règle de compte sur PostgreSQL (personnes distinctes, retirés, échouées, non terminées, bornes, fiches supprimées, domaines, interne / externe, demandes reçues, à venir). Les données sont posées en 2031 pour ne pas croiser celles de la base de développement.
 - `tests/unit/test_bll_overview.py` : les rôles, la période par défaut, le refus, les 30 jours.
 - `tests/unit/test_route_permissions.py` : la route et ses quatre rôles.
 - Frontend : `tests/pure/overviewPeriod.test.ts`, `tests/rendered/overview.test.tsx`.
@@ -171,7 +171,7 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 
 - **Entités** (`ent_dashboard.py`) : `DASHBOARD_DAYS = 7`, `UPCOMING_MAX = 5` ; `EntDashboard(today, upcoming, activity, waiting, month, month_from, month_to)` ; `EntDashboardUpcoming(sessions, total, mine_only)` ; `EntDashboardActivity` (trois nombres) ; `EntDashboardWaiting` (trois nombres depuis US-039, chacun `None` quand le rôle n'est pas concerné).
 - **DAL** (`dal_dashboard.py`, aucune table) :
-  - `upcoming_sessions(today, until, limit, session_ids)` : réutilise `_live_sessions` de `dal_overview` (non annulées, non supprimées, formation non supprimée), garde `ends_on >= today` et `starts_on <= until`, trie par `starts_on` puis titre, et rend aussi le total ;
+  - `upcoming_sessions(today, until, limit, session_ids)` : réutilise `_live_sessions` de `dal_overview` (non échouées, non supprimées, formation non supprimée), garde `ends_on >= today` et `starts_on <= until`, trie par `starts_on` puis titre, et rend aussi le total ;
   - `activity(since)` : demandes (`_live_requests`, `created_at`), sessions (`created_at`), inscriptions (`enrolled_at`, non retirées, participant et session non supprimés) ;
   - `my_corrections(user_id, answered_since)` : en attente, et `corrected` ou `refused` avec `decided_at >= since`.
 - **BLL** (`bll_dashboard.py`) :

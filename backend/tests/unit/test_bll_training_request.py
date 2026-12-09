@@ -166,10 +166,10 @@ def test_a_finished_training_moves_only_by_the_admin(bll) -> None:
     assert bll.adjust(actor(Role.IT_ADMIN), request.id, later).starts_on == date(2026, 11, 9)
 
 
-def test_a_cancelled_session_does_not_move(bll) -> None:
+def test_a_failed_session_does_not_move(bll) -> None:
     request = bll.create(actor(Role.SECRETARY), _data())
-    bll._dal.rows[request.id] = replace(bll._dal.rows[request.id], session_status="cancelled")
-    with pytest.raises(InvalidInputError, match="annulée"):
+    bll._dal.rows[request.id] = replace(bll._dal.rows[request.id], session_status="failed")
+    with pytest.raises(InvalidInputError, match="échouée"):
         bll.adjust(actor(Role.IT_ADMIN), request.id, _data(starts_on=date(2026, 12, 14), ends_on=date(2026, 12, 15)))
 
 
@@ -178,7 +178,7 @@ def test_listing_filters_by_state_and_trainers_do_not_see(bll) -> None:
     done = bll.create(actor(Role.SECRETARY), _data(received_on=date(2026, 11, 22), starts_on=date(2026, 11, 2), ends_on=date(2026, 11, 3)))
     assert [r.id for r in bll.list(actor(Role.DIRECTION), "planned")] == [coming.id]
     assert [r.id for r in bll.list(actor(Role.DIRECTION), "finished")] == [done.id]
-    assert bll.list(actor(Role.DIRECTION), "cancelled") == []
+    assert bll.list(actor(Role.DIRECTION), "failed") == []
     assert [r.id for r in bll.list(actor(Role.DIRECTION))] == [done.id, coming.id]
     with pytest.raises(InvalidInputError):
         bll.list(actor(Role.DIRECTION), "received")

@@ -62,7 +62,7 @@ export function canAdjustRequest(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'secretary' || role === 'coordinator' || role === 'it_admin')
 }
 
-/** Annuler une session : coordonnateur et administrateur (US-015). Elle naît de sa demande, et ses dates suivent la demande (US-039). */
+/** Déclarer une session échouée : coordonnateur et administrateur (US-015, US-038). Elle naît de sa demande, et ses dates suivent la demande (US-039). */
 export function canPlanSession(roles: readonly Role[]): boolean {
   return roles.some((role) => role === 'coordinator' || role === 'it_admin')
 }

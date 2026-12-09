@@ -141,11 +141,11 @@ def test_overlaps_are_warnings_not_refusals(world) -> None:
     assert len(result.slots) == 1 and result.warnings == ["conflit"]
 
 
-def test_a_cancelled_session_takes_no_slot_but_a_finished_one_does() -> None:
-    cancelled, finished = _session(SessionStatus.CANCELLED), _session(start=date(2026, 3, 2), end=date(2026, 3, 6))
-    bll = BllSessionSlot(FakeSlots(), FakeSessions(cancelled, finished))
-    with pytest.raises(InvalidInputError, match="annulée"):
-        _add(bll, cancelled)
+def test_a_failed_session_takes_no_slot_but_a_finished_one_does() -> None:
+    failed, finished = _session(SessionStatus.FAILED), _session(start=date(2026, 3, 2), end=date(2026, 3, 6))
+    bll = BllSessionSlot(FakeSlots(), FakeSessions(failed, finished))
+    with pytest.raises(InvalidInputError, match="échouée"):
+        _add(bll, failed)
     assert len(_add(bll, finished, day=date(2026, 3, 3)).slots) == 1
 
 

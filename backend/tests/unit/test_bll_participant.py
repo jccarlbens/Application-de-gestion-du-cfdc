@@ -97,10 +97,10 @@ PERSON = {
 
 @pytest.fixture
 def world():
-    planned, finished, cancelled = _session(), _session(end=date(2026, 12, 2)), _session(SessionStatus.CANCELLED)
+    planned, finished, failed = _session(), _session(end=date(2026, 12, 2)), _session(SessionStatus.FAILED)
     dal = FakeParticipants()
-    bll = BllParticipant(dal, FakeSessions(planned, finished, cancelled), today=lambda: TODAY, clock=lambda: NOW)
-    return bll, dal, planned, finished, cancelled
+    bll = BllParticipant(dal, FakeSessions(planned, finished, failed), today=lambda: TODAY, clock=lambda: NOW)
+    return bll, dal, planned, finished, failed
 
 
 def test_numbers_and_phones_are_cleaned_and_checked() -> None:
@@ -183,13 +183,13 @@ def test_a_number_already_taken_or_a_double_enrollment_is_refused(world) -> None
         bll.enroll(actor(Role.SECRETARY), planned.id)
 
 
-def test_finished_and_cancelled_sessions(world) -> None:
-    bll, _, _, finished, cancelled = world
+def test_finished_and_failed_sessions(world) -> None:
+    bll, _, _, finished, failed = world
     with pytest.raises(ForbiddenError, match="seul l'administrateur informatique peut encore y inscrire"):
         bll.enroll(actor(Role.COORDINATOR), finished.id, participant=PERSON)
     assert bll.enroll(actor(Role.IT_ADMIN), finished.id, participant=PERSON)
-    with pytest.raises(InvalidInputError, match="annulée"):
-        bll.enroll(actor(Role.IT_ADMIN), cancelled.id, participant={**PERSON, "nif": "111-111-111-1"})
+    with pytest.raises(InvalidInputError, match="échouée"):
+        bll.enroll(actor(Role.IT_ADMIN), failed.id, participant={**PERSON, "nif": "111-111-111-1"})
 
 
 def test_an_absent_is_withdrawn_with_a_reason_and_only_the_admin_reenrolls(world) -> None:

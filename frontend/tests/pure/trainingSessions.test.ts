@@ -26,8 +26,10 @@ describe('describeEntry pour les sessions', () => {
       entry({ before: { starts_on: '2026-12-02', ends_on: '2026-12-05' }, after: { starts_on: '2026-12-09', ends_on: '2026-12-09' } }),
       'Dates de la session changées : le 09/12/2026',
     ],
-    [entry({ before: { status: 'planned', cancel_reason: null }, after: { status: 'cancelled', cancel_reason: 'Formateur absent' } }), 'Session annulée : Formateur absent'],
-    [entry({ before: { status: 'cancelled' }, after: { status: 'planned' } }), 'Session remise en « planifiée » (annulation corrigée)'],
+    [entry({ before: { status: 'planned', failure_reason: null }, after: { status: 'failed', failure_reason: 'Formateur absent' } }), 'Session échouée : Formateur absent'],
+    [entry({ before: { status: 'failed' }, after: { status: 'planned' } }), 'Session remise en « planifiée » (échec corrigé)'],
+    // Avant US-038, une session échouée s'appelait « annulée » : l'entrée se lit pareil.
+    [entry({ before: { status: 'planned', cancel_reason: null }, after: { status: 'cancelled', cancel_reason: 'Salle prise' } }), 'Session échouée : Salle prise'],
   ])('%#', (input, text) => {
     expect(describeEntry(input)).toEqual({ text, needsDetails: false })
   })

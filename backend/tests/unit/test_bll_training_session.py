@@ -64,20 +64,34 @@ def test_a_session_ending_today_is_not_finished(bll) -> None:
     assert _plan(bll, start=date(2026, 11, 20), end=TODAY).display_status(TODAY) == "planned"
 
 
-def test_cancel_needs_a_reason_and_is_final_except_for_the_admin(bll) -> None:
+def test_failing_needs_a_reason_and_is_final_except_for_the_admin(bll) -> None:
     session = _plan(bll)
     with pytest.raises(InvalidInputError, match="motif"):
-        bll.cancel(actor(Role.COORDINATOR), session.id, "  ")
-    cancelled = bll.cancel(actor(Role.COORDINATOR), session.id, " Formateur absent ")
-    assert (cancelled.status, cancelled.cancel_reason, cancelled.display_status(TODAY)) == (SessionStatus.CANCELLED, "Formateur absent", "cancelled")
-    with pytest.raises(InvalidInputError, match="déjà annulée"):
-        bll.cancel(actor(Role.COORDINATOR), session.id, "x")
+        bll.fail(actor(Role.COORDINATOR), session.id, "  ")
+    with pytest.raises(ForbiddenError):
+        bll.fail(actor(Role.SECRETARY), session.id, "x")
+    failed = bll.fail(actor(Role.COORDINATOR), session.id, " Formateur absent ")
+    assert (failed.status, failed.failure_reason, failed.display_status(TODAY)) == (SessionStatus.FAILED, "Formateur absent", "failed")
+    with pytest.raises(InvalidInputError, match="déjà échouée"):
+        bll.fail(actor(Role.COORDINATOR), session.id, "x")
     with pytest.raises(ForbiddenError):
         bll.restore(actor(Role.COORDINATOR), session.id)
     restored = bll.restore(actor(Role.IT_ADMIN), session.id)
-    assert (restored.status, restored.cancel_reason) == (SessionStatus.PLANNED, None)
-    with pytest.raises(InvalidInputError, match="pas annulée"):
+    assert (restored.status, restored.failure_reason) == (SessionStatus.PLANNED, None)
+    with pytest.raises(InvalidInputError, match="pas échouée"):
         bll.restore(actor(Role.IT_ADMIN), session.id)
+
+
+def test_a_session_fails_only_until_the_day_before_it_starts(bll) -> None:
+    """US-038 : le jour même, ou après, l'échec ne se déclare plus, même par
+    l'administrateur ; la veille, il se déclare encore."""
+    for start in (TODAY, date(2026, 11, 20)):
+        started = _plan(bll, start=start, end=date(2026, 12, 5))
+        for role in (Role.COORDINATOR, Role.IT_ADMIN):
+            with pytest.raises(InvalidInputError, match="a commencé"):
+                bll.fail(actor(role), started.id, "Formateur absent")
+    tomorrow = _plan(bll, start=date(2026, 11, 25), end=date(2026, 11, 26))
+    assert bll.fail(actor(Role.IT_ADMIN), tomorrow.id, "Formateur absent").status is SessionStatus.FAILED
 
 
 def test_listing_puts_coming_sessions_first_and_trainers_do_not_see(bll) -> None:
@@ -110,11 +124,11 @@ def test_routes_show_the_deduced_status() -> None:
 def test_the_calendar_reads_a_period_and_filters_deduced_statuses(bll) -> None:
     long = _plan(bll, start=date(2026, 10, 15), end=date(2027, 1, 10))  # à cheval sur novembre
     nov = _plan(bll, start=date(2026, 11, 2), end=date(2026, 11, 6))  # terminée (aujourd'hui : 24/11)
-    cancelled = _plan(bll, start=date(2026, 11, 26), end=date(2026, 11, 27))
-    bll.cancel(actor(Role.COORDINATOR), cancelled.id, "x")
+    failed = _plan(bll, start=date(2026, 11, 26), end=date(2026, 11, 27))
+    bll.fail(actor(Role.COORDINATOR), failed.id, "x")
     _plan(bll, start=date(2026, 12, 2), end=date(2026, 12, 3))  # hors de novembre
     november = (date(2026, 11, 1), date(2026, 11, 30))
-    assert {s.id for s in bll.list(actor(Role.SECRETARY), period=november)} == {long.id, nov.id, cancelled.id}
+    assert {s.id for s in bll.list(actor(Role.SECRETARY), period=november)} == {long.id, nov.id, failed.id}
     visible = bll.list(actor(Role.SECRETARY), period=november, statuses={"planned", "finished"})
     assert {s.id for s in visible} == {long.id, nov.id}
     assert [s.id for s in bll.list(actor(Role.SECRETARY), period=november, statuses={"finished"})] == [nov.id]

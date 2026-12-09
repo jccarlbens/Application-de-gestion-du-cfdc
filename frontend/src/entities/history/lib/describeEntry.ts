@@ -170,7 +170,9 @@ function periodOf(values: Record<string, unknown> | null): string {
 }
 
 /** Une session de formation (US-015) : planifiée (avec sa demande depuis US-039), ses dates
- *  changées, annulée, remise en planifiée. */
+ *  changées, échouée, remise en planifiée. Avant US-038, une session échouée
+ *  s'appelait « annulée » : les anciennes entrées gardent `cancelled` et
+ *  `cancel_reason`, et se lisent de la même façon. */
 function describeSession(entry: HistoryEntry): EntryDescription | null {
   if (entry.action === 'create') return { text: `Session planifiée ${periodOf(entry.after)}`.trim(), needsDetails: false }
   if (entry.action !== 'update') return null
@@ -178,9 +180,9 @@ function describeSession(entry: HistoryEntry): EntryDescription | null {
   const parts: string[] = []
   if (keys.includes('status')) {
     parts.push(
-      entry.after?.status === 'cancelled'
-        ? `Session annulée : ${String(entry.after?.cancel_reason ?? '')}`
-        : 'Session remise en « planifiée » (annulation corrigée)',
+      entry.after?.status === 'failed' || entry.after?.status === 'cancelled'
+        ? `Session échouée : ${String(entry.after?.failure_reason ?? entry.after?.cancel_reason ?? '')}`
+        : 'Session remise en « planifiée » (échec corrigé)',
     )
   }
   // Avant US-039, un report ; depuis, les dates suivent celles de sa demande.

@@ -11,7 +11,7 @@ type Dto = {
   starts_on: string
   ends_on: string
   status: SessionStatus
-  cancel_reason: string | null
+  failure_reason: string | null
   planned_by_name: string
   domain_id?: string | null
   domain_name?: string | null
@@ -31,7 +31,7 @@ const toSession = (d: Dto): TrainingSession => ({
   startsOn: d.starts_on,
   endsOn: d.ends_on,
   status: d.status,
-  cancelReason: d.cancel_reason,
+  failureReason: d.failure_reason,
   plannedByName: d.planned_by_name,
   domainId: d.domain_id ?? null,
   domainName: d.domain_name ?? null,
@@ -56,8 +56,8 @@ export async function fetchTrainingSession(id: string): Promise<TrainingSession>
   return toSession(await apiGet<Dto>(`/training-sessions/${encodeURIComponent(id)}`))
 }
 
-export async function cancelTrainingSession(id: string, reason: string): Promise<TrainingSession> {
-  return toSession(await apiPostJson<Dto>(`/training-sessions/${id}/cancel`, { reason: reason.trim() || null }))
+export async function failTrainingSession(id: string, reason: string): Promise<TrainingSession> {
+  return toSession(await apiPostJson<Dto>(`/training-sessions/${id}/fail`, { reason: reason.trim() || null }))
 }
 
 export async function restoreTrainingSession(id: string): Promise<TrainingSession> {

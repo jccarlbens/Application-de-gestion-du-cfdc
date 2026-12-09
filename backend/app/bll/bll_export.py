@@ -30,18 +30,18 @@ from app.entities.ent_report import ColumnKind, EntColumn, EntReport, EntSection
 from app.entities.ent_training_session import EntTrainingSession
 from app.entities.ent_user import EntActor
 
-STATUS_LABELS = {"planned": "Planifiée", "finished": "Terminée", "cancelled": "Annulée"}
+STATUS_LABELS = {"planned": "Planifiée", "finished": "Terminée", "failed": "Échouée"}
 STATUS_FILTER_LABELS = {
     frozenset(): "Tous les statuts",
     frozenset({"planned", "finished"}): "Planifiées et terminées",
     frozenset({"planned"}): "Planifiées",
     frozenset({"finished"}): "Terminées",
-    frozenset({"cancelled"}): "Annulées",
+    frozenset({"failed"}): "Échouées",
 }
 NOT_EXPORTED = "Une fiche supprimée ne s'exporte pas."
 # Les deux notes de la vue d'ensemble (US-027), reprises dans le bilan.
 OVERVIEW_DEFINITION = (
-    "Une session tenue est planifiée, non annulée, et terminée dans la période ; "
+    "Une session tenue est planifiée, non échouée, et terminée dans la période ; "
     "une personne formée compte une fois, quel que soit son nombre de sessions."
 )
 BY_DOMAIN_NOTE = (

@@ -208,7 +208,7 @@ function OverviewContent() {
           </div>
           <Figures data={overview.data} />
           <p className="mt-2 text-xs text-brand-600">
-            Une session tenue est planifiée, non annulée, et terminée dans la période ; une personne formée compte une fois, quel que soit son nombre de sessions.
+            Une session tenue est planifiée, non échouée, et terminée dans la période ; une personne formée compte une fois, quel que soit son nombre de sessions.
           </p>
           <Section title="Par domaine"><ByDomain data={overview.data} /></Section>
           <Section title="Sessions en cours et à venir (30 jours)"><UpcomingSessions data={overview.data} /></Section>

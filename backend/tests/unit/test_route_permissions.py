@@ -94,7 +94,7 @@ EXPECTED = {
     ("GET", "/api/v1/trainings/{training_id}/sessions"): CATALOGUE,
     ("GET", "/api/v1/training-requests/{request_id}/sessions"): CATALOGUE,
     ("GET", "/api/v1/training-sessions/{session_id}"): CATALOGUE,
-    ("POST", "/api/v1/training-sessions/{session_id}/cancel"): {Role.COORDINATOR, Role.IT_ADMIN},
+    ("POST", "/api/v1/training-sessions/{session_id}/fail"): {Role.COORDINATOR, Role.IT_ADMIN},
     ("POST", "/api/v1/training-sessions/{session_id}/restore"): {Role.IT_ADMIN},
     ("GET", "/api/v1/training-sessions/{session_id}/slots"): CATALOGUE,
     ("POST", "/api/v1/training-sessions/{session_id}/slots"): {Role.COORDINATOR, Role.SERVICE_HEAD, Role.IT_ADMIN},

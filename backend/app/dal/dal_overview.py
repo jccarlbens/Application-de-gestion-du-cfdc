@@ -2,7 +2,7 @@
 seule, sans table à elle (une lecture n'écrit rien au journal, ADR 6).
 
 Définitions (décisions Q2 et 1 à 4 de l'affinage) :
-- **session tenue** : planifiée (non annulée), terminée (fin avant
+- **session tenue** : planifiée (non échouée), terminée (fin avant
   aujourd'hui), dont la date de fin tombe dans la période ;
 - **inscriptions** : les inscriptions non retirées à ces sessions ;
 - **personnes formées** : les participants distincts de ces inscriptions ;

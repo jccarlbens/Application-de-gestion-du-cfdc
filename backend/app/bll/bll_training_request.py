@@ -105,8 +105,8 @@ class BllTrainingRequest:
     def _check_move(self, actor: EntActor, current: EntTrainingRequest, starts_on: date, ends_on: date) -> None:
         """Les limites du report (US-015, US-016), reprises par US-039 (décision 2)."""
         state = current.state(self._today())
-        if state is RequestState.CANCELLED:
-            raise InvalidInputError("Sa session est annulée : ses dates ne changent plus.")
+        if state is RequestState.FAILED:
+            raise InvalidInputError("Sa session est échouée : ses dates ne changent plus.")
         if state is RequestState.FINISHED and Role.IT_ADMIN not in actor.roles:
             raise ForbiddenError("Cette formation est terminée : seul l'administrateur informatique peut changer ses dates.")
         # Les créneaux se décalent comme le début (US-016, décision 1A) ; aucun

@@ -76,7 +76,7 @@ type RecordDto = ParticipantDto & {
   created_at: string
   deleted_at?: string | null
   deletion_reason?: string | null
-  sessions: { id: string; training_title: string; label: string | null; starts_on: string; ends_on: string; status: 'planned' | 'finished' | 'cancelled' }[]
+  sessions: { id: string; training_title: string; label: string | null; starts_on: string; ends_on: string; status: 'planned' | 'finished' | 'failed' }[]
 }
 
 /** 50 participants par nom, filtrés par un nom ou un numéro (US-019). */

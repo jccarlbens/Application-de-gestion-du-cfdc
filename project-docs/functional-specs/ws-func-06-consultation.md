@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T18:45:03Z
+updated: 2026-12-09T20:23:39Z
 ---
 
 # WS-06 — Consultation : comportement
@@ -26,7 +26,7 @@ updated: 2026-12-09T18:45:03Z
 
 | Chiffre | Définition |
 |---|---|
-| **Sessions tenues** | Les sessions **planifiées** (non annulées), **terminées** (date de fin avant aujourd'hui), dont la **date de fin** tombe dans la période. Une session sans inscrit compte |
+| **Sessions tenues** | Les sessions **planifiées** (non échouées), **terminées** (date de fin avant aujourd'hui), dont la **date de fin** tombe dans la période. Une session sans inscrit compte |
 | **Personnes formées** | Les **personnes distinctes** inscrites (non retirées) à ces sessions : une personne qui a suivi deux sessions compte une fois. Réparties en **internes** et **externes**, d'après le participant |
 | **Inscriptions** | Les inscriptions non retirées à ces sessions |
 | **Demandes reçues** | Les demandes de formation dont la **date de réception** tombe dans la période, quel que soit leur état. Réparties en internes et externes, d'après la demande |
@@ -52,7 +52,7 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 - **Filtres :** formation (par ordre alphabétique), « du … au … », domaine, statut.
   - **La période vide montre toutes les dates.** Une seule borne laisse l'autre côté ouvert : « du 01/07/2026 » seul donne tout ce qui se tient depuis.
   - Une session apparaît si elle **touche** la période, même à cheval, comme au calendrier.
-  - Le statut vaut par défaut « Planifiées et terminées » : les annulées sont masquées, comme au calendrier.
+  - Le statut vaut par défaut « Planifiées et terminées » : les échouées sont masquées, comme au calendrier.
   - Un début après la fin est refusé à l'écran, sans interroger le serveur : « Le début de la période doit précéder sa fin. »
 - **Chaque ligne** donne la formation, le libellé, les dates, le statut et le **nombre d'inscrits** (non retirés, participant non supprimé), et mène à la session. Le nombre de sessions trouvées s'affiche au-dessus.
 - **L'ordre** des listes de sessions : à venir d'abord, les plus proches en tête, puis les passées, les plus récentes en tête.
@@ -71,7 +71,7 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 | **L'historique de formation d'un participant** | section « Sessions » de sa fiche | Formation, Libellé, Début, Fin, Statut | son nom, interne / externe, organisation, fonction (et ses numéros pour le coordonnateur et l'administrateur), le nombre de sessions | A4 portrait |
 
 - **Un export montre ce que l'écran montre au rôle**, ni plus ni moins : la secrétaire n'a aucun NIF, CIN ni téléphone dans ses fichiers.
-- **Les mêmes lignes qu'à l'écran :** la liste des sessions suit les filtres affichés ; les participants d'une session sont les inscrits actifs (un retiré n'y est pas) ; l'historique reprend toutes les sessions où la personne est inscrite, **annulées comprises**. Les fiches supprimées sont écartées.
+- **Les mêmes lignes qu'à l'écran :** la liste des sessions suit les filtres affichés ; les participants d'une session sont les inscrits actifs (un retiré n'y est pas) ; l'historique reprend toutes les sessions où la personne est inscrite, **échouées comprises**. Les fiches supprimées sont écartées.
 - **Une fiche supprimée ne s'exporte pas**, administrateur compris : les boutons ne s'affichent pas sur une session ou un participant supprimés, et le serveur répond « Une fiche supprimée ne s'exporte pas. »
 - **Le PDF :** « AAN — CUFDC » en haut de chaque page, le titre, l'en-tête ci-dessus, le tableau dont les titres de colonnes se répètent sur chaque page ; en pied de page, « Édité le JJ/MM/AAAA à HH:MM par Prénom Nom (badge) » (heure de l'AAN) et « Page N / M ». Pas de logo tant que le fichier n'est pas fourni.
 - **L'Excel :** une feuille ; le titre, l'en-tête et la ligne « Édité le … » au-dessus ; une ligne de titres en gras, avec un filtre automatique et figée au défilement ; les dates sont de vraies dates (`JJ/MM/AAAA`), le nombre d'inscrits un nombre.
@@ -119,8 +119,8 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 
 Une personne à plusieurs rôles reçoit l'union de ce que ses rôles permettent.
 
-- **Sessions à venir :** les sessions **en cours aujourd'hui** et celles qui **commencent d'ici 7 jours**, les plus proches d'abord, **5 au plus** (« et N autres » s'il y en a davantage), puis « Voir le calendrier ». Annulées et supprimées exclues ; « aujourd'hui » est celui de l'AAN. Le formateur ne voit que celles où il a un horaire ; chaque session et le lien du bas mènent à « Mes sessions ».
-- **Activité récente (7 derniers jours) :** les demandes de formation reçues, les sessions planifiées et les participants inscrits, **comptés par date d'enregistrement** dans l'application (et non par date de réception de la demande). Chaque nombre mène à sa liste, non filtrée : « Demandes de formation », la liste des sessions, « Participants ». Les fiches supprimées et les inscriptions retirées ne comptent pas ; une session annulée depuis compte, puisqu'elle a été planifiée.
+- **Sessions à venir :** les sessions **en cours aujourd'hui** et celles qui **commencent d'ici 7 jours**, les plus proches d'abord, **5 au plus** (« et N autres » s'il y en a davantage), puis « Voir le calendrier ». Échouées et supprimées exclues ; « aujourd'hui » est celui de l'AAN. Le formateur ne voit que celles où il a un horaire ; chaque session et le lien du bas mènent à « Mes sessions ».
+- **Activité récente (7 derniers jours) :** les demandes de formation reçues, les sessions planifiées et les participants inscrits, **comptés par date d'enregistrement** dans l'application (et non par date de réception de la demande). Chaque nombre mène à sa liste, non filtrée : « Demandes de formation », la liste des sessions, « Participants ». Les fiches supprimées et les inscriptions retirées ne comptent pas ; une session échouée depuis compte, puisqu'elle a été planifiée.
 - **Ce qui m'attend :** les demandes de correction **en attente** de l'administrateur (vers « Demandes de correction » ; c'est l'ancien compteur de l'accueil, qui n'apparaît plus qu'ici) ; **mes demandes de correction** en attente, et celles **répondues** (corrigées ou refusées) depuis 7 jours (vers « Mes demandes de correction »). Un nombre à zéro s'affiche quand même.
 - **Chiffres du mois :** sessions tenues, personnes formées, demandes reçues du mois en cours, **calculés par la vue d'ensemble** et donc identiques à elle ; lien « Voir la vue d'ensemble ».
 - **Rien de personnel :** le tableau de bord ne montre ni NIF, ni CIN, ni téléphone. Il n'est pas journalisé : il ne fait que lire.

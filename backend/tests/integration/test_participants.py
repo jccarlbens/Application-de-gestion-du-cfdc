@@ -159,8 +159,8 @@ def test_my_sessions_for_the_current_trainer_only(session_factory) -> None:
     now = planned(date(2026, 12, 1), date(2026, 12, 8), mine, "En cours")
     recent = planned(date(2026, 11, 10), date(2026, 11, 12), mine, "Récente")
     planned(date(2026, 10, 1), date(2026, 10, 2), mine, "Trop ancienne")
-    cancelled = planned(date(2026, 12, 20), date(2026, 12, 21), mine, "Annulée")
-    sessions.cancel(admin, cancelled.id, "Salle indisponible")
+    failed = planned(date(2026, 12, 20), date(2026, 12, 21), mine, "Échouée")
+    sessions.fail(admin, failed.id, "Salle indisponible")
     roses = planned(date(2026, 12, 22), date(2026, 12, 22), hers, "À Rose")
     planned(date(2026, 12, 23), date(2026, 12, 23), None, "Sans module")
 

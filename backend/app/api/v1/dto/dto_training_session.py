@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from app.entities.ent_training_session import EntTrainingSession
 
 
-class SessionCancelRequest(BaseModel):
+class SessionFailRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=10000)
 
 
@@ -19,9 +19,9 @@ class TrainingSessionResponse(BaseModel):
     label: str | None
     starts_on: date
     ends_on: date
-    # « planned », « finished » (déduit des dates) ou « cancelled ».
+    # « planned », « finished » (déduit des dates) ou « failed ».
     status: str
-    cancel_reason: str | None
+    failure_reason: str | None
     planned_by_name: str
     created_at: datetime
     # Une fiche supprimée (US-023) : seul l'administrateur la reçoit.

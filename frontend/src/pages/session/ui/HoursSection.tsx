@@ -227,8 +227,8 @@ export function HoursSection({ session, viewer }: { session: TrainingSession; vi
   const [warnings, setWarnings] = useState<SlotWarning[]>([])
   const slots = useQuery({ queryKey: ['session-slots', session.id], queryFn: () => fetchSessionSlots(session.id) })
   const modules = useQuery({ queryKey: ['modules', session.trainingId], queryFn: () => fetchModules(session.trainingId) })
-  const canAdd = canArrangeHours(viewer.roles) && session.status !== 'cancelled'
-  const admin = isAdmin(viewer.roles) && session.status !== 'cancelled'
+  const canAdd = canArrangeHours(viewer.roles) && session.status !== 'failed'
+  const admin = isAdmin(viewer.roles) && session.status !== 'failed'
   return (
     <section aria-labelledby="horaires" className="mt-8">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">

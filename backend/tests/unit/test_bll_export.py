@@ -28,7 +28,7 @@ def session(**kw) -> EntTrainingSession:
     values = dict(
         id=uuid.uuid4(), training_id=TRAINING, training_title="Conduite sur la rampe", request_id=None, request_service=None,
         label="Groupe A", starts_on=date(2026, 12, 1), ends_on=date(2026, 12, 5), status=SessionStatus.PLANNED,
-        cancel_reason=None, planned_by_name="X", created_at=datetime(2026, 11, 1, tzinfo=UTC), domain_id=DOMAIN,
+        failure_reason=None, planned_by_name="X", created_at=datetime(2026, 11, 1, tzinfo=UTC), domain_id=DOMAIN,
         domain_name="Sûreté-Sécurité", enrolled=2,
     )
     values.update(kw)
@@ -157,13 +157,13 @@ def test_personal_data_only_for_the_coordinator_and_the_administrator(role: Role
 def test_the_history_follows_the_participant_record() -> None:
     lea = person(is_external=True, organization="Air Caraïbes")
     record = EntParticipantRecord(participant=lea, created_by_name="X")
-    sessions = [session(status=SessionStatus.CANCELLED), session(starts_on=date(2026, 3, 2), ends_on=date(2026, 3, 2))]
+    sessions = [session(status=SessionStatus.FAILED), session(starts_on=date(2026, 3, 2), ends_on=date(2026, 3, 2))]
     participants = FakeParticipants(record=record, sessions=sessions)
     for role, personal in [(Role.SECRETARY, False), (Role.COORDINATOR, True)]:
         report = bll(participants=participants).participant(actor(role), lea.id)
         assert report.details[:2] == ["Participant : Étienne Léa", "Externe — Air Caraïbes · Agente de piste"]
         assert any("NIF 000-123-456-7" in d for d in report.details) is personal
-        assert [r[4] for r in report.rows] == ["Annulée", "Terminée"]
+        assert [r[4] for r in report.rows] == ["Échouée", "Terminée"]
         assert report.orientation is Orientation.PORTRAIT
         assert report.file_stem == "historique-etienne-lea"
 

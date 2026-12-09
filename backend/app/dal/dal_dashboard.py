@@ -64,7 +64,7 @@ class DalDashboard:
 
     def activity(self, since: datetime) -> tuple[int, int, int]:
         """Demandes reçues, sessions planifiées et inscriptions **enregistrées**
-        depuis `since` (date d'enregistrement, décision 1). Une session annulée
+        depuis `since` (date d'enregistrement, décision 1). Une session échouée
         depuis compte : elle a bien été planifiée."""
         with self._sessions() as session:
             requests = session.scalar(

@@ -1,10 +1,10 @@
 /** Le statut affiché : « terminée » est déduit des dates par le serveur. */
-export type SessionStatus = 'planned' | 'finished' | 'cancelled'
+export type SessionStatus = 'planned' | 'finished' | 'failed'
 
 export const SESSION_STATUS_LABELS: Record<SessionStatus, string> = {
   planned: 'Planifiée',
   finished: 'Terminée',
-  cancelled: 'Annulée',
+  failed: 'Échouée',
 }
 
 /** Une session de formation (US-015) ; à ne pas confondre avec une session de connexion. */
@@ -18,7 +18,7 @@ export type TrainingSession = {
   startsOn: string
   endsOn: string
   status: SessionStatus
-  cancelReason: string | null
+  failureReason: string | null
   plannedByName: string
   domainId: string | null
   domainName: string | null

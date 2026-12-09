@@ -5,9 +5,10 @@ import { CorrectionButton, RecordDeletion, type CorrectionOption } from '../../.
 import { HistoryPanel } from '../../../entities/history'
 import { activeEnrollments, fetchEnrollments, fullName } from '../../../entities/participant'
 import { fetchModules } from '../../../entities/training'
+import { localToday } from '../../../entities/training-request'
 import {
   SessionStatusBadge,
-  cancelTrainingSession,
+  failTrainingSession,
   fetchSessionSlots,
   fetchTrainingSession,
   formatDayLong,
@@ -42,11 +43,11 @@ function useApply(id: string) {
   }
 }
 
-function CancelForm({ session, onDone }: { session: TrainingSession; onDone: () => void }) {
+function FailForm({ session, onDone }: { session: TrainingSession; onDone: () => void }) {
   const apply = useApply(session.id)
   const [reason, setReason] = useState('')
   const mutation = useMutation({
-    mutationFn: () => cancelTrainingSession(session.id, reason),
+    mutationFn: () => failTrainingSession(session.id, reason),
     onSuccess: (updated) => {
       apply(updated)
       onDone()
@@ -54,14 +55,14 @@ function CancelForm({ session, onDone }: { session: TrainingSession; onDone: () 
   })
   const error = errorText(mutation.error)
   return (
-    <form onSubmit={(e: FormEvent) => { e.preventDefault(); mutation.mutate() }} noValidate className="mt-4 space-y-3 rounded-md border border-brand-100 p-4" aria-label="Annuler la session">
+    <form onSubmit={(e: FormEvent) => { e.preventDefault(); mutation.mutate() }} noValidate className="mt-4 space-y-3 rounded-md border border-brand-100 p-4" aria-label="Déclarer l'échec">
       <label className="block text-sm font-medium text-brand-900">
-        Motif de l'annulation
+        Motif de l'échec
         <textarea className={inputClass} rows={2} maxLength={2000} value={reason} onChange={(e) => { setReason(e.target.value); mutation.reset() }} />
       </label>
       {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={mutation.isPending} className={primary}>Annuler la session</button>
+        <button type="submit" disabled={mutation.isPending} className={primary}>Déclarer l'échec</button>
         <button type="button" onClick={onDone} className={secondary}>Revenir</button>
       </div>
     </form>
@@ -97,7 +98,7 @@ function SessionCorrection({ session }: { session: TrainingSession }) {
 function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const location = useLocation()
   const apply = useApply(id)
-  const [mode, setMode] = useState<'view' | 'cancel'>('view')
+  const [mode, setMode] = useState<'view' | 'fail'>('view')
   const session = useQuery({ queryKey: ['training-session', id], queryFn: () => fetchTrainingSession(id) })
   const modules = useQuery({
     queryKey: ['modules', session.data?.trainingId],
@@ -154,15 +155,18 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
           )}
         </Field>
         <Field label="Planifiée par">{s.plannedByName}</Field>
-        {s.status === 'cancelled' && <Field label="Motif de l'annulation">{s.cancelReason}</Field>}
+        {s.status === 'failed' && <Field label="Motif de l'échec">{s.failureReason}</Field>}
       </dl>
-      {s.requestId && s.status !== 'cancelled' && (
+      {s.requestId && s.status !== 'failed' && (
         <p className="mt-3 text-sm text-brand-900">Ses dates se changent en modifiant sa demande de formation.</p>
       )}
       {mode === 'view' && planner && (
         <div className="mt-4 flex flex-wrap gap-3">
-          {s.status !== 'cancelled' && <button type="button" className={secondary} onClick={() => setMode('cancel')}>Annuler la session</button>}
-          {s.status === 'cancelled' && admin && (
+          {/* Jusqu'à la veille de son premier jour (US-038) ; le serveur décide. */}
+          {s.status === 'planned' && s.startsOn > localToday() && (
+            <button type="button" className={secondary} onClick={() => setMode('fail')}>Déclarer l'échec</button>
+          )}
+          {s.status === 'failed' && admin && (
             <button type="button" className={secondary} disabled={restore.isPending} onClick={() => restore.mutate()}>
               Remettre en « planifiée »
             </button>
@@ -170,7 +174,7 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
         </div>
       )}
       {restore.error && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{errorText(restore.error)}</p>}
-      {mode === 'cancel' && <CancelForm session={s} onDone={() => setMode('view')} />}
+      {mode === 'fail' && <FailForm session={s} onDone={() => setMode('view')} />}
       {admin && <RecordDeletion type="training_session" id={s.id} deletedAt={s.deletedAt} reason={s.deletionReason} refresh={reload} />}
       <HoursSection session={s} viewer={viewer} />
       <ParticipantsSection session={s} viewer={viewer} />
