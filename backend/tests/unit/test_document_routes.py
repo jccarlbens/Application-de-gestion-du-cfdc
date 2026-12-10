@@ -26,8 +26,8 @@ def client(doc, tmp_path):
     app.dependency_overrides.clear()
 
 
-def test_the_admin_uploads_a_file(client, doc) -> None:
-    app.dependency_overrides[get_current_actor] = lambda: actor(Role.IT_ADMIN)
+def test_the_trainer_uploads_a_file(client, doc) -> None:
+    app.dependency_overrides[get_current_actor] = lambda: trainer()
     response = client.post(f"/api/v1/modules/{doc.module_id}/documents", files={"file": ("Cours.pdf", files.pdf(), "application/pdf")})
     assert response.status_code == 201
     assert response.json()["file_name"] == "Cours.pdf"
@@ -35,7 +35,7 @@ def test_the_admin_uploads_a_file(client, doc) -> None:
 
 
 def test_a_wrong_format_answers_422_in_french(client, doc) -> None:
-    app.dependency_overrides[get_current_actor] = lambda: actor(Role.IT_ADMIN)
+    app.dependency_overrides[get_current_actor] = lambda: trainer()
     response = client.post(f"/api/v1/modules/{doc.module_id}/documents", files={"file": ("image.png", b"\x89PNG", "image/png")})
     assert response.status_code == 422
     assert response.json()["detail"].startswith("Format refusé")
@@ -48,6 +48,15 @@ def test_the_trainer_downloads_with_the_original_name(client, doc) -> None:
     assert response.headers["content-type"] == "application/pdf"
     assert "attachment" in response.headers["content-disposition"]
     assert "filename*=utf-8''Cours%20d%27%C3%A9t%C3%A9.pdf" in response.headers["content-disposition"]
+
+
+def test_the_admin_no_longer_uploads_nor_lists_every_document(client, doc) -> None:
+    """US-034 : le dépôt est au formateur ; la page « Documents de cours » est retirée."""
+    app.dependency_overrides[get_current_actor] = lambda: actor(Role.IT_ADMIN)
+    pdf = {"file": ("Cours.pdf", files.pdf(), "application/pdf")}
+    assert client.post(f"/api/v1/modules/{doc.module_id}/documents", files=pdf).status_code == 403
+    assert client.post(f"/api/v1/documents/{doc.id}/replace", files=pdf).status_code == 403
+    assert client.get("/api/v1/documents").status_code in (404, 405)
 
 
 @pytest.mark.parametrize("role", [Role.SECRETARY, Role.COORDINATOR, Role.SERVICE_HEAD, Role.DIRECTION])

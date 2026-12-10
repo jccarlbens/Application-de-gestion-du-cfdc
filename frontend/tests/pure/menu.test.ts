@@ -12,6 +12,8 @@ describe('menuFor', () => {
     expect(labels(['it_admin'])).toEqual(
       MENU.filter((m) => !['mes-modules', 'mes-sessions', 'mes-corrections'].includes(m.key)).map((m) => m.label),
     )
+    // La page « Documents de cours » est retirée (US-034).
+    expect(labels(['it_admin'])).not.toContain('Documents de cours')
   })
 
   it('donne à la secrétaire les menus de consultation et de saisie, sans comptes ni vue d’ensemble', () => {

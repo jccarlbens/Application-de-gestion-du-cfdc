@@ -156,7 +156,7 @@ type MyTrainingDto = {
     id: string
     title: string
     description: string | null
-    documents: { id: string; file_name: string; size_bytes: number; uploaded_at: string }[]
+    documents: { id: string; file_name: string; size_bytes: number; uploaded_at: string; is_mine: boolean }[]
   }[]
 }
 
@@ -171,7 +171,7 @@ export async function fetchMyModules(): Promise<MyTraining[]> {
       id: m.id,
       title: m.title,
       description: m.description,
-      documents: m.documents.map((d) => ({ id: d.id, fileName: d.file_name, sizeBytes: d.size_bytes, uploadedAt: d.uploaded_at })),
+      documents: m.documents.map((d) => ({ id: d.id, fileName: d.file_name, sizeBytes: d.size_bytes, uploadedAt: d.uploaded_at, isMine: d.is_mine })),
     })),
   }))
 }

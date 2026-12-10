@@ -39,7 +39,7 @@ def world():
     docs = [
         _doc(module_id=m1.id, file_name="Vitesses.pdf"),
         _doc(module_id=m1.id, file_name="Ancien.pdf", replaced_by_id=uuid.uuid4()),
-        _doc(module_id=m3.id, file_name="Accueil.pptx"),
+        _doc(module_id=m3.id, file_name="Accueil.pptx", uploaded_by=paul.id),
     ]
     return {"bll": BllTraining(dal, FakeDocuments(docs)), "paul": paul, "rose": rose, "m2": m2}
 
@@ -83,4 +83,6 @@ def test_the_route_serves_the_connected_trainer_without_uploader(world) -> None:
         app.dependency_overrides.clear()
     assert [t["title"] for t in body] == ["Accueil VIP", "Rampe"]
     document = body[1]["modules"][0]["documents"][0]
-    assert set(document) == {"id", "file_name", "size_bytes", "uploaded_at"}
+    # Sans le nom de l'auteur ; seulement s'il est le sien, pour le remplacer (US-034).
+    assert set(document) == {"id", "file_name", "size_bytes", "uploaded_at", "is_mine"}
+    assert (document["is_mine"], body[0]["modules"][0]["documents"][0]["is_mine"]) == (False, True)

@@ -13,7 +13,9 @@ from app.entities.ent_user import EntActor, Role
 # Les documents de cours (US-012). Chaque route déclare ses rôles ; la BLL
 # vérifie de nouveau, et décide seule qui ouvre quel document.
 READERS = require_roles(*CATALOGUE_READERS)
-ADMIN_ONLY = require_roles(Role.IT_ADMIN)
+# Déposer et remplacer : le formateur ; la BLL vérifie qu'il est celui du
+# module, et l'auteur du document remplacé (US-034).
+TRAINERS = require_roles(Role.TRAINER)
 # Ouvrir un document : le formateur du module ou l'administrateur ; la BLL
 # vérifie que ce formateur est bien celui du module.
 OPENERS = require_roles(Role.TRAINER, Role.IT_ADMIN)
@@ -31,11 +33,6 @@ def _read(upload: UploadFile) -> bytes:
     return upload.file.read(settings.document_max_bytes + 1)
 
 
-@router.get("/documents", response_model=list[DocumentResponse])
-def list_documents(actor: EntActor = Depends(ADMIN_ONLY), bll: BllDocument = Depends(get_bll_document)):
-    return [DocumentResponse.from_entity(d) for d in bll.list_all(actor)]
-
-
 @router.get("/trainings/{training_id}/documents", response_model=list[DocumentResponse])
 def list_training_documents(
     training_id: UUID, actor: EntActor = Depends(READERS), bll: BllDocument = Depends(get_bll_document)
@@ -47,7 +44,7 @@ def list_training_documents(
 def upload_document(
     module_id: UUID,
     file: UploadFile = File(...),
-    actor: EntActor = Depends(ADMIN_ONLY),
+    actor: EntActor = Depends(TRAINERS),
     bll: BllDocument = Depends(get_bll_document),
 ):
     return DocumentResponse.from_entity(bll.upload(actor, module_id, file.filename or "", _read(file)))
@@ -57,7 +54,7 @@ def upload_document(
 def replace_document(
     document_id: UUID,
     file: UploadFile = File(...),
-    actor: EntActor = Depends(ADMIN_ONLY),
+    actor: EntActor = Depends(TRAINERS),
     bll: BllDocument = Depends(get_bll_document),
 ):
     return DocumentResponse.from_entity(bll.replace(actor, document_id, file.filename or "", _read(file)))

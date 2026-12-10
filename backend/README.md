@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-09T20:23:39Z
+updated: 2026-12-09T20:43:00Z
 ---
 
 # backend — API de l'application CUFDC
@@ -72,12 +72,11 @@ Copiez `.env.example` en `.env`.
 | `PUT /api/v1/modules/{id}` | Modifie un module : titre, description, formateur (administrateur) |
 | `GET /api/v1/trainers` | Les formateurs actifs, nom et badge seulement (secrétaire, coordonnateur, chef de service, administrateur) |
 | `GET /api/v1/trainings/{id}/documents` | Les documents de cours d'une formation : en vigueur pour tous sauf le formateur ; versions remplacées en plus pour l'administrateur |
-| `POST /api/v1/modules/{id}/documents` | Dépose un document (formulaire `file`) : PDF, Word, PowerPoint, 25 Mo au plus, contenu vérifié (administrateur) |
-| `POST /api/v1/documents/{id}/replace` | Remplace un document en vigueur ; l'ancien reste, « remplacé » (administrateur) |
+| `POST /api/v1/modules/{id}/documents` | Dépose un document (formulaire `file`) : PDF, Word, PowerPoint, 25 Mo au plus, contenu vérifié (formateur actuel du module, US-034) |
+| `POST /api/v1/documents/{id}/replace` | Remplace un document en vigueur ; l'ancien reste, « remplacé » (le formateur actuel, auteur du document, US-034) |
 | `GET /api/v1/documents/{id}/download` | Le fichier, sous son nom d'origine : formateur actuel du module, ou administrateur (seul à ouvrir une version remplacée) |
-| `GET /api/v1/documents` | Tous les documents (administrateur) |
 | `GET /api/v1/me/slots` | Les créneaux des 30 prochains jours de la personne connectée, formateur actuel du module, sessions échouées exclues (formateur) |
-| `GET /api/v1/me/modules` | « Mes modules » : les modules dont la personne connectée est le formateur actuel, par formation, avec leurs documents en vigueur (formateur) |
+| `GET /api/v1/me/modules` | « Mes modules » : les modules dont la personne connectée est le formateur actuel, par formation, avec leurs documents en vigueur et, pour chacun, `is_mine` : il l'a déposé et peut le remplacer (formateur) |
 | `GET /api/v1/training-requests?state=…`, `GET /api/v1/training-requests/{id}` | Les demandes de formation, de la plus récente à la plus ancienne, avec leur session et ses dates ; filtre `planned`, `finished`, `failed`, l'état de leur session (tous sauf le formateur) |
 | `POST /api/v1/training-requests` | Enregistre une demande avec les dates de la formation, et crée sa session (secrétaire, coordonnateur, chef de service, administrateur ; US-039) |
 | `PUT /api/v1/training-requests/{id}` | Ajuste une demande, sauf sa formation ; de nouvelles dates déplacent sa session et ses créneaux (secrétaire, coordonnateur, administrateur ; formation terminée : administrateur) |

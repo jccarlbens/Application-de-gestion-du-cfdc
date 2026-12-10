@@ -94,6 +94,7 @@ def _entity(doc: CourseDocumentModel, module: ModuleModel, training: TrainingMod
         file_name=doc.file_name,
         content_type=doc.content_type,
         size_bytes=doc.size_bytes,
+        uploaded_by=doc.uploaded_by,
         uploaded_by_name=uploader,
         uploaded_at=doc.uploaded_at,
         replaced_by_id=doc.replaced_by_id,
@@ -125,16 +126,6 @@ class DalDocument:
             )
             return [_entity(*row) for row in rows]
 
-    def list_all(self) -> list[EntDocument]:
-        with self._sessions() as session:
-            rows = session.execute(
-                _select()
-                # Les documents d'un module ou d'une formation supprimés disparaissent avec eux (US-023).
-                .where(ModuleModel.deleted_at.is_(None), TrainingModel.deleted_at.is_(None))
-                .order_by(TrainingModel.title, ModuleModel.created_at, CourseDocumentModel.uploaded_at)
-            )
-            return [_entity(*row) for row in rows]
-
     def list_current_for_modules(self, module_ids: list[uuid.UUID]) -> list[EntDocument]:
         """Les documents en vigueur de ces modules, dans l'ordre des dépôts (US-013)."""
         if not module_ids:
@@ -147,10 +138,18 @@ class DalDocument:
             )
             return [_entity(*row) for row in rows]
 
-    def module_exists(self, module_id: uuid.UUID) -> bool:
+    def module_trainer(self, module_id: uuid.UUID) -> uuid.UUID | None:
+        """Le formateur actuel d'un module vivant (US-034) ; un module supprimé,
+        ou d'une formation supprimée, n'existe plus."""
         with self._sessions() as session:
-            model = session.get(ModuleModel, module_id)
-            return model is not None and model.deleted_at is None
+            row = session.execute(
+                select(ModuleModel.trainer_id)
+                .join(TrainingModel, TrainingModel.id == ModuleModel.training_id)
+                .where(ModuleModel.id == module_id, ModuleModel.deleted_at.is_(None), TrainingModel.deleted_at.is_(None))
+            ).one_or_none()
+            if row is None:
+                raise RecordNotFoundError("Ce module n'existe pas.")
+            return row[0]
 
     def add(self, module_id: uuid.UUID, new: EntNewDocument, uploaded_by: uuid.UUID, replaces: uuid.UUID | None = None):
         """Range le fichier, puis enregistre sa fiche ; `replaces` marque, dans

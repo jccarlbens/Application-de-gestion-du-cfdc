@@ -1,6 +1,6 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-12-03T13:10:34Z
+updated: 2026-12-09T20:43:00Z
 ---
 
 # WS-02 — Formations et modules : comportement
@@ -18,7 +18,7 @@ updated: 2026-12-03T13:10:34Z
 | Désigner le formateur d'un module « à désigner » | ✅ | ✅ | ✅ | — | ✅ | — |
 | Modifier une formation ou un module, changer un formateur déjà désigné | — | — | — | — | ✅ | — |
 | Ajouter ou renommer un domaine, un sous-domaine | — | — | — | — | ✅ | — |
-| Déposer ou remplacer un document de cours | — | — | — | — | ✅ | — |
+| Déposer un document de cours, remplacer un document qu'on a déposé (US-034) | — | — | — | ✅ *(ses modules)* | — | — |
 | Ouvrir un document en vigueur | — | — | — | ✅ *(ses modules)* | ✅ | — |
 | Ouvrir une version remplacée | — | — | — | — | ✅ | — |
 | « Mes modules » | — | — | — | ✅ | — | — |
@@ -62,16 +62,18 @@ Une personne qui a plusieurs rôles cumule leurs droits : par exemple, à la foi
 
 ## Documents de cours
 
-- **Dépôt :** l'administrateur dépose un document **dans un module**, sur la fiche de la formation.
+- **Dépôt :** le **formateur actuel** d'un module y dépose un document, depuis « Mes modules » (US-034). Personne d'autre ne dépose, administrateur compris ; les documents déposés avant par l'administrateur restent en place.
   - Seuls les **PDF, Word (`.doc`, `.docx`) et PowerPoint (`.ppt`, `.pptx`)** de **25 Mo au plus** sont acceptés.
   - Le contenu du fichier doit correspondre à son extension ; un faux PDF est refusé. Un ancien `.doc` ou `.ppt` est reconnu comme document Office ancien, sans distinction entre Word et PowerPoint.
   - Les refus sont en français : « Format refusé… », « Le fichier dépasse 25 Mo. », « Le contenu du fichier ne correspond pas à son extension… ».
 - **Remplacer** un document dépose une nouvelle version. L'ancienne passe dans « Versions remplacées », que seul l'administrateur ouvre.
+  - Le formateur ne remplace que **les documents qu'il a lui-même déposés**, et seulement tant qu'il est le formateur du module (US-034). Un document déposé par un ancien formateur ou par l'administrateur reste tel quel : il l'ouvre, mais ne le remplace pas. Refus : « Vous ne remplacez que les documents que vous avez déposés. »
+  - **Un document ne se supprime pas seul** : il disparaît avec son module ou sa formation (`ws-func-05-traceability.md`).
 - **Ce que chacun voit :**
   - tous ceux qui voient la fiche voient la liste des documents en vigueur de chaque module : nom, taille, date, déposé par ;
   - seuls le **formateur actuel du module** et l'administrateur **ouvrent** un document. Si le module change de formateur, l'ancien formateur perd l'accès.
 - **Téléchargement :** le fichier garde son nom d'origine.
-- **Page « Documents de cours »** (administrateur) : tous les documents en vigueur, par formation puis par module, avec un lien vers chaque fiche.
+- **La page « Documents de cours »** de l'administrateur est retirée (US-034) : il voit et ouvre les documents sur la fiche de chaque formation, versions remplacées comprises.
 - **Sur le serveur de test** (Render gratuit), les fichiers disparaissent à chaque redémarrage ; la fiche du document reste. Le téléchargement répond alors « Le fichier de ce document est introuvable sur le serveur. »
 
 ## « Mes modules » (formateur)
@@ -79,6 +81,7 @@ Une personne qui a plusieurs rôles cumule leurs droits : par exemple, à la foi
 - **La page** montre les modules dont la personne est le **formateur actuel**, regroupés par formation, triées par intitulé.
   - Pour chaque formation : l'intitulé, le classement et la description.
   - Pour chaque module : le titre, la description, et les documents en vigueur (nom, taille, date), qu'il télécharge.
+  - Depuis US-034, sous chaque module, **« Déposer un document dans « … » »**, et **« Remplacer « … » »** sur chaque document qu'il a déposé ; la liste se relit après l'envoi. Un fichier de plus de 25 Mo est refusé avant l'envoi.
   - Depuis l'Epic 3 (US-017), sous chaque module, ses **prochains créneaux** des 30 prochains jours : `ws-func-03-requests-and-planning.md` § Le formateur.
 - **Ce que le formateur ne voit pas :** les modules des autres formateurs, les modules « à désigner », les versions remplacées, ni le nom de la personne qui a déposé un document.
 - **Sans module**, la page affiche « Aucun module ne vous est confié pour l'instant ».

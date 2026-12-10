@@ -119,6 +119,8 @@ class MyDocumentResponse(BaseModel):
     file_name: str
     size_bytes: int
     uploaded_at: datetime
+    # Le sien : il peut le remplacer (US-034) ; on ne dit pas qui d'autre l'a déposé.
+    is_mine: bool
 
 
 class MyModuleResponse(BaseModel):
@@ -137,7 +139,7 @@ class MyTrainingResponse(BaseModel):
     modules: list[MyModuleResponse]
 
     @classmethod
-    def from_entity(cls, training: EntMyTraining) -> "MyTrainingResponse":
+    def from_entity(cls, training: EntMyTraining, user_id: UUID) -> "MyTrainingResponse":
         return cls(
             id=training.id,
             title=training.title,
@@ -150,7 +152,10 @@ class MyTrainingResponse(BaseModel):
                     title=m.title,
                     description=m.description,
                     documents=[
-                        MyDocumentResponse(id=d.id, file_name=d.file_name, size_bytes=d.size_bytes, uploaded_at=d.uploaded_at)
+                        MyDocumentResponse(
+                            id=d.id, file_name=d.file_name, size_bytes=d.size_bytes, uploaded_at=d.uploaded_at,
+                            is_mine=d.uploaded_by == user_id,
+                        )
                         for d in m.documents
                     ],
                 )

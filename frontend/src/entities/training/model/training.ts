@@ -57,7 +57,8 @@ export function trainerLabel(trainer: Trainer | null): string {
 }
 
 /** « Mes modules » (US-013) : ce que voit le formateur, sans « déposé par ». */
-export type MyDocument = { id: string; fileName: string; sizeBytes: number; uploadedAt: string }
+/** `isMine` : il l'a déposé, et peut donc le remplacer (US-034). */
+export type MyDocument = { id: string; fileName: string; sizeBytes: number; uploadedAt: string; isMine: boolean }
 export type MyModule = { id: string; title: string; description: string | null; documents: MyDocument[] }
 export type MyTraining = {
   id: string

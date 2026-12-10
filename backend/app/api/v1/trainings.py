@@ -146,4 +146,4 @@ def update_module(
 
 @router.get("/me/modules", response_model=list[MyTrainingResponse])
 def my_modules(actor: EntActor = Depends(require_roles(Role.TRAINER)), bll: BllTraining = Depends(get_bll_training)):
-    return [MyTrainingResponse.from_entity(t) for t in bll.my_modules(actor)]
+    return [MyTrainingResponse.from_entity(t, actor.user_id) for t in bll.my_modules(actor)]

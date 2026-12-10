@@ -280,44 +280,13 @@ describe('Les documents de cours sur la fiche', () => {
     expect(screen.queryByText(/Remplacer/)).not.toBeInTheDocument()
   })
 
-  it("donne à l'administrateur le lien, « Remplacer » et les versions remplacées", async () => {
+  it("donne à l'administrateur le lien et les versions remplacées, sans dépôt (US-034)", async () => {
     trainingPage(['it_admin'], [module({ trainer: PAUL })], {
       '/trainings/t-1/documents': () => json([doc({ id: 'd-0', file_name: 'Ancien.pdf', replaced_by_id: 'd-1' }), doc()]),
     })
     expect(await screen.findByRole('link', { name: 'Cours.pdf' })).toHaveAttribute('href', '/api/v1/documents/d-1/download')
-    expect(screen.getByText('Remplacer « Cours.pdf »')).toBeInTheDocument()
     expect(screen.getByText('Versions remplacées (1)')).toBeInTheDocument()
-    expect(screen.queryByText('Remplacer « Ancien.pdf »')).not.toBeInTheDocument()
-  })
-
-  it("envoie le fichier choisi par l'administrateur", async () => {
-    const fetchMock = trainingPage(['it_admin'], [module({ trainer: PAUL })], {
-      '/modules/m-1/documents': () => json(doc(), 201),
-    })
-    const file = new File(['%PDF-1.4'], 'Nouveau.pdf', { type: 'application/pdf' })
-    await userEvent.upload(await screen.findByLabelText('Déposer un document'), file)
-    const calls = fetchMock.mock.calls as unknown as [string, RequestInit | undefined][]
-    const call = calls.find(([url]) => String(url).endsWith('/modules/m-1/documents'))
-    expect(call?.[1]?.method).toBe('POST')
-    const body = call?.[1]?.body
-    expect(body instanceof FormData && body.get('file')).toBe(file)
-  })
-
-  it('refuse tout de suite un fichier de plus de 25 Mo', async () => {
-    const fetchMock = trainingPage(['it_admin'], [module({ trainer: PAUL })])
-    const big = new File(['x'], 'Gros.pdf', { type: 'application/pdf' })
-    Object.defineProperty(big, 'size', { value: 26 * 1024 * 1024 })
-    await userEvent.upload(await screen.findByLabelText('Déposer un document'), big)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Le fichier dépasse 25 Mo.')
-    const calls = fetchMock.mock.calls as unknown as [string][]
-    expect(calls.some(([url]) => String(url).endsWith('/modules/m-1/documents'))).toBe(false)
-  })
-
-  it('affiche le refus du serveur en français', async () => {
-    trainingPage(['it_admin'], [module({ trainer: PAUL })], {
-      '/modules/m-1/documents': () => json({ detail: 'Le contenu du fichier ne correspond pas à son extension (.pdf) : il n’est pas accepté.' }, 422),
-    })
-    await userEvent.upload(await screen.findByLabelText('Déposer un document'), new File(['MZ'], 'faux.pdf'))
-    expect(await screen.findByRole('alert')).toHaveTextContent('ne correspond pas à son extension')
+    expect(screen.queryByText(/Remplacer/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Déposer un document/)).not.toBeInTheDocument()
   })
 })
