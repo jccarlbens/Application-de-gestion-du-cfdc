@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useId, useState, type ChangeEvent } from 'react'
 import { ApiError } from '../../../shared/api'
 import { ACCEPTED_EXTENSIONS, MAX_BYTES, type CourseDocument } from '../model/document'
+import { buttonClass } from '../../../shared/ui'
 
 function errorText(error: unknown): string | null {
   if (!error) return null
@@ -39,7 +40,7 @@ export function FilePicker({
   const error = tooBig ? 'Le fichier dépasse 25 Mo.' : errorText(mutation.error)
   return (
     <span className="inline-block">
-      <label htmlFor={id} className="cursor-pointer text-sm text-brand-700 underline">
+      <label htmlFor={id} className={buttonClass('secondary', 'sm', 'cursor-pointer')}>
         {mutation.isPending ? 'Envoi…' : label}
       </label>
       <input id={id} type="file" accept={ACCEPTED_EXTENSIONS} className="sr-only" onChange={pick} disabled={mutation.isPending} />

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T20:23:39Z
+updated: 2026-12-11T16:44:08Z
 ---
 
 # WS-06 — Consultation : implémentation
@@ -63,9 +63,9 @@ La couche `pages` est à la limite de 20 tranches de Steiger : l'écran rejoint 
 
 ### Frontend
 
-- `entities/training-session/model/search.ts` : `SessionSearch`, `searchFromParams` / `searchToParams` (l'adresse), `searchQuery` (la requête de l'API), `searchError`, `isListView` ; `api/trainingSessions.ts` : `searchTrainingSessions(query)`.
-- `pages/sessions/ui/SessionsHeader.tsx` (le titre, « Calendrier / Liste » ; « Planifier une session » retiré par US-039), `SessionSearchView.tsx` (la vue « Liste ») ; `SessionsPage` choisit la vue d'après `vue=liste`.
-- **Le retour depuis une session :** les liens de la liste passent `state.back` (l'adresse de la recherche) ; `pages/session` le reprend pour son lien « Sessions », seulement s'il commence par `/sessions?`.
+- `entities/training-session/model/search.ts` : `SessionSearch`, `searchFromParams` / `searchToParams` (l'adresse), `searchQuery` (la requête de l'API), `searchError`, `isOldCalendarLink` (US-037 : une ancienne adresse `/sessions?mois=…` sans `vue=liste`) ; `api/trainingSessions.ts` : `searchTrainingSessions(query)`.
+- `pages/sessions/ui/SessionSearchView.tsx` (la liste) sous `PlanningTabs` ; `SessionsPage` renvoie une ancienne adresse du calendrier vers `/calendrier` (`Navigate replace`). `SessionsHeader` (« Calendrier / Liste ») est retiré par US-037 ; `searchToParams` n'écrit plus `vue`.
+- **Le retour depuis une session :** les liens de la liste passent `state.back` (l'adresse de la recherche) ; `pages/session` le reprend pour son lien « Sessions », seulement s'il commence par `/sessions` ou `/calendrier` (regex `^/(sessions|calendrier)(\?|$)`) ; le bouton s'appelle alors « Sessions » ou « Calendrier ».
 - Un changement de filtre remplace l'entrée d'historique (`replace`) : le retour du navigateur saute les étapes de la recherche.
 
 ### Tests

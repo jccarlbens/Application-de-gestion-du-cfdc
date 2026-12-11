@@ -1,5 +1,6 @@
 import { downloadUrl, formatDay, formatSize, isCurrent, type CourseDocument } from '../../../entities/document'
 import { isAdmin, type Viewer } from '../../../entities/viewer'
+import { buttonClass } from '../../../shared/ui'
 
 function DocumentLine({ document, viewer }: { document: CourseDocument; viewer: Viewer }) {
   const admin = isAdmin(viewer.roles)
@@ -8,7 +9,7 @@ function DocumentLine({ document, viewer }: { document: CourseDocument; viewer: 
       {/* Seuls le formateur du module et l'administrateur ouvrent un document
           (le serveur le vérifie) ; le formateur les ouvre depuis « Mes modules ». */}
       {admin ? (
-        <a href={downloadUrl(document.id)} className="font-medium text-brand-700 underline">
+        <a href={downloadUrl(document.id)} className={buttonClass('secondary', 'sm')}>
           {document.fileName}
         </a>
       ) : (

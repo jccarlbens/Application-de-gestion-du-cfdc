@@ -26,7 +26,7 @@ function urls(fetchMock: ReturnType<typeof renderApp>) {
   return (fetchMock.mock.calls as unknown as [string][]).map(([url]) => url)
 }
 
-function page(roles: string[], at = '/sessions?vue=liste', responses: Record<string, () => Response> = {}) {
+function page(roles: string[], at = '/sessions', responses: Record<string, () => Response> = {}) {
   return renderApp(<SessionsPage />, {
     at, path: '/sessions',
     responses: {
@@ -42,7 +42,7 @@ function page(roles: string[], at = '/sessions?vue=liste', responses: Record<str
   })
 }
 
-describe('La vue « Liste » des sessions (US-028)', () => {
+describe('L’onglet « Sessions » de « Demandes et planification » (US-028, US-037)', () => {
   it('liste toutes les dates par défaut, avec les inscrits, chaque ligne vers sa session', async () => {
     page(['secretary'])
     const found = await screen.findByRole('region', { name: 'Sessions trouvées' })
@@ -51,14 +51,17 @@ describe('La vue « Liste » des sessions (US-028)', () => {
     expect(rows[1]).toHaveTextContent('Conduite sur la rampeGroupe Adu 2 au 5 décembre 2026Planifiée3')
     expect(rows[2]).toHaveTextContent('le 1 juin 2026Terminée1')
     expect(within(rows[1]).getByRole('link', { name: 'Conduite sur la rampe' })).toHaveAttribute('href', '/sessions/s-1')
-    expect(screen.getByRole('link', { name: 'Liste' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Sessions' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Demandes' })).toHaveAttribute('href', '/demandes')
+    expect(screen.getByRole('link', { name: 'Nouvelle demande' })).toHaveAttribute('href', '/demandes/nouvelle')
+    expect(screen.getByRole('link', { name: 'Demandes et planification' })).toHaveAttribute('aria-current', 'page')
     // Les formations par ordre alphabétique.
     const options = within(screen.getByLabelText('Formation')).getAllByRole('option').map((o) => o.textContent)
     expect(options).toEqual(['Toutes les formations', 'Accueil des passagers', 'Conduite sur la rampe'])
   })
 
   it("filtre par formation et par période, et l'écrit dans l'adresse", async () => {
-    const fetchMock = page(['secretary'], '/sessions?vue=liste', {
+    const fetchMock = page(['secretary'], '/sessions', {
       '/training-sessions?training_id=t-1&status=planned&status=finished': () => json([session()]),
       '/training-sessions?training_id=t-1&from=2026-06-01&status=planned&status=finished': () => json([session()]),
     })
@@ -68,7 +71,20 @@ describe('La vue « Liste » des sessions (US-028)', () => {
     await userEvent.type(screen.getByLabelText('Du'), '2026-06-01')
     await vi.waitFor(() => expect(urls(fetchMock)).toContain('/api/v1/training-sessions?training_id=t-1&from=2026-06-01&status=planned&status=finished'))
     expect(urls(fetchMock)).toContain('/api/v1/training-sessions?training_id=t-1&from=2026-06-01&status=planned&status=finished')
-    expect(screen.getByRole('link', { name: 'Effacer les filtres' })).toHaveAttribute('href', '/sessions?vue=liste')
+    expect(screen.getByRole('link', { name: 'Effacer les filtres' })).toHaveAttribute('href', '/sessions')
+  })
+
+  it('ouvre une session en cliquant n’importe où sur sa ligne', async () => {
+    page(['secretary'])
+    const found = await screen.findByRole('region', { name: 'Sessions trouvées' })
+    const rows = within(within(found).getByRole('table')).getAllByRole('row')
+    await userEvent.click(within(rows[1]).getByText('Planifiée'))
+    expect(await screen.findByText('Autre page')).toBeInTheDocument()
+  })
+
+  it('mène un ancien lien du calendrier (`/sessions?mois=…`) au calendrier (US-037)', async () => {
+    page(['secretary'], '/sessions?mois=2026-12')
+    expect(await screen.findByText('Autre page')).toBeInTheDocument()
   })
 
   it("reprend les filtres de l'adresse", async () => {
@@ -117,7 +133,15 @@ describe('Le retour depuis une session (US-028)', () => {
     expect(await screen.findByRole('link', { name: 'Sessions' })).toHaveAttribute('href', '/sessions?vue=liste&formation=t-1')
   })
 
-  it('ramène au calendrier sinon', async () => {
+  it('ramène au calendrier, mois compris, quand on en vient (US-037)', async () => {
+    sessionPage({ back: '/calendrier?mois=2026-12' })
+    // « Calendrier » est aussi une entrée du menu : le retour est le second lien.
+    await screen.findByRole('heading', { name: /Conduite sur la rampe/ })
+    const links = screen.getAllByRole('link', { name: 'Calendrier' })
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/calendrier', '/calendrier?mois=2026-12'])
+  })
+
+  it('ramène à la liste sinon', async () => {
     sessionPage({ back: 'https://ailleurs.example' })
     expect(await screen.findByRole('link', { name: 'Sessions' })).toHaveAttribute('href', '/sessions')
   })

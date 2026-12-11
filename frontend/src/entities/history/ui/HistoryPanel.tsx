@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { fetchHistory } from '../api/history'
 import { describeEntry, formatWhen } from '../lib/describeEntry'
 import { authorOf, type HistoryEntry, type SubjectType } from '../model/history'
+import { buttonClass } from '../../../shared/ui'
 
 function Details({ entry }: { entry: HistoryEntry }) {
   const [open, setOpen] = useState(false)
@@ -12,7 +13,7 @@ function Details({ entry }: { entry: HistoryEntry }) {
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="ml-2 text-sm text-brand-700 underline"
+        className={buttonClass('ghost', 'sm', 'ml-2')}
       >
         Détails
       </button>

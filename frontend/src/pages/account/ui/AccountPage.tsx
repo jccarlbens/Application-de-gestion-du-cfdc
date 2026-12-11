@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
   StatusBadge,
   accountStatus,
@@ -13,7 +13,7 @@ import {
 import { HistoryPanel } from '../../../entities/history'
 import { ALL_ROLES, ROLE_LABELS, canManageAccounts, isAdmin, rolesLabel, type Role } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied, ConfirmDialog } from '../../../shared/ui'
+import { AccessDenied, BackLink, ConfirmDialog } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 type Pending = { kind: 'action'; action: AccountAction } | { kind: 'roles' } | null
@@ -173,9 +173,7 @@ export function AccountPage() {
       {(viewer) =>
         canManageAccounts(viewer.roles) ? (
           <div className="max-w-3xl">
-            <Link to="/comptes" className="mb-4 inline-block text-sm text-brand-700 underline">
-              ← Tous les comptes
-            </Link>
+            <BackLink to="/comptes">Tous les comptes</BackLink>
             <AccountDetails badge={badge} admin={isAdmin(viewer.roles)} />
           </div>
         ) : (

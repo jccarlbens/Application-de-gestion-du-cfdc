@@ -1,7 +1,7 @@
 import { STATUS_FILTERS, statusesFor, type StatusFilter } from './calendar'
 
 /** La recherche de sessions (US-028) : tous les filtres, lus et écrits dans
- *  l'adresse (`/sessions?vue=liste&formation=…&du=…&au=…&domaine=…&statut=…`). */
+ *  l'adresse (`/sessions?formation=…&du=…&au=…&domaine=…&statut=…` ; avant US-037, avec `vue=liste`, qui est ignoré). */
 export type SessionSearch = {
   trainingId: string
   from: string
@@ -24,9 +24,10 @@ function isStatus(value: string | null): value is StatusFilter {
   return STATUS_FILTERS.some((f) => f.value === value)
 }
 
-/** La vue de « Sessions et calendrier » : la liste si `vue=liste`. */
-export function isListView(params: URLSearchParams): boolean {
-  return params.get('vue') === 'liste'
+/** Un ancien lien du calendrier (`/sessions?mois=…`, avant US-037), à rediriger
+ *  vers `/calendrier` ; un lien avec `vue=liste` reste la liste. */
+export function isOldCalendarLink(params: URLSearchParams): boolean {
+  return params.get('vue') !== 'liste' && params.has('mois')
 }
 
 /** Les filtres de l'adresse ; une valeur illisible est ignorée. */
@@ -45,7 +46,7 @@ export function searchFromParams(params: URLSearchParams): SessionSearch {
 
 /** Les paramètres de l'adresse : seulement les filtres choisis. */
 export function searchToParams(search: SessionSearch): Record<string, string> {
-  const params: Record<string, string> = { vue: 'liste' }
+  const params: Record<string, string> = {}
   if (search.trainingId) params.formation = search.trainingId
   if (search.from) params.du = search.from
   if (search.to) params.au = search.to

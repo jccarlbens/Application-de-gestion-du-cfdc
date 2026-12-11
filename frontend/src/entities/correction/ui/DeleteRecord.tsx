@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError } from '../../../shared/api'
 import { deleteRecord, restoreRecord, type DeletableType } from '../api/deletions'
 import { TEXT_MAX } from '../model/correction'
+import { buttonClass } from '../../../shared/ui'
 
 const inputClass = 'mt-1 w-full rounded-md border border-brand-100 px-3 py-2'
 
@@ -28,7 +29,7 @@ function ReasonAction({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={compact ? 'text-sm font-medium text-red-800 underline' : 'rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-50'}
+        className={compact ? buttonClass('danger-ghost', 'sm') : buttonClass('danger')}
       >
         {label}
       </button>

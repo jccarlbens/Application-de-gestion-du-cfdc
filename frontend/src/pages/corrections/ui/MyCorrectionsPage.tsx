@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import {
   KIND_LABELS,
   MY_CORRECTIONS_KEY,
@@ -12,7 +11,7 @@ import {
 } from '../../../entities/correction'
 import { canRequestCorrection, canSeeCatalogue, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, ButtonLink } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 const STATUS_COLORS: Record<CorrectionStatus, string> = {
@@ -41,7 +40,7 @@ function Item({ request, viewer }: { request: CorrectionRequest; viewer: Viewer 
     <li className="rounded-md border border-brand-100 p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="font-medium text-brand-900">
-          {path ? <Link to={path} className="underline">{request.targetLabel}</Link> : request.targetLabel}
+          {path ? <ButtonLink to={path} variant="ghost" size="sm" className="-ml-2.5 text-base text-brand-900">{request.targetLabel}</ButtonLink> : request.targetLabel}
         </p>
         <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[request.status]}`}>{STATUS_LABELS[request.status]}</span>
       </div>

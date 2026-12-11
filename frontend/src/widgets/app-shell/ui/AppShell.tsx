@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
-import { NavLink, Navigate, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { logout, useViewer, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { menuFor } from '../model/menu'
+import { isMenuItemActive, menuFor } from '../model/menu'
 
 const EXPIRED = 'Votre session a expiré, reconnectez-vous.'
 
@@ -12,6 +12,7 @@ const EXPIRED = 'Votre session a expiré, reconnectez-vous.'
 export function AppShell({ children }: { children: (viewer: Viewer) => ReactNode }) {
   const viewer = useViewer()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const queryClient = useQueryClient()
   const [menuOpen, setMenuOpen] = useState(false)
   const signOut = useMutation({
@@ -80,9 +81,14 @@ export function AppShell({ children }: { children: (viewer: Viewer) => ReactNode
             </li>
             {items.map((item) => (
               <li key={item.key}>
-                <NavLink to={item.path} className={linkClass} onClick={() => setMenuOpen(false)}>
+                <Link
+                  to={item.path}
+                  className={linkClass({ isActive: isMenuItemActive(item, pathname) })}
+                  aria-current={isMenuItemActive(item, pathname) ? 'page' : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
                   {item.label}
-                </NavLink>
+                </Link>
               </li>
             ))}
           </ul>

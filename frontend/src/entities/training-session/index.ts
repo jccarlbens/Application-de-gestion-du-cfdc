@@ -69,7 +69,7 @@ export {
 } from './model/calendar'
 export {
   EMPTY_SEARCH,
-  isListView,
+  isOldCalendarLink,
   searchError,
   searchFromParams,
   searchQuery,

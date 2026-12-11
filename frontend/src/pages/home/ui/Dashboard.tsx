@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { formatDate } from '../../../entities/training-request'
 import { DASHBOARD_KEY, fetchDashboard, type Dashboard as DashboardData } from '../api/dashboard'
 import { ActivityIcon, ArrowIcon, CalendarIcon, ChartIcon, InboxIcon } from './icons'
+import { ButtonLink } from '../../../shared/ui'
 
 const word = (n: number, one: string, many: string) => (n > 1 ? many : one)
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
@@ -34,10 +35,10 @@ function Block({ title, icon, tone, className = '', footer, children }: {
 
 function FooterLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="inline-flex items-center gap-1 font-medium text-brand-700 hover:text-brand-600 hover:underline">
+    <ButtonLink to={to} variant="ghost" size="sm" className="-ml-2.5">
       {children}
       <ArrowIcon />
-    </Link>
+    </ButtonLink>
   )
 }
 
@@ -77,7 +78,7 @@ function Upcoming({ data, className }: { data: DashboardData; className: string 
       icon={<CalendarIcon />}
       tone="blue"
       className={className}
-      footer={mineOnly ? <FooterLink to="/mes-sessions">Mes sessions</FooterLink> : <FooterLink to="/sessions">Voir le calendrier</FooterLink>}
+      footer={mineOnly ? <FooterLink to="/mes-sessions">Mes sessions</FooterLink> : <FooterLink to="/calendrier">Voir le calendrier</FooterLink>}
     >
       {sessions.length === 0 ? (
         <p className="text-sm text-brand-900">Aucune session en cours ni prévue dans les 7 prochains jours.</p>
@@ -87,7 +88,7 @@ function Upcoming({ data, className }: { data: DashboardData; className: string 
             <li key={s.id} className="flex items-center gap-3 rounded-lg p-2 hover:bg-brand-50">
               <DateBadge iso={s.startsOn} />
               <div className="min-w-0 text-sm">
-                <Link to={sessionLink(s.id)} className="font-medium text-brand-900 hover:text-brand-700 hover:underline">
+                <Link to={sessionLink(s.id)} className="font-medium text-brand-900 hover:text-brand-700">
                   {s.trainingTitle}{s.label ? ` — ${s.label}` : ''}
                 </Link>
                 <p className="text-brand-900/70">
@@ -129,7 +130,7 @@ function Activity({ activity }: { activity: NonNullable<DashboardData['activity'
     <Block title="Activité récente (7 derniers jours)" icon={<ActivityIcon />} tone="emerald">
       <ul className="grid grid-cols-3 gap-3">
         <Tile tone="emerald" to="/demandes" value={r} label={word(r, 'demande de formation reçue', 'demandes de formation reçues')} />
-        <Tile tone="emerald" to="/sessions?vue=liste" value={s} label={word(s, 'session planifiée', 'sessions planifiées')} />
+        <Tile tone="emerald" to="/sessions" value={s} label={word(s, 'session planifiée', 'sessions planifiées')} />
         <Tile tone="emerald" to="/participants" value={p} label={word(p, 'participant inscrit', 'participants inscrits')} />
       </ul>
     </Block>

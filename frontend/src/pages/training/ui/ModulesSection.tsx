@@ -18,6 +18,7 @@ import { canRecordTraining, isAdmin, type Viewer } from '../../../entities/viewe
 import { DeleteRecordButton } from '../../../entities/correction'
 import { ApiError } from '../../../shared/api'
 import { ModuleDocuments } from './ModuleDocuments'
+import { Button } from '../../../shared/ui'
 
 const inputClass =
   'mt-1 w-full rounded-md border border-brand-100 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100'
@@ -280,19 +281,14 @@ function ModuleItem({
       {mode === 'view' && (canAssign || isAdmin(viewer.roles)) && (
         <div className="mt-2 flex flex-wrap gap-3">
           {canAssign && (
-            <button type="button" className="text-sm text-brand-700 underline" onClick={() => setMode('assign')}>
+            <Button size="sm" onClick={() => setMode('assign')}>
               Désigner le formateur
-            </button>
+            </Button>
           )}
           {isAdmin(viewer.roles) && (
-            <button
-              type="button"
-              className="text-sm text-brand-700 underline"
-              aria-label={`Modifier le module « ${module.title} »`}
-              onClick={() => setMode('edit')}
-            >
+            <Button size="sm" aria-label={`Modifier le module « ${module.title} »`} onClick={() => setMode('edit')}>
               Modifier
-            </button>
+            </Button>
           )}
           {isAdmin(viewer.roles) && (
             <DeleteRecordButton compact type="module" id={module.id} label={`Supprimer le module « ${module.title} »`} onDone={refresh} />

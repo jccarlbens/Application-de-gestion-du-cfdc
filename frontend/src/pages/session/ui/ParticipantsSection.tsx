@@ -20,7 +20,7 @@ import {
 } from '../../../entities/participant'
 import type { TrainingSession } from '../../../entities/training-session'
 import { canEnroll, isAdmin, seesPersonalData, type Viewer } from '../../../entities/viewer'
-import { ExportButtons } from '../../../shared/ui'
+import { Button, ExportButtons } from '../../../shared/ui'
 import { ApiError } from '../../../shared/api'
 
 const inputClass = 'mt-1 w-full rounded-md border border-brand-100 px-3 py-2'
@@ -156,11 +156,11 @@ function EnrollForm({ session, enrolled }: { session: TrainingSession; enrolled:
             </ul>
           )}
           {found === null && (
-            <p className="mt-3 text-sm text-brand-900">
-              Personne n'a ce numéro.{' '}
-              <button type="button" className="font-medium text-brand-700 underline" onClick={startNew}>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-brand-900">
+              Personne n'a ce numéro.
+              <Button size="sm" onClick={startNew}>
                 Remplir sa fiche
-              </button>
+              </Button>
             </p>
           )}
           <label className={`${labelClass} mt-4`}>
@@ -178,10 +178,10 @@ function EnrollForm({ session, enrolled }: { session: TrainingSession; enrolled:
               </ul>
             )
           )}
-          <p className="mt-4 text-sm">
-            <button type="button" className="font-medium text-brand-700 underline" onClick={startNew}>
+          <p className="mt-4">
+            <Button size="sm" onClick={startNew}>
               Nouvelle personne
-            </button>
+            </Button>
           </p>
         </>
       ) : (

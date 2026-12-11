@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { formatDate, localToday } from '../../../entities/training-request'
 import { canSeeOverview } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied, ExportButtons } from '../../../shared/ui'
+import { AccessDenied, ButtonLink, ExportButtons, cardLinkClass } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 import { fetchOverview, type Overview } from '../api/overview'
 import {
@@ -133,14 +133,14 @@ function UpcomingSessions({ data }: { data: Overview }) {
   return (
     <ul className="space-y-2">
       {data.upcomingSessions.map((s) => (
-        <li key={s.id} className="rounded-md border border-brand-100 bg-white p-3 text-sm">
-          <Link to={`/sessions/${s.id}`} className="font-medium text-brand-700 underline">
-            {s.trainingTitle}{s.label ? ` — ${s.label}` : ''}
+        <li key={s.id}>
+          <Link to={`/sessions/${s.id}`} className={`${cardLinkClass} !p-3 text-sm`}>
+            <span className="block font-medium text-brand-900">{s.trainingTitle}{s.label ? ` — ${s.label}` : ''}</span>
+            <span className="block text-brand-900">
+              {s.startsOn === s.endsOn ? `Le ${formatDate(s.startsOn)}` : `Du ${formatDate(s.startsOn)} au ${formatDate(s.endsOn)}`}
+              {s.startsOn <= data.today ? ' (en cours)' : ''} — {s.domainName} — {plural(s.enrolled, 'inscrit', 'inscrits')}
+            </span>
           </Link>
-          <p className="text-brand-900">
-            {s.startsOn === s.endsOn ? `Le ${formatDate(s.startsOn)}` : `Du ${formatDate(s.startsOn)} au ${formatDate(s.endsOn)}`}
-            {s.startsOn <= data.today ? ' (en cours)' : ''} — {s.domainName} — {plural(s.enrolled, 'inscrit', 'inscrits')}
-          </p>
         </li>
       ))}
     </ul>
@@ -164,7 +164,7 @@ function OverviewContent() {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-lg font-semibold text-brand-900">Vue d'ensemble</h1>
-        <Link to="/sessions" className="text-sm font-medium text-brand-700 underline">Voir le calendrier des sessions</Link>
+        <ButtonLink to="/calendrier">Voir le calendrier des sessions</ButtonLink>
       </div>
 
       <div className="mb-6 space-y-3 rounded-md border border-brand-100 bg-white p-4">

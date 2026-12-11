@@ -1,4 +1,4 @@
-import { EMPTY_SEARCH, isListView, searchError, searchFromParams, searchQuery, searchToParams } from '../../src/entities/training-session'
+import { EMPTY_SEARCH, isOldCalendarLink, searchError, searchFromParams, searchQuery, searchToParams } from '../../src/entities/training-session'
 
 describe('La recherche de sessions (US-028)', () => {
   it("lit les filtres de l'adresse et ignore les valeurs illisibles", () => {
@@ -10,9 +10,9 @@ describe('La recherche de sessions (US-028)', () => {
   })
 
   it("n'écrit dans l'adresse que les filtres choisis", () => {
-    expect(searchToParams(EMPTY_SEARCH)).toEqual({ vue: 'liste' })
+    expect(searchToParams(EMPTY_SEARCH)).toEqual({})
     expect(searchToParams({ ...EMPTY_SEARCH, trainingId: 't-1', from: '2026-06-01', status: 'failed' })).toEqual({
-      vue: 'liste', formation: 't-1', du: '2026-06-01', statut: 'failed',
+      formation: 't-1', du: '2026-06-01', statut: 'failed',
     })
   })
 
@@ -25,8 +25,9 @@ describe('La recherche de sessions (US-028)', () => {
   })
 
   it('reconnaît la vue « Liste » et refuse un début après la fin', () => {
-    expect(isListView(new URLSearchParams('vue=liste'))).toBe(true)
-    expect(isListView(new URLSearchParams('mois=2026-12'))).toBe(false)
+    expect(isOldCalendarLink(new URLSearchParams('mois=2026-12'))).toBe(true)
+    expect(isOldCalendarLink(new URLSearchParams('vue=liste&mois=2026-12'))).toBe(false)
+    expect(isOldCalendarLink(new URLSearchParams('formation=t-1'))).toBe(false)
     expect(searchError({ ...EMPTY_SEARCH, from: '2026-12-01', to: '2026-11-30' })).toBe('Le début de la période doit précéder sa fin.')
     expect(searchError({ ...EMPTY_SEARCH, from: '2026-12-01' })).toBeNull()
   })

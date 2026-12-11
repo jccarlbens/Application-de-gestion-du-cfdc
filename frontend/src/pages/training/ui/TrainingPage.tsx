@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { CorrectionButton, RecordDeletion, type CorrectionOption } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import {
@@ -14,7 +14,7 @@ import {
 } from '../../../entities/training'
 import { canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, BackLink } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 import { useHistoryNames } from '../model/useHistoryNames'
 import { ModulesSection } from './ModulesSection'
@@ -114,11 +114,7 @@ function TrainingDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const created = (location.state as { created?: boolean } | null)?.created
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link to="/formations" className="text-brand-700 underline">
-          Formations
-        </Link>
-      </p>
+      <BackLink to="/formations">Formations</BackLink>
       {created && !editing && (
         <p role="status" className="mb-4 rounded-md bg-brand-50 px-3 py-2 font-medium text-brand-900">
           Formation enregistrée.

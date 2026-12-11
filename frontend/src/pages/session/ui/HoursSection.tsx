@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { fetchModules } from '../../../entities/training'
 import {
   addScheduleBlock,
@@ -17,7 +16,7 @@ import {
 } from '../../../entities/training-session'
 import { canArrangeHours, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { ConfirmDialog } from '../../../shared/ui'
+import { Button, ButtonLink, ConfirmDialog } from '../../../shared/ui'
 import { SessionGrid } from './SessionGrid'
 
 function errorText(error: unknown): string | null {
@@ -40,9 +39,9 @@ function Warnings({ warnings }: { warnings: readonly ScheduleWarning[] }) {
             {!w.sameSession && (
               <>
                 {' '}
-                <Link to={`/sessions/${w.sessionId}`} className="underline">
-                  voir
-                </Link>
+                <ButtonLink to={`/sessions/${w.sessionId}`} variant="ghost" size="sm" className="!py-0">
+                  Voir
+                </ButtonLink>
               </>
             )}
           </li>
@@ -68,9 +67,9 @@ function OffGrid({ blocks, canArrange, onRemove }: { blocks: readonly ScheduleBl
             {' · '}
             {block.moduleTitle ? `${block.moduleTitle} · ${block.trainerName ?? 'Formateur à désigner'}` : 'Sans module'}
             {canArrange && (
-              <button type="button" className="ml-3 text-brand-700 underline" onClick={() => onRemove(block)}>
+              <Button variant="danger-ghost" size="sm" className="ml-2 !py-0" onClick={() => onRemove(block)}>
                 Retirer
-              </button>
+              </Button>
             )}
           </li>
         ))}

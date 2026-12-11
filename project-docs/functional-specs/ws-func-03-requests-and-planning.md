@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-11T16:09:02Z
+updated: 2026-12-11T16:44:08Z
 ---
 
 # WS-03 — Demandes et planification : comportement
@@ -45,7 +45,7 @@ Attention à l'homonyme : une **demande de formation** n'est pas une demande de 
   - une formation terminée : l'administrateur seul (« Cette formation est terminée : seul l'administrateur informatique peut changer ses dates. ») ;
   - ses horaires **se décalent** du même nombre de jours que le début ; si l'un d'eux tomberait après la nouvelle date de fin, le changement est refusé : « L'horaire du 07/12/2026, décalé au 14/12/2026, tomberait après la nouvelle date de fin : raccourcissez moins la formation, ou retirez d'abord cet horaire. » (sans « décalé au … » quand seule la fin change).
 - **Supprimer une demande** (l'administrateur) emporte sa session, si personne n'y est inscrit (« sa session a des inscrits ») ; la restaurer ramène sa session et ses horaires. Une session née d'une demande ne se supprime pas seule : « supprimez plutôt la demande ».
-- **Écran « Demandes de formation »** : de la plus récente à la plus ancienne, filtrées par état (« Planifiée » par défaut ; Terminée, Échouée, Toutes), avec la date, le service, la formation, le nombre de participants et l'état. Sur téléphone, des cartes.
+- **Onglet « Demandes » de « Demandes et planification »** (`/demandes`, l'onglet par défaut du menu ; US-037) : de la plus récente à la plus ancienne, filtrées par état (« Planifiée » par défaut ; Terminée, Échouée, Toutes), avec la date, le service, la formation, le nombre de participants et l'état. L'état choisi se garde dans l'adresse (`?etat=failed`, `?etat=toutes`…). Toute la ligne ouvre la demande ; sur téléphone, des cartes. « Nouvelle demande » est en tête des deux onglets, pour qui enregistre les demandes.
 - **La fiche d'une demande** montre les dates de la formation, qui mènent à sa session ; « Modifier » change aussi les dates.
 - **Les données d'avant** ont été converties : avant US-033, une demande refusée devenait « Sans suite » ; à US-039, chaque demande sans session a reçu une session d'un jour, à sa date de réception, au journal (« Conversion des données (US-039) »).
 
@@ -79,16 +79,16 @@ Avant US-035, un horaire s'appelait un « créneau » et se saisissait par un fo
 - **Chevauchements :** un **avertissement**, jamais un refus, quand le formateur a déjà un autre horaire qui chevauche, dans n'importe quelle session non échouée, ou quand deux horaires de la même session se chevauchent. L'avertissement nomme l'autre horaire : « Le même formateur est déjà pris : … (Groupe B) — mercredi 2 décembre 2026, 10 h 00 – 11 h 00 ». L'enregistrement reste fait. Les salles ne sont pas suivies (`PRD.md` §13).
 - Un horaire retiré disparaît de la grille ; l'historique de la session garde son contenu et qui l'a retiré. La secrétaire et la direction voient la grille sans geste.
 
-## Calendrier (« Sessions et calendrier »)
+## Calendrier (menu « Calendrier »)
 
 - **Une grille par mois**, du **lundi au dimanche**, complétée par les jours des mois voisins ; samedi et dimanche en grisé ; aujourd'hui mis en évidence.
-- **Le mois affiché se garde dans l'adresse** (`/sessions?mois=2026-12`) ; le mois courant par défaut. Boutons « Mois précédent », « Mois suivant » et « Aujourd'hui ».
+- **Le mois affiché se garde dans l'adresse** (`/calendrier?mois=2026-12`) ; le mois courant par défaut. Une ancienne adresse `/sessions?mois=…` mène au même mois du calendrier (US-037). Boutons « Mois précédent », « Mois suivant » et « Aujourd'hui ».
 - **Une session paraît chaque jour où elle se tient**, avec son intitulé, son libellé et la couleur de son statut ; une session échouée est barrée. **Au plus 3 sessions par case**, puis « +N autres ».
-- **Un clic sur un jour** liste toutes ses sessions sous la grille ; un clic sur une session ouvre sa fiche.
+- **Un clic sur un jour** liste toutes ses sessions sous la grille ; un clic sur une session ouvre sa fiche, dont le bouton « ← Calendrier » ramène au même mois.
 - **Filtres :** par **domaine**, et par **statut** : par défaut « Planifiées et terminées » (les échouées masquées) ; « Toutes », « Planifiées », « Terminées », « Échouées ».
 - **Sur téléphone**, la liste des sessions du mois affiché remplace la grille, avec la même navigation et les mêmes filtres.
 - Le calendrier montre les sessions, pas les horaires : les heures sont sur la fiche de chaque session.
-- **Une vue « Liste »** (US-028), à côté du calendrier, cherche les sessions par formation et sur une période libre : `functional-specs/ws-func-06-consultation.md` § Rechercher des sessions.
+- **La liste des sessions** (US-028) est l'onglet « Sessions » de « Demandes et planification » depuis US-037 : `functional-specs/ws-func-06-consultation.md` § Rechercher des sessions.
 
 ## Le formateur
 

@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { SERVICE_MAX, TEXT_MAX, localToday, type TrainingRequestInput } from '../model/trainingRequest'
+import { ButtonLink } from '../../../shared/ui'
 
 const inputClass =
   'mt-1 w-full rounded-md border border-brand-100 px-3 py-2 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100'
@@ -96,11 +96,11 @@ export function RequestFields({
         <p className="text-sm text-brand-900">Cette demande a sa session : sa formation ne change plus.</p>
       )}
       {canCreateTraining && !isTrainingLocked && (
-        <p className="text-sm text-brand-900">
-          Formation absente du catalogue ?{' '}
-          <Link to="/formations/nouvelle" className="text-brand-700 underline">
+        <p className="flex flex-wrap items-center gap-2 text-sm text-brand-900">
+          Formation absente du catalogue ?
+          <ButtonLink to="/formations/nouvelle" size="sm">
             Nouvelle formation
-          </Link>
+          </ButtonLink>
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2">

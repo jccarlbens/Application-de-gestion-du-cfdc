@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { HistoryPanel, type SubjectType } from '../../../entities/history'
 import { addDomain, addSubdomain, fetchDomains, renameDomain, renameSubdomain } from '../../../entities/training'
 import { isAdmin } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, BackLink, Button } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 const inputClass =
@@ -106,17 +105,12 @@ function NamedItem({
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <Title className={level === 'domain' ? 'text-base font-semibold text-brand-900' : 'text-brand-900'}>{name}</Title>
-        <button type="button" className="text-sm text-brand-700 underline" onClick={() => setRenaming(!renaming)}>
+        <Button variant="ghost" size="sm" onClick={() => setRenaming(!renaming)}>
           Renommer
-        </button>
-        <button
-          type="button"
-          className="text-sm text-brand-700 underline"
-          aria-expanded={showHistory}
-          onClick={() => setShowHistory(!showHistory)}
-        >
+        </Button>
+        <Button variant="ghost" size="sm" aria-expanded={showHistory} onClick={() => setShowHistory(!showHistory)}>
           Historique
-        </button>
+        </Button>
       </div>
       {renaming && (
         <NameForm
@@ -192,11 +186,7 @@ export function DomainsPage() {
       {(viewer) =>
         isAdmin(viewer.roles) ? (
           <div className="max-w-3xl">
-            <p className="mb-2 text-sm">
-              <Link to="/formations" className="text-brand-700 underline">
-                Formations
-              </Link>
-            </p>
+            <BackLink to="/formations">Formations</BackLink>
             <h1 className="mb-2 text-lg font-semibold text-brand-900">Domaines et sous-domaines</h1>
             <p className="mb-6 text-sm text-brand-900">Rien ne se supprime : on ajoute, ou on renomme.</p>
             <DomainList />
