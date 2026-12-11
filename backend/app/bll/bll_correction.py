@@ -3,9 +3,9 @@
 - Demander : secrétaire, coordonnateur, chef de service, formateur (PRD.md
   §5) ; la direction ne demande pas ; l'administrateur corrige directement.
 - Le formateur ne vise que ses modules et ses sessions (celles où il a un
-  créneau), avec ses créneaux et leurs inscrits (US-021, décision 3).
+  horaire), avec ses horaires et leurs inscrits (US-021, décision 3).
 - Une demande se range sous la fiche qui contient ce qu'elle vise : un module
-  sous sa formation, un créneau ou une inscription sous sa session.
+  sous sa formation, un horaire ou une inscription sous sa session.
 - Une demande est lue par son auteur, l'administrateur et le coordonnateur ;
   l'historique de la fiche dit le fait, sans le texte (décision 2).
 - L'auteur annule sa demande tant qu'elle est en attente ; elle reste visible.
@@ -23,7 +23,7 @@ from app.dal.dal_audit import acting_as
 from app.dal.dal_correction import DalCorrection
 from app.dal.dal_deletion import DalDeletion
 from app.dal.dal_participant import DalParticipant
-from app.dal.dal_session_slot import DalSessionSlot
+from app.dal.dal_schedule_block import DalScheduleBlock
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
@@ -68,7 +68,7 @@ class _Dals:
         self.trainings = DalTraining(*args)
         self.requests = DalTrainingRequest(*args)
         self.sessions = DalTrainingSession(*args)
-        self.slots = DalSessionSlot(*args)
+        self.blocks = DalScheduleBlock(*args)
         self.participants = DalParticipant(*args)
 
 
@@ -152,7 +152,7 @@ class BllCorrection:
         if request.status is not CorrectionStatus.PENDING:
             raise InvalidInputError("Cette demande n'est plus en attente : sa décision est définitive.")
         if decision is CorrectionStatus.CORRECTED and request.kind is CorrectionKind.DELETION:
-            # Un créneau ou un inscrit se retirent avec le geste existant, puis la
+            # Un horaire ou un inscrit se retirent avec le geste existant, puis la
             # demande se valide ; une des cinq fiches se supprime et se valide d'un
             # coup (« Supprimer la fiche et valider »), sauf si c'est déjà fait (US-023).
             deletable = request.target_type.value in DELETABLE
@@ -216,12 +216,12 @@ class BllCorrection:
                 self._check_trainer_session(actor, trainer_only, session.id)
                 label = _session_label(session)
                 return label[0].upper() + label[1:], "training_sessions", session.id
-            if target is CorrectionTarget.SESSION_SLOT:
-                slot = t.slots.get(target_id)
-                if trainer_only and slot.trainer_id != actor.user_id:
-                    raise ForbiddenError("Ce créneau n'est pas l'un des vôtres.")
-                session = t.sessions.get(slot.session_id)
-                return (f"Créneau du {_day(slot.day)}, {_hour(slot.starts_at)} – {_hour(slot.ends_at)}, {_session_label(session)}",
+            if target is CorrectionTarget.SCHEDULE_BLOCK:
+                block = t.blocks.get(target_id)
+                if trainer_only and block.trainer_id != actor.user_id:
+                    raise ForbiddenError("Cet horaire n'est pas l'un des vôtres.")
+                session = t.sessions.get(block.session_id)
+                return (f"Horaire du {_day(block.day)}, {_hour(block.starts_at)} – {_hour(block.ends_at)}, {_session_label(session)}",
                         "training_sessions", session.id)
             if target is CorrectionTarget.PARTICIPANT:
                 person = t.participants.get(target_id)

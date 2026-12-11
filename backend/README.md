@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-09T20:43:00Z
+updated: 2026-12-11T00:41:06Z
 ---
 
 # backend — API de l'application CUFDC
@@ -75,7 +75,7 @@ Copiez `.env.example` en `.env`.
 | `POST /api/v1/modules/{id}/documents` | Dépose un document (formulaire `file`) : PDF, Word, PowerPoint, 25 Mo au plus, contenu vérifié (formateur actuel du module, US-034) |
 | `POST /api/v1/documents/{id}/replace` | Remplace un document en vigueur ; l'ancien reste, « remplacé » (le formateur actuel, auteur du document, US-034) |
 | `GET /api/v1/documents/{id}/download` | Le fichier, sous son nom d'origine : formateur actuel du module, ou administrateur (seul à ouvrir une version remplacée) |
-| `GET /api/v1/me/slots` | Les créneaux des 30 prochains jours de la personne connectée, formateur actuel du module, sessions échouées exclues (formateur) |
+| `GET /api/v1/me/schedule-blocks` | Les horaires des 30 prochains jours de la personne connectée, formateur actuel du module, sessions échouées exclues (formateur) |
 | `GET /api/v1/me/modules` | « Mes modules » : les modules dont la personne connectée est le formateur actuel, par formation, avec leurs documents en vigueur et, pour chacun, `is_mine` : il l'a déposé et peut le remplacer (formateur) |
 | `GET /api/v1/training-requests?state=…`, `GET /api/v1/training-requests/{id}` | Les demandes de formation, de la plus récente à la plus ancienne, avec leur session et ses dates ; filtre `planned`, `finished`, `failed`, l'état de leur session (tous sauf le formateur) |
 | `POST /api/v1/training-requests` | Enregistre une demande avec les dates de la formation, et crée sa session (secrétaire, coordonnateur, chef de service, administrateur ; US-039) |
@@ -84,9 +84,9 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/trainings/{id}/sessions`, `GET /api/v1/training-requests/{id}/sessions` | Les sessions d'une formation, d'une demande |
 | `POST /api/v1/training-sessions/{id}/fail` | Déclare une session échouée, avec un motif, jusqu'à la veille de son premier jour (coordonnateur, administrateur). Une session naît de sa demande ; ses dates suivent la demande (US-039) |
 | `POST /api/v1/training-sessions/{id}/restore` | Remet une session échouée en « planifiée » (administrateur) |
-| `GET /api/v1/training-sessions/{id}/slots` | Les créneaux d'une session, avec module et formateur actuel (tous sauf le formateur) |
-| `POST /api/v1/training-sessions/{id}/slots` | Ajoute un créneau, ou le répète jusqu'à `until` (option `weekdays_only`) ; renvoie les créneaux et les **avertissements** de chevauchement (coordonnateur, chef de service, administrateur) |
-| `PUT /api/v1/session-slots/{id}`, `DELETE /api/v1/session-slots/{id}` | Modifie, retire un créneau (administrateur) |
+| `GET /api/v1/training-sessions/{id}/schedule-blocks` | Les horaires d'une session, avec module et formateur actuel (tous sauf le formateur) |
+| `POST /api/v1/training-sessions/{id}/schedule-blocks` | Ajoute un horaire, à l'heure ou à la demi-heure entre 7 h et 17 h ; renvoie l'horaire et les **avertissements** de chevauchement (coordonnateur, chef de service, administrateur ; ni session échouée ni supprimée) |
+| `PUT /api/v1/schedule-blocks/{id}`, `DELETE /api/v1/schedule-blocks/{id}` | Déplace ou étire, retire un horaire (coordonnateur, chef de service, administrateur ; US-035) |
 | `GET /api/v1/training-sessions/export?format=xlsx\|pdf` | Exporte la liste des sessions, avec les filtres de `GET /api/v1/training-sessions` (US-029 ; tous sauf le formateur) |
 | `GET /api/v1/training-sessions/{id}/enrollments/export?format=xlsx\|pdf` | Exporte les inscrits actifs d'une session ; NIF, CIN et téléphone seulement pour le coordonnateur et l'administrateur ; pas une session supprimée (tous sauf le formateur) |
 | `GET /api/v1/participants/{id}/export?format=xlsx\|pdf` | Exporte l'historique de formation d'un participant, mêmes règles (tous sauf le formateur) |
@@ -98,7 +98,7 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/participants/{id}` | La fiche, qui l'a enregistrée, et ses sessions (inscriptions actives), les plus récentes d'abord (tous sauf le formateur) |
 | `PUT /api/v1/participants/{id}` | Corrige la fiche, avec les règles de l'inscription (administrateur) |
 | `GET /api/v1/me/sessions` | Les sessions non échouées où le formateur connecté a un créneau d'un module dont il est le formateur actuel : à venir ou en cours, puis terminées depuis 30 jours ; ses créneaux, et des inscrits le prénom et le nom seulement (formateur) |
-| `POST /api/v1/correction-requests` | Demande une correction : `target_type` (`training`, `module`, `training_request`, `training_session`, `session_slot`, `participant`, `enrollment`), `target_id`, `kind` (`modification`, `deletion`), `text` (2 000) ; le formateur ne vise que ses modules et ses sessions (secrétaire, coordonnateur, chef de service, formateur) |
+| `POST /api/v1/correction-requests` | Demande une correction : `target_type` (`training`, `module`, `training_request`, `training_session`, `schedule_block`, `participant`, `enrollment`), `target_id`, `kind` (`modification`, `deletion`), `text` (2 000) ; le formateur ne vise que ses modules et ses sessions (secrétaire, coordonnateur, chef de service, formateur) |
 | `GET /api/v1/me/correction-requests` | Les demandes de la personne connectée, les plus récentes d'abord (mêmes rôles) |
 | `POST /api/v1/correction-requests/{id}/cancel` | L'auteur annule sa demande en attente (mêmes rôles) |
 | `GET /api/v1/correction-requests?status=` | Toutes les demandes : `pending` (les plus anciennes d'abord), `corrected`, `refused`, `cancelled`, ou toutes (les plus récentes d'abord) (administrateur, coordonnateur) |

@@ -49,5 +49,5 @@ def test_training_sessions_are_audited() -> None:
     assert "training_sessions" in AUDITED
 
 
-def test_session_slots_are_audited() -> None:
-    assert "session_slots" in AUDITED
+def test_schedule_blocks_are_audited() -> None:
+    assert "schedule_blocks" in AUDITED

@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 describe('MySessionsPage (US-020)', () => {
-  it('montre ses sessions, ses créneaux et les seuls noms des inscrits', async () => {
+  it('montre ses sessions, ses horaires et les seuls noms des inscrits', async () => {
     renderApp(<MySessionsPage />, {
       at: '/mes-sessions', path: '/mes-sessions',
       responses: {
@@ -23,16 +23,16 @@ describe('MySessionsPage (US-020)', () => {
         '/me/sessions': () => json([
           {
             session: session(),
-            slots: [{ day: '2026-12-02', starts_at: '08:00:00', ends_at: '12:00:00', module_title: 'Vitesses' }],
+            blocks: [{ day: '2026-12-02', starts_at: '08:00:00', ends_at: '12:00:00', module_title: 'Vitesses' }],
             participants: [{ first_name: 'Marc', last_name: 'Alexis' }, { first_name: 'Anne', last_name: 'Bien-Aimé' }],
           },
-          { session: session({ id: 's-2', label: null, status: 'finished', starts_on: '2026-11-10', ends_on: '2026-11-12' }), slots: [], participants: [] },
+          { session: session({ id: 's-2', label: null, status: 'finished', starts_on: '2026-11-10', ends_on: '2026-11-12' }), blocks: [], participants: [] },
         ]),
       },
     })
     const titles = await screen.findAllByRole('heading', { level: 2 })
     expect(titles.map((h) => h.textContent)).toEqual(['Conduite sur la rampe— Groupe A', 'Conduite sur la rampe'])
-    expect(screen.getByRole('list', { name: 'Mes créneaux, Conduite sur la rampe — Groupe A' })).toHaveTextContent(
+    expect(screen.getByRole('list', { name: 'Mes horaires, Conduite sur la rampe — Groupe A' })).toHaveTextContent(
       'mercredi 2 décembre 2026, 8 h 00 – 12 h 00 · Vitesses',
     )
     expect(screen.getByRole('heading', { name: '2 inscrits' })).toBeInTheDocument()

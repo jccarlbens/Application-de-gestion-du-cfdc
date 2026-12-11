@@ -44,7 +44,7 @@ export function ConfirmDialog({
         event.preventDefault()
         onCancel()
       }}
-      className="fixed inset-0 m-auto w-[min(28rem,calc(100%-2rem))] rounded-md border border-brand-100 bg-white p-6 shadow-xl backdrop:bg-brand-900/40"
+      className="fixed inset-0 z-50 m-auto w-[min(28rem,calc(100%-2rem))] rounded-md border border-brand-100 bg-white p-6 shadow-xl backdrop:bg-brand-900/40"
     >
       <h2 id="confirm-title" className="mb-2 text-lg font-semibold text-brand-900">
         {title}

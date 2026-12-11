@@ -22,7 +22,7 @@ from app.bll.bll_visibility import visible
 from app.core.config import settings
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
-from app.dal.dal_session_slot import DalSessionSlot
+from app.dal.dal_schedule_block import DalScheduleBlock
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
 from app.entities.ent_training_request import (
@@ -52,11 +52,11 @@ class BllTrainingRequest:
         dal: DalTrainingRequest | None = None,
         trainings: DalTraining | None = None,
         today: Callable[[], date] = local_today,
-        slots: DalSessionSlot | None = None,
+        blocks: DalScheduleBlock | None = None,
     ) -> None:
         self._dal = dal or DalTrainingRequest()
         self._trainings = trainings or DalTraining()
-        self._slots = slots or DalSessionSlot()
+        self._blocks = blocks or DalScheduleBlock()
         self._today = today
 
     def today(self) -> date:
@@ -109,16 +109,16 @@ class BllTrainingRequest:
             raise InvalidInputError("Sa session est échouée : ses dates ne changent plus.")
         if state is RequestState.FINISHED and Role.IT_ADMIN not in actor.roles:
             raise ForbiddenError("Cette formation est terminée : seul l'administrateur informatique peut changer ses dates.")
-        # Les créneaux se décalent comme le début (US-016, décision 1A) ; aucun
+        # Les horaires se décalent comme le début (US-016, décision 1A) ; aucun
         # ne doit tomber après la nouvelle fin.
         shift = starts_on - current.starts_on
-        for slot in self._slots.list(current.session_id):
-            if slot.day + shift > ends_on:
-                moved = f", décalé au {(slot.day + shift).strftime('%d/%m/%Y')}," if shift else ""
+        for block in self._blocks.list(current.session_id):
+            if block.day + shift > ends_on:
+                moved = f", décalé au {(block.day + shift).strftime('%d/%m/%Y')}," if shift else ""
                 raise InvalidInputError(
-                    f"Le créneau du {slot.day.strftime('%d/%m/%Y')}{moved} "
+                    f"L'horaire du {block.day.strftime('%d/%m/%Y')}{moved} "
                     "tomberait après la nouvelle date de fin : "
-                    "raccourcissez moins la formation, ou demandez à l'administrateur de retirer ce créneau."
+                    "raccourcissez moins la formation, ou retirez d'abord cet horaire."
                 )
 
     # --- Validation -----------------------------------------------------------

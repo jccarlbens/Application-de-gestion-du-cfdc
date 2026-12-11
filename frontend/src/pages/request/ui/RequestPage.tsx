@@ -33,10 +33,10 @@ function useRefresh(id: string) {
     queryClient.setQueryData(['training-request', id], updated)
     void queryClient.invalidateQueries({ queryKey: ['training-requests'] })
     void queryClient.invalidateQueries({ queryKey: ['history', 'training_requests', id] })
-    // Ses dates sont celles de sa session : la session et ses créneaux suivent (US-039).
+    // Ses dates sont celles de sa session : la session et ses horaires suivent (US-039).
     if (updated.sessionId) {
       void queryClient.invalidateQueries({ queryKey: ['training-session', updated.sessionId] })
-      void queryClient.invalidateQueries({ queryKey: ['session-slots', updated.sessionId] })
+      void queryClient.invalidateQueries({ queryKey: ['schedule-blocks', updated.sessionId] })
       void queryClient.invalidateQueries({ queryKey: ['history', 'training_sessions', updated.sessionId] })
     }
     void queryClient.invalidateQueries({ queryKey: ['training-sessions'] })

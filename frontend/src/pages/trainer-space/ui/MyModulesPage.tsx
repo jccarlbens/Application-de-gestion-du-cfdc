@@ -2,26 +2,26 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CorrectionButton } from '../../../entities/correction'
 import { FilePicker, downloadUrl, formatDay, formatSize, replaceDocument, uploadDocument } from '../../../entities/document'
 import { fetchMyModules, type MyTraining } from '../../../entities/training'
-import { fetchMySlots, formatDayLong, formatTime, type TrainerSlot } from '../../../entities/training-session'
+import { fetchMyScheduleBlocks, formatDayLong, formatTime, type TrainerScheduleBlock } from '../../../entities/training-session'
 import { isTrainer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
-/** Les prochains créneaux d'un module, sur 30 jours (US-017, Q9). */
-function UpcomingSlots({ title, slots }: { title: string; slots: TrainerSlot[] | undefined }) {
-  if (!slots) return null
+/** Les prochains horaires d'un module, sur 30 jours (US-017, Q9). */
+function UpcomingBlocks({ title, blocks }: { title: string; blocks: TrainerScheduleBlock[] | undefined }) {
+  if (!blocks) return null
   return (
     <div className="mt-2">
-      <h4 className="text-sm font-medium text-brand-900">Prochains créneaux</h4>
-      {slots.length === 0 ? (
-        <p className="text-sm text-brand-700">Aucun créneau dans les 30 prochains jours.</p>
+      <h4 className="text-sm font-medium text-brand-900">Prochains horaires</h4>
+      {blocks.length === 0 ? (
+        <p className="text-sm text-brand-700">Aucun horaire dans les 30 prochains jours.</p>
       ) : (
-        <ul className="space-y-0.5" aria-label={`Prochains créneaux de « ${title} »`}>
-          {slots.map((slot) => (
-            <li key={slot.id} className="text-sm text-brand-900 first-letter:uppercase">
-              {formatDayLong(slot.day)}, {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)}
-              {slot.sessionLabel && <span className="text-brand-700"> · {slot.sessionLabel}</span>}
+        <ul className="space-y-0.5" aria-label={`Prochains horaires de « ${title} »`}>
+          {blocks.map((block) => (
+            <li key={block.id} className="text-sm text-brand-900 first-letter:uppercase">
+              {formatDayLong(block.day)}, {formatTime(block.startsAt)} – {formatTime(block.endsAt)}
+              {block.sessionLabel && <span className="text-brand-700"> · {block.sessionLabel}</span>}
             </li>
           ))}
         </ul>
@@ -30,7 +30,7 @@ function UpcomingSlots({ title, slots }: { title: string; slots: TrainerSlot[] |
   )
 }
 
-function TrainingCard({ training, slots }: { training: MyTraining; slots: TrainerSlot[] | undefined }) {
+function TrainingCard({ training, blocks }: { training: MyTraining; blocks: TrainerScheduleBlock[] | undefined }) {
   const queryClient = useQueryClient()
   // Après un dépôt, la liste se relit ; l'historique de la formation aussi.
   const refresh = () => {
@@ -82,7 +82,7 @@ function TrainingCard({ training, slots }: { training: MyTraining; slots: Traine
                 onSent={refresh}
               />
             </p>
-            <UpcomingSlots title={module.title} slots={slots?.filter((slot) => slot.moduleId === module.id)} />
+            <UpcomingBlocks title={module.title} blocks={blocks?.filter((block) => block.moduleId === module.id)} />
             <CorrectionButton
               compact
               options={[{ type: 'module', id: module.id, label: `Le module « ${module.title} »` }]}
@@ -97,7 +97,7 @@ function TrainingCard({ training, slots }: { training: MyTraining; slots: Traine
 
 function MyModules() {
   const trainings = useQuery({ queryKey: ['my-modules'], queryFn: fetchMyModules })
-  const slots = useQuery({ queryKey: ['my-slots'], queryFn: fetchMySlots })
+  const blocks = useQuery({ queryKey: ['my-schedule-blocks'], queryFn: fetchMyScheduleBlocks })
   if (trainings.isPending) return <p className="text-brand-900">Chargement de vos modules…</p>
   if (trainings.isError) {
     return (
@@ -110,14 +110,14 @@ function MyModules() {
   return (
     <>
       {trainings.data.map((training) => (
-        <TrainingCard key={training.id} training={training} slots={slots.data} />
+        <TrainingCard key={training.id} training={training} blocks={blocks.data} />
       ))}
     </>
   )
 }
 
 /** « Mes modules » (US-013) : les modules du formateur, leurs documents et,
- *  depuis US-017, leurs prochains créneaux ; depuis US-034, il y dépose ses
+ *  depuis US-017, leurs prochains horaires ; depuis US-034, il y dépose ses
  *  documents et remplace ceux qu'il a déposés. */
 export function MyModulesPage() {
   return (

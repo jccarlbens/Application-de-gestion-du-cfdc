@@ -32,7 +32,7 @@ from app.dal.dal_training_session import DalTrainingSession
 from app.entities.ent_participant import (
     EntEnrolledName,
     EntEnrollment,
-    EntMySlot,
+    EntMyScheduleBlock,
     EntParticipant,
     EntParticipantInput,
     EntParticipantRecord,
@@ -162,7 +162,7 @@ class BllParticipant:
 
     def my_sessions(
         self, actor: EntActor
-    ) -> list[tuple[EntTrainingSession, list[EntMySlot], list[EntEnrolledName]]]:
+    ) -> list[tuple[EntTrainingSession, list[EntMyScheduleBlock], list[EntEnrolledName]]]:
         """Les sessions du formateur connecté : à venir ou en cours, de la plus
         proche à la plus lointaine ; puis terminées depuis 30 jours au plus, de
         la plus récente à la plus ancienne. L'identifiant vient de la session de
@@ -173,10 +173,10 @@ class BllParticipant:
         sessions = self._sessions.list_by_ids(ids)
         current = sorted((s for s in sessions if s.ends_on >= today), key=lambda s: (s.starts_on, s.ends_on))
         past = sorted((s for s in sessions if s.ends_on < today), key=lambda s: (s.ends_on, s.starts_on), reverse=True)
-        slots = self._dal.trainer_slots(actor.user_id, ids)
+        blocks = self._dal.trainer_blocks(actor.user_id, ids)
         names = self._dal.enrolled_names(ids)
         return [
-            (s, [x for x in slots if x.session_id == s.id], [n for n in names if n.session_id == s.id])
+            (s, [x for x in blocks if x.session_id == s.id], [n for n in names if n.session_id == s.id])
             for s in current + past
         ]
 

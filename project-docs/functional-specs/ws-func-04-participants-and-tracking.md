@@ -1,6 +1,6 @@
 ---
 created: 2026-12-02T00:00:00Z
-updated: 2026-12-09T20:23:39Z
+updated: 2026-12-11T00:41:06Z
 ---
 
 # WS-04 — Participants et suivi : comportement
@@ -20,7 +20,7 @@ updated: 2026-12-09T20:23:39Z
 | Inscrire un participant, retirer un absent (session planifiée) | ✅ | ✅ | ✅ | — | ✅ | — |
 | Inscrire ou retirer sur une session terminée ; réinscrire une personne retirée | — | — | — | — | ✅ | — |
 | Corriger la fiche d'un participant | — | — | — | — | ✅ | — |
-| « Mes sessions » : ses sessions, ses créneaux, les noms des inscrits | — | — | — | ✅ | — | — |
+| « Mes sessions » : ses sessions, ses horaires, les noms des inscrits | — | — | — | ✅ | — | — |
 
 **Personne n'inscrit sur une session échouée.** Retirer un absent est la **troisième exception voulue** à la règle « seul l'administrateur modifie ce qui est enregistré » (`PRD.md` §2) ; chaque changement est journalisé.
 
@@ -58,6 +58,6 @@ updated: 2026-12-09T20:23:39Z
 ## Le formateur : « Mes sessions »
 
 - Un menu « **Mes sessions** », à côté de « Mes modules », pour le formateur seul.
-- **Ses sessions** : celles, non échouées, où il a au moins un créneau d'un module dont il est le formateur **actuel**. D'abord celles **à venir ou en cours**, de la plus proche à la plus lointaine, sans limite dans le temps ; puis celles **terminées depuis 30 jours au plus**, de la plus récente à la plus ancienne. Un créneau sans module ne compte pas.
-- **Pour chaque session** : formation, libellé, dates, statut ; ses créneaux à lui (date, heures, module) ; « N inscrits » et les **prénoms et noms**, triés par nom, **rien d'autre**. Un inscrit retiré n'y figure pas.
+- **Ses sessions** : celles, non échouées, où il a au moins un horaire d'un module dont il est le formateur **actuel**. D'abord celles **à venir ou en cours**, de la plus proche à la plus lointaine, sans limite dans le temps ; puis celles **terminées depuis 30 jours au plus**, de la plus récente à la plus ancienne. Un horaire sans module ne compte pas.
+- **Pour chaque session** : formation, libellé, dates, statut ; ses horaires à lui (date, heures, module) ; « N inscrits » et les **prénoms et noms**, triés par nom, **rien d'autre**. Un inscrit retiré n'y figure pas.
 - Il n'ouvre ni la fiche d'une session, ni la liste des participants.

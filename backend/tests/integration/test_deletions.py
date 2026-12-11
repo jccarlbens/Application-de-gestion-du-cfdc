@@ -11,7 +11,7 @@ from app.bll.bll_correction import BllCorrection
 from app.bll.bll_deletion import BllDeletion
 from app.bll.bll_history import BllHistory
 from app.bll.bll_participant import BllParticipant
-from app.bll.bll_session_slot import BllSessionSlot
+from app.bll.bll_schedule_block import BllScheduleBlock
 from app.bll.bll_training import BllTraining
 from app.bll.bll_training_request import BllTrainingRequest
 from app.bll.bll_training_session import BllTrainingSession
@@ -21,7 +21,7 @@ from app.dal.dal_audit import DalAudit
 from app.dal.dal_correction import DalCorrection
 from app.dal.dal_deletion import DalDeletion
 from app.dal.dal_participant import DalParticipant
-from app.dal.dal_session_slot import DalSessionSlot
+from app.dal.dal_schedule_block import DalScheduleBlock
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
@@ -57,11 +57,11 @@ def test_delete_block_hide_restore_and_validate(session_factory) -> None:
     requests = BllTrainingRequest(DalTrainingRequest(session_factory), dal_training, today=lambda: TODAY)
     request = requests.create(admin, {"requesting_service": "Sûreté", "training_id": training.id, "expected_participants": 5,
                                       "starts_on": date(2026, 12, 1), "ends_on": date(2026, 12, 4)})
-    dal_sessions, dal_slots = DalTrainingSession(session_factory), DalSessionSlot(session_factory)
+    dal_sessions, dal_blocks = DalTrainingSession(session_factory), DalScheduleBlock(session_factory)
     sessions = BllTrainingSession(dal_sessions, today=lambda: TODAY)
     session = dal_sessions.get(request.session_id)
-    hours = BllSessionSlot(dal_slots, dal_sessions, today=lambda: TODAY)
-    hours.add(admin, session.id, date(2026, 12, 1), None, False, time(8), time(12), module.id)
+    hours = BllScheduleBlock(dal_blocks, dal_sessions, today=lambda: TODAY)
+    hours.add(admin, session.id, date(2026, 12, 1), time(8), time(12), module.id)
     participants = BllParticipant(DalParticipant(session_factory), dal_sessions, today=lambda: TODAY)
     cin = _digits()
     enrollment = participants.enroll(admin, session.id, participant={
@@ -71,7 +71,7 @@ def test_delete_block_hide_restore_and_validate(session_factory) -> None:
     # Ce qui bloque (décision 1).
     for target_type, target_id, message in [
         ("training", training.id, "Cette formation ne peut pas être supprimée : elle a des sessions et elle a des demandes de formation."),
-        ("module", module.id, "Ce module ne peut pas être supprimé : il a des créneaux."),
+        ("module", module.id, "Ce module ne peut pas être supprimé : il a des horaires."),
         ("training_request", request.id, "Cette demande de formation ne peut pas être supprimée : sa session a des inscrits."),
         ("training_session", session.id, "Cette session ne peut pas être supprimée : "
                                          "elle naît d'une demande de formation, supprimez plutôt la demande et elle a des inscrits."),
@@ -85,7 +85,7 @@ def test_delete_block_hide_restore_and_validate(session_factory) -> None:
     with pytest.raises(InvalidInputError, match="motif"):
         bll.delete(admin, "training", training.id, " ")
 
-    # Retirer l'inscrit libère la demande ; la supprimer emporte sa session et ses créneaux (US-039, décision 4).
+    # Retirer l'inscrit libère la demande ; la supprimer emporte sa session et ses horaires (US-039, décision 4).
     participants.withdraw(admin, enrollment.id, "Inscrit par erreur")
     with pytest.raises(InvalidInputError, match="supprimez plutôt la demande"):
         bll.delete(admin, "training_session", session.id, "Saisie en double")
@@ -110,7 +110,7 @@ def test_delete_block_hide_restore_and_validate(session_factory) -> None:
     assert [r.target_type for r in mine] == ["training", "training_request", "training_session"]
     assert mine[0].label == f"Formation « {title} »" and mine[0].deleted_by_name == "Prénom B31-31 (B31-31)"
 
-    # Restaurer : le parent d'abord ; la demande ramène sa session et ses créneaux.
+    # Restaurer : le parent d'abord ; la demande ramène sa session et ses horaires.
     with pytest.raises(InvalidInputError, match="Restaurez d'abord la formation"):
         bll.restore(admin, "training_session", session.id, "Erreur")
     bll.restore(admin, "training", training.id, "Supprimée par erreur")
@@ -136,11 +136,11 @@ def test_delete_block_hide_restore_and_validate(session_factory) -> None:
     with pytest.raises(DeletedRecordError):
         participants.record(secretary, enrollment.participant.id)
 
-    # Une demande de suppression d'un créneau se valide après le geste existant ; une demande de formation, d'un coup.
-    slot = hours.list(admin, session.id)[0]
-    slot_request = corrections.create(secretary, "session_slot", slot.id, "deletion", "Créneau en trop.")
-    hours.remove(admin, slot.id)
-    assert corrections.decide(admin, slot_request.id, "corrected", None, "Créneau retiré.").status.value == "corrected"
+    # Une demande de suppression d'un horaire se valide après le geste existant ; une demande de formation, d'un coup.
+    block = hours.list(admin, session.id)[0]
+    block_request = corrections.create(secretary, "schedule_block", block.id, "deletion", "Horaire en trop.")
+    hours.remove(admin, block.id)
+    assert corrections.decide(admin, block_request.id, "corrected", None, "Horaire retiré.").status.value == "corrected"
     asked_request = corrections.create(secretary, "training_request", request.id, "deletion", "Demande en double.")
     with pytest.raises(InvalidInputError, match="Supprimer la fiche et valider"):
         corrections.decide(admin, asked_request.id, "corrected", None, None)

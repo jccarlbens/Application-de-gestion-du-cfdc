@@ -35,13 +35,13 @@ class TrainingSessionModel(SoftDeleted, Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
 
 
-class SessionSlotModel(Base):
-    """Un créneau d'une session (US-016), journalisé **sous sa session**. Défini
-    ici pour que le report d'une session décale ses créneaux dans la même
+class ScheduleBlockModel(Base):
+    """Un horaire d'une session (US-016), journalisé **sous sa session**. Défini
+    ici pour que le report d'une session décale ses horaires dans la même
     transaction (US-016, décision 1A)."""
 
-    __tablename__ = "session_slots"
-    __audit__ = AuditPolicy(subject=lambda slot: ("training_sessions", slot.session_id))
+    __tablename__ = "schedule_blocks"
+    __audit__ = AuditPolicy(subject=lambda block: ("training_sessions", block.session_id))
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("training_sessions.id"), index=True)
@@ -177,10 +177,10 @@ class DalTrainingSession:
 
 
 def move_session(session: Session, session_id: uuid.UUID, starts_on: date, ends_on: date) -> None:
-    """Change les dates d'une session et décale ses créneaux du même nombre de
+    """Change les dates d'une session et décale ses horaires du même nombre de
     jours que le début (US-016, décision 1A), dans la transaction de l'appelant :
     depuis US-039, c'est l'ajustement de la demande qui déplace sa session. La
-    BLL a vérifié qu'aucun créneau ne déborde."""
+    BLL a vérifié qu'aucun horaire ne déborde."""
     model = session.get(TrainingSessionModel, session_id)
     if model is None:
         raise RecordNotFoundError("Cette session de formation n'existe pas.")
@@ -188,8 +188,8 @@ def move_session(session: Session, session_id: uuid.UUID, starts_on: date, ends_
     model.starts_on, model.ends_on = starts_on, ends_on
     session.flush()
     if shift:
-        query = select(SessionSlotModel).where(SessionSlotModel.session_id == session_id)
-        for slot in session.scalars(query.order_by(SessionSlotModel.day, SessionSlotModel.starts_at)).all():
+        query = select(ScheduleBlockModel).where(ScheduleBlockModel.session_id == session_id)
+        for block in session.scalars(query.order_by(ScheduleBlockModel.day, ScheduleBlockModel.starts_at)).all():
             # Un par un, dans l'ordre des dates, pour un historique lisible.
-            slot.day = slot.day + shift
+            block.day = block.day + shift
             session.flush()

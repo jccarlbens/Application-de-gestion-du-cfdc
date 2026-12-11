@@ -1,5 +1,5 @@
 """Les demandes de correction (US-021), journalisées **sous la fiche visée**
-(un module sous sa formation, un créneau ou une inscription sous sa session).
+(un module sous sa formation, un horaire ou une inscription sous sa session).
 Le texte et le motif d'un refus sont des champs « personnels » du journal :
 gardés en entier, ils ne se lisent dans l'historique que par l'administrateur
 et le coordonnateur (US-021, décision 2). Le nom `correction_requests` évite

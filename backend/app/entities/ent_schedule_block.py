@@ -4,8 +4,8 @@ from uuid import UUID
 
 
 @dataclass(frozen=True)
-class EntSessionSlot:
-    """Un créneau d'une session (US-016 ; GLOSSARY.md : Créneau). Date et heures
+class EntScheduleBlock:
+    """Un horaire d'une session (US-016 ; GLOSSARY.md : Horaire). Date et heures
     du calendrier de l'AAN, sans fuseau. Le formateur est celui, **actuel**, du
     module."""
 
@@ -21,11 +21,11 @@ class EntSessionSlot:
 
 
 @dataclass(frozen=True)
-class EntSlotConflict:
-    """Un créneau qui en chevauche un autre : le même formateur ailleurs, ou la
+class EntScheduleConflict:
+    """Un horaire qui en chevauche un autre : le même formateur ailleurs, ou la
     même session. Un avertissement, pas un refus (US-016, décision 4)."""
 
-    slot_id: UUID
+    block_id: UUID
     session_id: UUID
     training_title: str
     session_label: str | None
@@ -36,8 +36,8 @@ class EntSlotConflict:
 
 
 @dataclass(frozen=True)
-class EntTrainerSlot:
-    """Un prochain créneau du formateur, pour « Mes modules » (US-017) : tout ce
+class EntTrainerScheduleBlock:
+    """Un prochain horaire du formateur, pour « Mes modules » (US-017) : tout ce
     qu'il doit savoir, puisqu'il n'ouvre pas la fiche de la session."""
 
     id: UUID

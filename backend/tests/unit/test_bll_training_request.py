@@ -30,7 +30,7 @@ class FakeTrainings:
         return training_id in (TRAINING, OTHER_TRAINING)
 
 
-class FakeSlots:
+class FakeBlocks:
     def __init__(self) -> None:
         self.days: dict[uuid.UUID, list[date]] = {}
 
@@ -70,7 +70,7 @@ class FakeDal:
 
 @pytest.fixture
 def bll():
-    return BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, slots=FakeSlots())
+    return BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, blocks=FakeBlocks())
 
 
 def _data(**overrides):
@@ -145,13 +145,13 @@ def test_new_dates_move_the_session(bll) -> None:
     assert (moved.starts_on, moved.ends_on) == (date(2026, 12, 14), date(2026, 12, 15))
 
 
-def test_a_slot_that_would_fall_after_the_new_end_blocks(bll) -> None:
+def test_a_block_that_would_fall_after_the_new_end_blocks(bll) -> None:
     request = bll.create(actor(Role.SECRETARY), _data())
-    bll._slots.days[request.session_id] = [date(2026, 12, 9)]
+    bll._blocks.days[request.session_id] = [date(2026, 12, 9)]
     with pytest.raises(InvalidInputError, match="09/12/2026, décalé au 16/12/2026"):
         bll.adjust(actor(Role.SECRETARY), request.id, _data(starts_on=date(2026, 12, 14), ends_on=date(2026, 12, 15)))
-    # Seule la fin recule : le créneau ne bouge pas, le message ne parle pas de décalage.
-    with pytest.raises(InvalidInputError, match=r"^Le créneau du 09/12/2026 tomberait après la nouvelle date de fin"):
+    # Seule la fin recule : l'horaire ne bouge pas, le message ne parle pas de décalage.
+    with pytest.raises(InvalidInputError, match=r"^L'horaire du 09/12/2026 tomberait après la nouvelle date de fin"):
         bll.adjust(actor(Role.SECRETARY), request.id, _data(ends_on=date(2026, 12, 8)))
 
 
@@ -187,7 +187,7 @@ def test_listing_filters_by_state_and_trainers_do_not_see(bll) -> None:
 
 
 def test_routes_answer_in_french() -> None:
-    bll = BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, slots=FakeSlots())
+    bll = BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, blocks=FakeBlocks())
     app.dependency_overrides[get_bll_training_request] = lambda: bll
     app.dependency_overrides[get_current_actor] = lambda: actor(Role.SECRETARY)
     try:

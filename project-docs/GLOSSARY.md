@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-09T20:43:00Z
+updated: 2026-12-11T00:41:06Z
 ---
 
 # GLOSSARY.md — CUFDC
@@ -19,7 +19,7 @@ updated: 2026-12-09T20:43:00Z
 | **Secrétaire** | Rôle qui saisit les informations : formations, sessions, participants. Plusieurs personnes peuvent l'avoir |
 | **Coordonnateur** | Rôle qui supervise les sessions de formation (il les déclare échouées au besoin), voit tout, y compris les données personnelles des participants, et peut créer des comptes |
 | **Chef de service du CUFDC** | Rôle qui suit les formations, supervise cours et formateurs et organise les horaires. **Toujours un chef de service du CUFDC** : le chef du service qui demande une formation n'a pas accès à l'application |
-| **Formateur** | Rôle limité : il voit ses modules, dépose et remplace leurs documents de cours (US-034), ses sessions (celles où il a un créneau) et les seuls noms de leurs inscrits |
+| **Formateur** | Rôle limité : il voit ses modules, dépose et remplace leurs documents de cours (US-034), ses sessions (celles où il a un horaire) et les seuls noms de leurs inscrits |
 | **Administrateur informatique** | La « sentinelle » : crée, désactive et débloque les comptes, change les rôles, valide les demandes de correction, fait les sauvegardes |
 | **Direction du CUFDC** | Rôle qui consulte tout, sauf les données personnelles des participants. C'est la « personne autorisée » des premiers échanges |
 | **Participant** | Personne qui suit une formation. **N'est pas un utilisateur** : il n'a pas de compte et la secrétaire l'enregistre |
@@ -78,7 +78,7 @@ updated: 2026-12-09T20:43:00Z
 | **Sous-domaine** | Le second niveau de classement, à l'intérieur d'un domaine : par exemple « Conduite sur la rampe » (Sûreté-Sécurité) ou « Protocole » (Accueil). Une formation se range dans un seul sous-domaine |
 | **Module** | Un cours d'une formation, dispensé par **un seul** formateur, avec ses documents de cours |
 | **Session** (de formation) | Une occurrence datée d'une formation, sur un ou plusieurs jours, **sans durée maximale** (décidé le 2026-11-24, US-015). Elle naît de sa demande de formation, à ses dates (US-039, 2026-12-09) : une demande, une session. Ses dates changent quand on ajuste la demande ; le coordonnateur peut la déclarer échouée, jusqu'à la veille de son premier jour (US-038) ; supprimer la demande l'emporte, et la restaurer la ramène |
-| **Créneau** | Une plage horaire d'une session : une date, une heure de début, une heure de fin, et éventuellement le module enseigné. Les horaires d'une session sont l'ensemble de ses créneaux |
+| **Horaire** (`schedule_block`) | Une plage d'une session, placée dans sa grille : une date, une heure de début et une heure de fin (à l'heure ou à la demi-heure, entre 7 h et 17 h), et éventuellement le module enseigné, dont le formateur actuel est celui de l'horaire. « Les horaires » d'une session sont l'ensemble de ses horaires. Le mot remplace **créneau**, abandonné à US-035 (2026-12-11) : ne plus l'employer |
 | **Demande de formation** | La requête administrative écrite d'un service demandeur, enregistrée dès sa réception. Elle se saisit avec les dates de début et de fin de la formation, et crée sa session (US-039) ; il n'y a ni validation ni refus (US-033), ni « période souhaitée » |
 | **État d'une demande** | Celui de sa session, jamais saisi (US-039) : **Planifiée**, **Terminée** (date de fin passée), **Échouée** (appelée « annulée » avant US-038). Les anciens « en attente », « validée », « refusée » (avant US-033), « reçue » et « sans suite » (US-033) n'existent plus, ni « classer sans suite » ni « demande à planifier » |
 | **Inscription** | Un participant dans une session, avec qui l'a inscrit. Une personne inscrite est **réputée présente** ; si elle ne vient pas, elle est **retirée** de la session, avec un motif (l'historique garde tout) |

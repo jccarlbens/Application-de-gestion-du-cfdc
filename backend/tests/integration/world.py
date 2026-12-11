@@ -32,14 +32,14 @@ def record_request(factory, actor, training_id, starts_on, ends_on, today, servi
 
 def move_request(factory, actor, request_id, starts_on, ends_on, today):
     """Change les dates d'une demande, ses autres champs inchangés : sa
-    session et ses créneaux suivent (US-039, décision 2)."""
+    session et ses horaires suivent (US-039, décision 2)."""
     from app.bll.bll_training_request import BllTrainingRequest
-    from app.dal.dal_session_slot import DalSessionSlot
+    from app.dal.dal_schedule_block import DalScheduleBlock
     from app.dal.dal_training import DalTraining
     from app.dal.dal_training_request import DalTrainingRequest
 
     requests = BllTrainingRequest(DalTrainingRequest(factory), DalTraining(factory), today=lambda: today,
-                                  slots=DalSessionSlot(factory))
+                                  blocks=DalScheduleBlock(factory))
     r = requests.get(actor, request_id)
     return requests.adjust(actor, request_id, {
         "requesting_service": r.requesting_service, "is_external": r.is_external, "received_on": r.received_on,

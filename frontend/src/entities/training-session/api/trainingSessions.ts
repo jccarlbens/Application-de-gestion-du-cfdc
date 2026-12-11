@@ -77,24 +77,24 @@ export async function searchTrainingSessions(query: string): Promise<TrainingSes
   return (await apiGet<Dto[]>(`/training-sessions${query ? `?${query}` : ''}`)).map(toSession)
 }
 
-/** Une session du formateur connecté, ses créneaux à lui et les seuls noms
+/** Une session du formateur connecté, ses horaires à lui et les seuls noms
  *  des inscrits (US-020). */
 export type MySession = {
   session: TrainingSession
-  slots: { id: string; day: string; startsAt: string; endsAt: string; moduleTitle: string }[]
+  blocks: { id: string; day: string; startsAt: string; endsAt: string; moduleTitle: string }[]
   participants: { firstName: string; lastName: string; enrollmentId: string }[]
 }
 
 type MySessionDto = {
   session: Dto
-  slots: { id: string; day: string; starts_at: string; ends_at: string; module_title: string }[]
+  blocks: { id: string; day: string; starts_at: string; ends_at: string; module_title: string }[]
   participants: { first_name: string; last_name: string; enrollment_id: string }[]
 }
 
 export async function fetchMySessions(): Promise<MySession[]> {
   return (await apiGet<MySessionDto[]>('/me/sessions')).map((d) => ({
     session: toSession(d.session),
-    slots: d.slots.map((s) => ({ id: s.id, day: s.day, startsAt: s.starts_at, endsAt: s.ends_at, moduleTitle: s.module_title })),
+    blocks: d.blocks.map((s) => ({ id: s.id, day: s.day, startsAt: s.starts_at, endsAt: s.ends_at, moduleTitle: s.module_title })),
     participants: d.participants.map((n) => ({ firstName: n.first_name, lastName: n.last_name, enrollmentId: n.enrollment_id })),
   }))
 }

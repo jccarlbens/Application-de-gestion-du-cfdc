@@ -77,15 +77,15 @@ class EntParticipantRecord:
 
 
 @dataclass(frozen=True)
-class EntMySlot:
-    """Un créneau du formateur dans une de ses sessions (US-020)."""
+class EntMyScheduleBlock:
+    """Un horaire du formateur dans une de ses sessions (US-020)."""
 
     session_id: UUID
     day: date
     starts_at: time
     ends_at: time
     module_title: str
-    # Pour viser ce créneau dans une demande de correction (US-021).
+    # Pour viser cet horaire dans une demande de correction (US-021).
     id: UUID | None = None
 
 

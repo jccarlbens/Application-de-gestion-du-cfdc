@@ -14,14 +14,14 @@ import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 function SessionCard({ item }: { item: MySession }) {
-  const { session: s, slots, participants } = item
+  const { session: s, blocks, participants } = item
   const count = participants.length
-  // Ce que le formateur peut viser : sa session, ses créneaux, ses inscrits (US-021, décision 3).
+  // Ce que le formateur peut viser : sa session, ses horaires, ses inscrits (US-021, décision 3).
   const options: CorrectionOption[] = [
     { type: 'training_session', id: s.id, label: 'La session' },
-    ...slots.map((slot) => ({
-      type: 'session_slot' as const, id: slot.id,
-      label: `Mon créneau du ${formatDayLong(slot.day)}, ${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`,
+    ...blocks.map((block) => ({
+      type: 'schedule_block' as const, id: block.id,
+      label: `Mon horaire du ${formatDayLong(block.day)}, ${formatTime(block.startsAt)} – ${formatTime(block.endsAt)}`,
     })),
     ...participants.map((p) => ({ type: 'enrollment' as const, id: p.enrollmentId, label: `L'inscription de ${p.lastName} ${p.firstName}` })),
   ]
@@ -35,11 +35,11 @@ function SessionCard({ item }: { item: MySession }) {
         <SessionStatusBadge status={s.status} />
       </div>
       <p className="text-sm text-brand-700">{formatPeriod(s.startsOn, s.endsOn)}</p>
-      <h3 className="mt-3 text-sm font-medium text-brand-900">Mes créneaux</h3>
-      <ul className="space-y-0.5" aria-label={`Mes créneaux, ${s.trainingTitle}${s.label ? ` — ${s.label}` : ''}`}>
-        {slots.map((slot) => (
-          <li key={`${slot.day}-${slot.startsAt}`} className="text-sm text-brand-900 first-letter:uppercase">
-            {formatDayLong(slot.day)}, {formatTime(slot.startsAt)} – {formatTime(slot.endsAt)} · {slot.moduleTitle}
+      <h3 className="mt-3 text-sm font-medium text-brand-900">Mes horaires</h3>
+      <ul className="space-y-0.5" aria-label={`Mes horaires, ${s.trainingTitle}${s.label ? ` — ${s.label}` : ''}`}>
+        {blocks.map((block) => (
+          <li key={`${block.day}-${block.startsAt}`} className="text-sm text-brand-900 first-letter:uppercase">
+            {formatDayLong(block.day)}, {formatTime(block.startsAt)} – {formatTime(block.endsAt)} · {block.moduleTitle}
           </li>
         ))}
       </ul>
@@ -71,7 +71,7 @@ function MySessions() {
     )
   }
   if (items.data.length === 0) {
-    return <p className="text-brand-900">Aucune session à venir ni terminée depuis 30 jours où vous avez un créneau.</p>
+    return <p className="text-brand-900">Aucune session à venir ni terminée depuis 30 jours où vous avez un horaire.</p>
   }
   return (
     <>
@@ -82,7 +82,7 @@ function MySessions() {
   )
 }
 
-/** « Mes sessions » (US-020) : les sessions où le formateur a un créneau, à
+/** « Mes sessions » (US-020) : les sessions où le formateur a un horaire, à
  *  venir d'abord, puis terminées depuis 30 jours ; des inscrits, les noms seuls. */
 export function MySessionsPage() {
   return (

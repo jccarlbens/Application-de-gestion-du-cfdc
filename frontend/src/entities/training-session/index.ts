@@ -18,22 +18,40 @@ export {
 export { SessionList } from './ui/SessionList'
 export { SessionStatusBadge } from './ui/SessionStatusBadge'
 export {
-  addSessionSlots,
-  fetchMySlots,
-  fetchSessionSlots,
-  removeSessionSlot,
-  updateSessionSlot,
-  type SlotInput,
-} from './api/slots'
+  addScheduleBlock,
+  fetchMyScheduleBlocks,
+  fetchScheduleBlocks,
+  removeScheduleBlock,
+  updateScheduleBlock,
+  type ScheduleBlockInput,
+} from './api/scheduleBlocks'
 export {
-  QUARTER_HOURS,
+  GRID_END,
+  GRID_ROWS,
+  GRID_START,
+  STEP,
+  addDays,
+  blocksByDay,
+  cellId,
   formatDayLong,
   formatTime,
-  slotsByDay,
-  type SessionSlot,
-  type SlotWarning,
-  type TrainerSlot,
-} from './model/slot'
+  isOnGrid,
+  isWeekend,
+  lanes,
+  minutesOf,
+  mondayOf,
+  moveBy,
+  parseCellId,
+  placeNew,
+  stretchBy,
+  timeOf,
+  weekDays,
+  weekLabel,
+  type Placement,
+  type ScheduleBlock,
+  type ScheduleWarning,
+  type TrainerScheduleBlock,
+} from './model/scheduleBlock'
 export {
   MAX_PER_DAY,
   STATUS_FILTERS,
