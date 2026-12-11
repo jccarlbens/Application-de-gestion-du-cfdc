@@ -10,10 +10,11 @@ import {
   adjustTrainingRequest,
   fetchTrainingRequest,
   formatDate,
+  type ScheduleCopy,
   type TrainingRequest,
   type TrainingRequestInput,
 } from '../../../entities/training-request'
-import { formatPeriod } from '../../../entities/training-session'
+import { formatDayLong, formatPeriod, formatTime } from '../../../entities/training-session'
 import { canAdjustRequest, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { AccessDenied } from '../../../shared/ui'
@@ -25,6 +26,55 @@ const secondary = 'rounded-md border border-brand-100 px-4 py-2 text-sm font-med
 function errorText(error: unknown): string | null {
   if (!error) return null
   return error instanceof ApiError ? error.message : 'Le serveur ne répond pas.'
+}
+
+function dayList(days: readonly number[]): string {
+  const names = days.map(String)
+  return names.length === 1 ? `jour ${names[0]}` : `jours ${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`
+}
+
+/** Juste après l'enregistrement : ce que la recopie de l'horaire type a donné
+ *  (US-036, décisions 2 et 4). */
+function CopyNotice({ copy, sessionId }: { copy: ScheduleCopy; sessionId: string | null }) {
+  if (copy.copied === 0 && copy.skippedDays.length === 0) return null
+  return (
+    <div role="status" className="mb-4 space-y-2 text-sm">
+      {copy.copied > 0 && (
+        <p className="rounded-md bg-brand-50 px-3 py-2 text-brand-900">
+          L’horaire type de la formation est recopié dans sa session : {copy.copied} horaire{copy.copied > 1 ? 's' : ''}.
+          {sessionId && (
+            <>
+              {' '}
+              <Link to={`/sessions/${sessionId}`} className="underline">
+                Voir la session
+              </Link>
+            </>
+          )}
+        </p>
+      )}
+      {copy.skippedDays.length > 0 && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+          La session est plus courte que l’horaire type : {dayList(copy.skippedDays)} non recopié{copy.skippedDays.length > 1 ? 's' : ''}.
+        </p>
+      )}
+      {copy.warnings.length > 0 && (
+        <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+          <p className="font-medium">Attention aux chevauchements : le même formateur est déjà pris.</p>
+          <ul className="mt-1 list-disc pl-5">
+            {copy.warnings.map((w, i) => (
+              <li key={i}>
+                {w.trainingTitle}
+                {w.sessionLabel ? ` (${w.sessionLabel})` : ''} — {formatDayLong(w.day)}, {formatTime(w.startsAt)} – {formatTime(w.endsAt)}{' '}
+                <Link to={`/sessions/${w.sessionId}`} className="underline">
+                  voir
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
 }
 
 function useRefresh(id: string) {
@@ -123,7 +173,8 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   if (request.isError) return <p role="alert" className="font-medium text-red-700">{errorText(request.error)}</p>
 
   const r = request.data
-  const created = (location.state as { created?: boolean } | null)?.created
+  const state = location.state as { created?: boolean; scheduleCopy?: ScheduleCopy | null } | null
+  const created = state?.created
   return (
     <>
       <p className="mb-2 text-sm">
@@ -136,6 +187,7 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
           Demande enregistrée.
         </p>
       )}
+      {created && mode === 'view' && state?.scheduleCopy && <CopyNotice copy={state.scheduleCopy} sessionId={r.sessionId} />}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-lg font-semibold text-brand-900">{r.requestingService}</h1>
         {r.state && <RequestStateBadge state={r.state} />}

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-11T00:41:06Z
+updated: 2026-12-11T16:09:02Z
 ---
 
 # WS-03 — Demandes et planification : comportement
@@ -34,6 +34,10 @@ Attention à l'homonyme : une **demande de formation** n'est pas une demande de 
   - **nombre de participants prévu**, de 1 à 500 ;
   - **dates de début et de fin de la formation**, obligatoires : « Les dates de début et de fin de la formation sont obligatoires. », « La date de fin ne peut pas précéder la date de début. » ; elles remplacent la période souhaitée ;
   - **commentaire** (facultatif, 2 000).
+- **L'horaire type de la formation est recopié dans sa session** (US-036, 2026-12-11), dans le même enregistrement : le jour N de l'horaire type tombe sur le N-ième jour du lundi au vendredi à partir du premier jour de la session (une session qui commence un jeudi : jeudi = jour 1, vendredi = jour 2, lundi = jour 3) ; le week-end est sauté.
+  - Ce qui ne tient pas dans les jours ouvrables de la session n'est pas recopié ; une session plus longue garde ses jours en plus vides.
+  - **Juste après l'enregistrement**, la fiche de la demande dit combien d'horaires ont été recopiés (avec « Voir la session »), quels jours de l'horaire type ne l'ont pas été (« La session est plus courte que l'horaire type : jours 4 et 5 non recopiés. »), et les **chevauchements** découverts : le même formateur déjà pris dans une autre session, à la même heure. Rien n'est refusé.
+  - L'horaire recopié s'ajuste ensuite dans la grille de la session, sans toucher à l'horaire type.
 - **Il n'y a ni validation ni refus** (US-033), **ni planification à part** (US-039) : la formation est ensuite faite, ou elle n'aura pas lieu, et la session est déclarée échouée (US-038).
 - **Son état est celui de sa session**, calculé : **Planifiée**, **Terminée** (date de fin passée), **Échouée**. « Reçue », « Sans suite » et « Classer sans suite » n'existent plus.
 - **Ajuster** reste possible dans tous les états, sauf **la formation**, qui ne change plus : « Cette demande a sa session : sa formation ne change plus. » **Changer ses dates déplace sa session**, aux limites d'un report :
@@ -98,4 +102,4 @@ Avant US-035, un horaire s'appelait un « créneau » et se saisissait par un fo
 Chaque demande et chaque session a son historique, lisible par tous ceux qui voient la fiche. Le changement des dates s'inscrit dans l'historique de la session, pas dans celui de la demande. Exemples :
 - « Demande enregistrée : Service de sûreté », « Demande ajustée : … » ; d'US-033 à US-039 : « Demande classée sans suite : … », « Classement sans suite levé (session planifiée) » ; la conversion d'US-033 : « Refus converti en classement sans suite : … », « Validation retirée : une demande reçue se planifie désormais directement » ; les entrées d'avant restent lisibles (« Demande validée », « Demande refusée (décision corrigée) : … ») ;
 - « Session planifiée du 2 au 5 décembre 2026 » (à l'enregistrement de sa demande ; par « Conversion des données (US-039) » pour une demande d'avant), « Dates de la session changées : … », « Session échouée : Salle indisponible », « Session remise en « planifiée » (échec corrigé) » (une entrée d'avant US-038, `cancelled` et `cancel_reason`, se lit de même ; la conversion des sessions « annulées » en « échouées » est au journal, par « Conversion des données (US-038) ») ;
-- les horaires s'inscrivent dans l'historique de leur session : « Horaire ajouté », « Horaire décalé au … » (et, depuis US-035, « Horaire modifié » quand on le déplace ou l’étire dans la grille), « Horaire retiré ».
+- les horaires s'inscrivent dans l'historique de leur session : « Horaire ajouté », « Horaire décalé au … » (et, depuis US-035, « Horaire modifié » quand on le déplace ou l’étire dans la grille), « Horaire retiré » ; les horaires recopiés de l'horaire type (US-036) y entrent comme « Horaire ajouté », sous l'auteur de la demande.

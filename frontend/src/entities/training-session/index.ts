@@ -47,6 +47,7 @@ export {
   timeOf,
   weekDays,
   weekLabel,
+  type GridBlock,
   type Placement,
   type ScheduleBlock,
   type ScheduleWarning,

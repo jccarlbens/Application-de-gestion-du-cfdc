@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-11T00:41:06Z
+updated: 2026-12-11T16:09:02Z
 ---
 
 # AGENTS.md — CUFDC
@@ -90,7 +90,7 @@ Voir `project-docs/SOLUTION_DESIGN.md` §5 (pile), §11 (déploiement) et ses AD
 - **Suivi sur GitHub.** User story = issue, Epic = Milestone, tableau Projects « CUFDC » n° 4. L'agent ne déplace jamais une issue sur le tableau et ne marque jamais une user story comme terminée de lui-même. Détail : `project-docs/PROJECT_WORKFLOW.md`.
 - **Le serveur décide des droits.** Chaque route de l'API est **soit publique, soit protégée** par `require_roles(...)` (un test échoue sinon) ; les règles plus fines restent dans la BLL ; masquer un bouton ou un menu ne suffit jamais. Les menus de l'interface suivent le tableau de `functional-specs/ws-func-01-accounts-and-access.md`.
 - **Chaque table est journalisée ou exemptée** (`EXEMPT_TABLES`, avec sa raison) ; un test échoue sinon (US-003).
-- **Rien ne s'efface sans trace.** Toute modification et toute suppression passe par le journal (qui, quoi, quand, avant, après) ; une information enregistrée ne se modifie ou ne se supprime que par l'administrateur, directement ou à la suite d'une demande de correction (`PRD.md` §2 et §7) ; **supprimer masque une fiche, jamais ne l'efface**, et seulement si rien n'en dépend (`functional-specs/ws-func-05-traceability.md`) ; quatre exceptions voulues : ajuster une demande de formation (ses dates comprises, que sa session suit), déclarer une session échouée (jusqu'à la veille de son premier jour), retirer un inscrit absent avec un motif, organiser les horaires d'une session dans sa grille (`PRD.md` §2).
+- **Rien ne s'efface sans trace.** Toute modification et toute suppression passe par le journal (qui, quoi, quand, avant, après) ; une information enregistrée ne se modifie ou ne se supprime que par l'administrateur, directement ou à la suite d'une demande de correction (`PRD.md` §2 et §7) ; **supprimer masque une fiche, jamais ne l'efface**, et seulement si rien n'en dépend (`functional-specs/ws-func-05-traceability.md`) ; cinq exceptions voulues : ajuster une demande de formation (ses dates comprises, que sa session suit), déclarer une session échouée (jusqu'à la veille de son premier jour), retirer un inscrit absent avec un motif, organiser les horaires d'une session dans sa grille, préparer l'horaire type d'une formation (`PRD.md` §2).
 - **Attention aux homonymes** : session de formation / session de connexion, demande de formation / demande de correction, chef de service du CUFDC / chef du service demandeur (`GLOSSARY.md`).
 - **Base de données :** tables et champs en anglais, noms de tables au pluriel en `snake_case` ; horodatages en UTC (ISO-8601 avec `Z`), convertis en heure locale dans l'interface seulement.
 

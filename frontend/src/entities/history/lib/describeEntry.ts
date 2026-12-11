@@ -213,6 +213,17 @@ function describeBlock(entry: HistoryEntry, names: Readonly<Record<string, strin
   return { text: `Horaire modifié : ${blockText(entry.after, names)}`, needsDetails: true }
 }
 
+/** Un horaire de l'horaire type s'inscrit dans l'historique de sa formation (US-036). */
+function describeTemplateBlock(entry: HistoryEntry, names: Readonly<Record<string, string>>): EntryDescription | null {
+  const text = (values: Record<string, unknown> | null) => {
+    const { day_number: day, ...rest } = values ?? {}
+    return `jour ${String(day ?? '')}${blockText({ ...rest, day: '' }, names)}`
+  }
+  if (entry.action === 'create') return { text: `Horaire type ajouté : ${text(entry.after)}`, needsDetails: false }
+  if (entry.action === 'delete') return { text: `Horaire type retiré : ${text(entry.before)}`, needsDetails: false }
+  return { text: `Horaire type modifié : ${text(entry.after)}`, needsDetails: true }
+}
+
 /** Une inscription s'inscrit dans l'historique de sa session (US-018). `names`
  *  donne le nom des participants, retirés compris. */
 function describeEnrollment(entry: HistoryEntry, names: Readonly<Record<string, string>>): EntryDescription | null {
@@ -305,6 +316,7 @@ export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string
   else if (entry.tableName === 'training_requests') description = describeRequest(entry)
   else if (entry.tableName === 'training_sessions') description = describeSession(entry)
   else if (entry.tableName === 'schedule_blocks' || entry.tableName === 'session_slots') description = describeBlock(entry, names)
+  else if (entry.tableName === 'schedule_template_blocks') description = describeTemplateBlock(entry, names)
   else if (entry.tableName === 'enrollments') description = describeEnrollment(entry, names)
   else if (entry.tableName === 'participants') description = describeParticipant(entry)
   else if (entry.tableName === 'correction_requests') description = describeCorrection(entry)

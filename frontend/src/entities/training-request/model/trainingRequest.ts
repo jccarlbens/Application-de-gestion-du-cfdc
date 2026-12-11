@@ -53,3 +53,20 @@ export function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-')
   return `${day}/${month}/${year}`
 }
+
+/** Ce que la recopie de l'horaire type de la formation a laissé de côté, à
+ *  l'enregistrement de la demande (US-036, décisions 2 et 4) : les jours qui ne
+ *  tiennent pas dans les jours ouvrables de sa session, et les chevauchements
+ *  du même formateur avec une autre session. */
+export type ScheduleCopy = {
+  copied: number
+  skippedDays: number[]
+  warnings: {
+    sessionId: string
+    trainingTitle: string
+    sessionLabel: string | null
+    day: string
+    startsAt: string
+    endsAt: string
+  }[]
+}

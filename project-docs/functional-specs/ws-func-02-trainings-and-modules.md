@@ -1,6 +1,6 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-12-11T00:41:06Z
+updated: 2026-12-11T16:09:02Z
 ---
 
 # WS-02 — Formations et modules : comportement
@@ -16,6 +16,7 @@ updated: 2026-12-11T00:41:06Z
 | Voir le catalogue, les fiches, les modules et la liste des documents | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Enregistrer une formation, ajouter un module | ✅ | ✅ | ✅ | — | ✅ | — |
 | Désigner le formateur d'un module « à désigner » | ✅ | ✅ | ✅ | — | ✅ | — |
+| Préparer et modifier l'horaire type d'une formation (US-036) | ✅ | ✅ | ✅ | — | ✅ | — |
 | Modifier une formation ou un module, changer un formateur déjà désigné | — | — | — | — | ✅ | — |
 | Ajouter ou renommer un domaine, un sous-domaine | — | — | — | — | ✅ | — |
 | Déposer un document de cours, remplacer un document qu'on a déposé (US-034) | — | — | — | ✅ *(ses modules)* | — | — |
@@ -23,7 +24,7 @@ updated: 2026-12-11T00:41:06Z
 | Ouvrir une version remplacée | — | — | — | — | ✅ | — |
 | « Mes modules » | — | — | — | ✅ | — | — |
 
-**Rien ne s'efface** : ni domaine, ni formation, ni module, ni document. **Seul l'administrateur modifie** ce qui est déjà enregistré, directement ou à la suite d'une demande de correction ; il peut aussi **supprimer** une formation ou un module (masqués, jamais effacés) depuis l'Epic 5 (`ws-func-05-traceability.md`). Chaque modification est journalisée.
+**Rien ne s'efface** : ni domaine, ni formation, ni module, ni document. **Seul l'administrateur modifie** ce qui est déjà enregistré, sauf l'horaire type (ci-dessous), directement ou à la suite d'une demande de correction ; il peut aussi **supprimer** une formation ou un module (masqués, jamais effacés) depuis l'Epic 5 (`ws-func-05-traceability.md`). Chaque modification est journalisée.
 
 Une personne qui a plusieurs rôles cumule leurs droits : par exemple, à la fois direction et formateur, elle voit le catalogue **et** « Mes modules ».
 
@@ -59,6 +60,15 @@ Une personne qui a plusieurs rôles cumule leurs droits : par exemple, à la foi
   - **désigner** le formateur d'un module « à désigner » est un complément, ouvert à ceux qui enregistrent les modules ;
   - **changer** un formateur déjà désigné est une modification, réservée à l'administrateur. Une secrétaire qui essaie est refusée : « Ce module a déjà un formateur : seul l'administrateur informatique peut le changer. »
 - **Formateur parti :** un formateur dont le compte est désactivé reste sur ses modules, avec la mention « (compte désactivé) ». Un formateur qui n'a plus ce rôle porte la mention « (n'est plus formateur) ». L'administrateur désigne un remplaçant.
+
+## Horaire type (US-036)
+
+- **La fiche d'une formation** a une section « Horaire type », après ses modules : la même grille que celle d'une session (`ws-func-03-requests-and-planning.md` § Horaires), de 7 h à 17 h en demi-heures, mais en **jours numérotés** (« Jour 1 », « Jour 2 »…) plutôt qu'en dates, **cinq jours à la fois** (« Jours précédents », « Jours suivants »), du jour 1 au jour 30. Elle dit sur combien de jours ouvrables il s'étend.
+- **La secrétaire, le coordonnateur, le chef de service du CUFDC et l'administrateur** y glissent les modules de la formation (ou « Sans module »), cliquent une case vide, déplacent, étirent et retirent les horaires, comme dans une session ; **à tout moment**, tant que la formation n'est pas supprimée (« Cette formation est supprimée : restaurez-la d'abord. »). C'est une exception voulue à « seul l'administrateur modifie » (`PRD.md` §2). La direction le voit sans geste.
+- **Les règles des heures** sont celles de la grille d'une session ; un jour hors de 1 à 30 est refusé (« Le jour de l'horaire type va de 1 à 30. »), un module d'une autre formation aussi (« Choisissez un module de cette formation. »). Rien n'y est signalé comme chevauchement : il n'a pas de dates.
+- **Il est recopié** dans la session de chaque **nouvelle** demande de cette formation (`ws-func-03-requests-and-planning.md` § Demandes de formation). Le modifier ne change pas les sessions déjà créées.
+- **Un module présent dans l'horaire type ne se supprime pas** : « il est dans l'horaire type de sa formation ».
+- **L'historique de la formation** raconte chaque geste : « Horaire type ajouté : jour 3, 8 h 00 – 12 h 30 (Vitesses) », « Horaire type modifié… », « Horaire type retiré… ».
 
 ## Documents de cours
 

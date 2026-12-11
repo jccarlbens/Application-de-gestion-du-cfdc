@@ -84,6 +84,8 @@ describe('la grille de l’horaire (US-035)', () => {
   it('pose un module sur une case : une demi-heure', () => {
     expect(parseCellId(cellId('2026-12-14', 8 * 60 + 30))).toEqual({ day: '2026-12-14', start: 510 })
     expect(parseCellId('module:m-1')).toBeNull()
+    // Un jour numéroté de l'horaire type (US-036).
+    expect(parseCellId(cellId('12', 7 * 60))).toEqual({ day: '12', start: 420 })
     expect(placeNew('2026-12-14', 510)).toEqual({ day: '2026-12-14', startsAt: '08:30:00', endsAt: '09:00:00' })
   })
 

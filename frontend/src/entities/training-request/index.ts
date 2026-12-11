@@ -11,6 +11,7 @@ export {
   formatDate,
   localToday,
   type RequestState,
+  type ScheduleCopy,
   type TrainingRequest,
   type TrainingRequestInput,
 } from './model/trainingRequest'

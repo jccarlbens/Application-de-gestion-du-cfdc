@@ -26,7 +26,7 @@ function NewRequestForm() {
     mutationFn: () => createTrainingRequest(value),
     onSuccess: (request) => {
       void queryClient.invalidateQueries({ queryKey: ['training-requests'] })
-      navigate(`/demandes/${request.id}`, { state: { created: true } })
+      navigate(`/demandes/${request.id}`, { state: { created: true, scheduleCopy: request.scheduleCopy } })
     },
   })
 

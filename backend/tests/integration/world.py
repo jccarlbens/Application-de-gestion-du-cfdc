@@ -20,9 +20,12 @@ def record_request(factory, actor, training_id, starts_on, ends_on, today, servi
     from app.bll.bll_training_request import BllTrainingRequest
     from app.dal.dal_training import DalTraining
     from app.dal.dal_training_request import DalTrainingRequest
+    from app.dal.dal_schedule_block import DalScheduleBlock
+    from app.dal.dal_schedule_template import DalScheduleTemplate
     from app.dal.dal_training_session import DalTrainingSession
 
-    requests = BllTrainingRequest(DalTrainingRequest(factory), DalTraining(factory), today=lambda: today)
+    requests = BllTrainingRequest(DalTrainingRequest(factory), DalTraining(factory), today=lambda: today,
+                                  blocks=DalScheduleBlock(factory), template=DalScheduleTemplate(factory))
     request = requests.create(actor, {
         "requesting_service": service, "is_external": False, "received_on": today, "training_id": training_id,
         "expected_participants": participants, "comment": None, "starts_on": starts_on, "ends_on": ends_on,

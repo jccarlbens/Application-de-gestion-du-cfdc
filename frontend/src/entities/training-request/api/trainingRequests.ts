@@ -1,5 +1,5 @@
 import { apiGet, apiPostJson, apiPut } from '../../../shared/api'
-import type { RequestState, TrainingRequest, TrainingRequestInput } from '../model/trainingRequest'
+import type { RequestState, ScheduleCopy, TrainingRequest, TrainingRequestInput } from '../model/trainingRequest'
 
 type Dto = {
   id: string
@@ -18,6 +18,20 @@ type Dto = {
   deleted_at?: string | null
   deletion_reason?: string | null
 }
+
+type CopyDto = {
+  copied: number
+  skipped_days: number[]
+  warnings: { session_id: string; training_title: string; session_label: string | null; day: string; starts_at: string; ends_at: string }[]
+}
+
+const toCopy = (d: CopyDto): ScheduleCopy => ({
+  copied: d.copied,
+  skippedDays: d.skipped_days,
+  warnings: d.warnings.map((w) => ({
+    sessionId: w.session_id, trainingTitle: w.training_title, sessionLabel: w.session_label, day: w.day, startsAt: w.starts_at, endsAt: w.ends_at,
+  })),
+})
 
 const toRequest = (d: Dto): TrainingRequest => ({
   id: d.id,
@@ -60,8 +74,10 @@ export async function fetchTrainingRequest(id: string): Promise<TrainingRequest>
   return toRequest(await apiGet<Dto>(`/training-requests/${encodeURIComponent(id)}`))
 }
 
-export async function createTrainingRequest(input: TrainingRequestInput): Promise<TrainingRequest> {
-  return toRequest(await apiPostJson<Dto>('/training-requests', toBody(input)))
+/** La demande et sa session ; l'horaire type de la formation y est recopié (US-036). */
+export async function createTrainingRequest(input: TrainingRequestInput): Promise<TrainingRequest & { scheduleCopy: ScheduleCopy | null }> {
+  const dto = await apiPostJson<Dto & { schedule_copy?: CopyDto | null }>('/training-requests', toBody(input))
+  return { ...toRequest(dto), scheduleCopy: dto.schedule_copy ? toCopy(dto.schedule_copy) : null }
 }
 
 export async function adjustTrainingRequest(id: string, input: TrainingRequestInput): Promise<TrainingRequest> {

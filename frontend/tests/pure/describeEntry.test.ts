@@ -42,6 +42,19 @@ describe('describeEntry', () => {
     })
   })
 
+  it("raconte l'horaire type d'une formation (US-036)", () => {
+    const names = { 'm-1': 'Vitesses' }
+    const values = { day_number: 3, starts_at: '08:00:00', ends_at: '12:30:00', module_id: 'm-1' }
+    expect(describeEntry(entry({ tableName: 'schedule_template_blocks', action: 'create', after: values }), names)).toEqual({
+      text: 'Horaire type ajouté : jour 3, 8 h 00 – 12 h 30 (Vitesses)',
+      needsDetails: false,
+    })
+    expect(describeEntry(entry({ tableName: 'schedule_template_blocks', action: 'delete', before: { ...values, module_id: null } }), names)).toEqual({
+      text: 'Horaire type retiré : jour 3, 8 h 00 – 12 h 30',
+      needsDetails: false,
+    })
+  })
+
   it("renvoie aux détails pour ce qu'elle ne sait pas raconter", () => {
     expect(describeEntry(entry({ tableName: 'sessions', action: 'create', after: {} }))).toEqual({
       text: 'Création (sessions)',
