@@ -9,7 +9,7 @@ import pytest
 
 from app.bll.bll_history import BllHistory
 from app.bll.bll_participant import BllParticipant
-from app.bll.bll_session_slot import BllSessionSlot
+from app.bll.bll_schedule_block import BllScheduleBlock
 from app.bll.bll_training import BllTraining
 from app.bll.bll_training_request import BllTrainingRequest
 from app.bll.bll_training_session import BllTrainingSession
@@ -17,7 +17,7 @@ from app.bll.bll_user import AccountInput, BllUser, audit_actor
 from app.core.exceptions import DuplicateNameError, InvalidInputError
 from app.dal.dal_audit import DalAudit, acting_as
 from app.dal.dal_participant import DalParticipant
-from app.dal.dal_session_slot import DalSessionSlot
+from app.dal.dal_schedule_block import DalScheduleBlock
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
@@ -145,14 +145,14 @@ def test_my_sessions_for_the_current_trainer_only(session_factory) -> None:
     training = trainings.create_training(admin, f"Rampe {uuid.uuid4().hex[:6]}", None, RAMP)
     mine = trainings.add_module(admin, training.id, "Vitesses", None, paul.id)
     hers = trainings.add_module(admin, training.id, "Balisage", None, rose.id)
-    dal_sessions, dal_slots = DalTrainingSession(session_factory), DalSessionSlot(session_factory)
+    dal_sessions, dal_blocks = DalTrainingSession(session_factory), DalScheduleBlock(session_factory)
     sessions = BllTrainingSession(dal_sessions, today=lambda: TODAY)
-    hours = BllSessionSlot(dal_slots, dal_sessions, today=lambda: TODAY)
+    hours = BllScheduleBlock(dal_blocks, dal_sessions, today=lambda: TODAY)
 
     def planned(start, end, module, label):
         s = record_request(session_factory, admin, training.id, start, end, TODAY)
         if module is not False:
-            hours.add(admin, s.id, start, None, False, time(8), time(12), module.id if module else None)
+            hours.add(admin, s.id, start, time(8), time(12), module.id if module else None)
         return s
 
     later = planned(date(2027, 2, 1), date(2027, 2, 2), mine, "Février")
@@ -173,8 +173,8 @@ def test_my_sessions_for_the_current_trainer_only(session_factory) -> None:
 
     result = bll.my_sessions(paul_actor)
     assert [s.id for s, _, _ in result] == [now.id, later.id, recent.id]
-    session, slots, names = result[0]
-    assert [(x.day, x.module_title) for x in slots] == [(date(2026, 12, 1), "Vitesses")]
+    session, blocks, names = result[0]
+    assert [(x.day, x.module_title) for x in blocks] == [(date(2026, 12, 1), "Vitesses")]
     assert [(n.last_name, n.first_name) for n in names] == [(f"A{tag}", "Marc"), (f"B{tag}", "Anne")]
     assert [s.id for s, _, _ in bll.my_sessions(rose_actor)] == [roses.id]
     assert a.participant.id  # l'inscription a bien eu lieu

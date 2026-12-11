@@ -52,7 +52,7 @@ describe('Les exports (US-029)', () => {
       responses: {
         '/auth/me': () => json(me(['it_admin'])),
         '/training-sessions/s-1': () => json(session(overrides)),
-        '/training-sessions/s-1/slots': () => json([]),
+        '/training-sessions/s-1/schedule-blocks': () => json([]),
         '/training-sessions/s-1/enrollments': () => json([]),
         '/history/training_sessions/s-1': () => json([]),
         '/trainings/t-1/modules': () => json([]),

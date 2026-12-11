@@ -11,14 +11,14 @@ from app.api.v1 import participants as participants_routes
 from app.api.v1.participants import get_bll_participant
 from app.api.v1.security import get_current_actor
 from app.bll.bll_participant import BllParticipant
-from app.entities.ent_participant import EntEnrolledName, EntMySlot
+from app.entities.ent_participant import EntEnrolledName, EntMyScheduleBlock
 from app.entities.ent_user import Role
 from app.main import app
 from tests.unit.fakes import actor
 from tests.unit.test_bll_participant import PERSON, TODAY, NOW, FakeParticipants, FakeSessions, _session
 
 
-ENROLLMENT, SLOT = uuid.uuid4(), uuid.uuid4()
+ENROLLMENT, BLOCK = uuid.uuid4(), uuid.uuid4()
 
 
 @pytest.fixture
@@ -56,7 +56,7 @@ def test_my_sessions_sends_only_first_and_last_names() -> None:
 
     class OnlyMySessions:
         def my_sessions(self, actor):
-            return [(session, [EntMySlot(session.id, date(2026, 12, 1), time(8), time(12), "Vitesses", SLOT)],
+            return [(session, [EntMyScheduleBlock(session.id, date(2026, 12, 1), time(8), time(12), "Vitesses", BLOCK)],
                      [EntEnrolledName(session.id, "Marie", "Joseph", ENROLLMENT)])]
 
     app.dependency_overrides[get_bll_participant] = lambda: OnlyMySessions()
@@ -67,5 +67,5 @@ def test_my_sessions_sends_only_first_and_last_names() -> None:
         app.dependency_overrides.clear()
     # Le prénom, le nom, et l'identifiant de l'inscription (pour une demande de correction, US-021) : rien d'autre.
     assert item["participants"] == [{"first_name": "Marie", "last_name": "Joseph", "enrollment_id": str(ENROLLMENT)}]
-    assert item["slots"] == [{"id": str(SLOT), "day": "2026-12-01", "starts_at": "08:00:00", "ends_at": "12:00:00", "module_title": "Vitesses"}]
+    assert item["blocks"] == [{"id": str(BLOCK), "day": "2026-12-01", "starts_at": "08:00:00", "ends_at": "12:00:00", "module_title": "Vitesses"}]
     assert item["session"]["id"] == str(session.id) and uuid.UUID(item["session"]["id"])

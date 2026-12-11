@@ -10,7 +10,7 @@ import pytest
 from app.bll.bll_correction import BllCorrection
 from app.bll.bll_history import BllHistory
 from app.bll.bll_participant import BllParticipant
-from app.bll.bll_session_slot import BllSessionSlot
+from app.bll.bll_schedule_block import BllScheduleBlock
 from app.bll.bll_training import BllTraining
 from app.bll.bll_training_request import BllTrainingRequest
 from app.bll.bll_user import AccountInput, BllUser
@@ -18,7 +18,7 @@ from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import DalAudit
 from app.dal.dal_correction import DalCorrection
 from app.dal.dal_participant import DalParticipant
-from app.dal.dal_session_slot import DalSessionSlot
+from app.dal.dal_schedule_block import DalScheduleBlock
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
@@ -55,11 +55,11 @@ def test_requests_on_every_record_with_the_trainer_limits(session_factory) -> No
     requests = BllTrainingRequest(DalTrainingRequest(session_factory), DalTraining(session_factory), today=lambda: TODAY)
     request = requests.create(admin, {"requesting_service": "Sûreté", "training_id": training.id, "expected_participants": 5,
                                       "starts_on": date(2026, 12, 1), "ends_on": date(2026, 12, 4)})
-    dal_sessions, dal_slots = DalTrainingSession(session_factory), DalSessionSlot(session_factory)
+    dal_sessions, dal_blocks = DalTrainingSession(session_factory), DalScheduleBlock(session_factory)
     session = dal_sessions.get(request.session_id)
-    hours = BllSessionSlot(dal_slots, dal_sessions, today=lambda: TODAY)
-    slot = hours.add(admin, session.id, date(2026, 12, 1), None, False, time(8), time(12), mine.id).slots[0]
-    other_slot = hours.add(admin, session.id, date(2026, 12, 2), None, False, time(8), time(12), hers.id).slots[0]
+    hours = BllScheduleBlock(dal_blocks, dal_sessions, today=lambda: TODAY)
+    block = hours.add(admin, session.id, date(2026, 12, 1), time(8), time(12), mine.id).blocks[0]
+    other_block = hours.add(admin, session.id, date(2026, 12, 2), time(8), time(12), hers.id).blocks[0]
     participants = BllParticipant(DalParticipant(session_factory), dal_sessions, today=lambda: TODAY)
     enrollment = participants.enroll(admin, session.id, participant={
         "last_name": "Joseph", "first_name": "Marie", "job_title": "Agente", "organization": "Sûreté", "cin": str(uuid.uuid4().int)[:10]})
@@ -72,7 +72,7 @@ def test_requests_on_every_record_with_the_trainer_limits(session_factory) -> No
         ("module", mine.id, "trainings", training.id, f"Module « Vitesses » de la formation « {title} »"),
         ("training_request", request.id, "training_requests", request.id, "Demande de formation du service « Sûreté », reçue le 03/12/2026"),
         ("training_session", session.id, "training_sessions", session.id, f"Session « {title} » (du 01/12/2026 au 04/12/2026)"),
-        ("session_slot", slot.id, "training_sessions", session.id, f"Créneau du 01/12/2026, 8 h 00 – 12 h 00, session « {title} » (du 01/12/2026 au 04/12/2026)"),
+        ("schedule_block", block.id, "training_sessions", session.id, f"Horaire du 01/12/2026, 8 h 00 – 12 h 00, session « {title} » (du 01/12/2026 au 04/12/2026)"),
         ("participant", enrollment.participant.id, "participants", enrollment.participant.id, "Participant Joseph Marie"),
         ("enrollment", enrollment.id, "training_sessions", session.id, f"Inscription de Joseph Marie, session « {title} » (du 01/12/2026 au 04/12/2026)"),
     ]
@@ -81,10 +81,10 @@ def test_requests_on_every_record_with_the_trainer_limits(session_factory) -> No
         assert (made.subject_type, made.subject_id, made.target_label, made.text, made.status.value) == (
             subject_type, subject_id, label, "L'intitulé est faux.", "pending")
 
-    # Le formateur : ses modules, ses sessions, ses créneaux, leurs inscrits ; rien d'autre.
-    for target_type, target_id in [("module", mine.id), ("training_session", session.id), ("session_slot", slot.id), ("enrollment", enrollment.id)]:
+    # Le formateur : ses modules, ses sessions, ses horaires, leurs inscrits ; rien d'autre.
+    for target_type, target_id in [("module", mine.id), ("training_session", session.id), ("schedule_block", block.id), ("enrollment", enrollment.id)]:
         assert bll.create(paul_actor, target_type, target_id, "deletion", "Erreur").kind.value == "deletion"
-    for target_type, target_id in [("module", hers.id), ("session_slot", other_slot.id), ("training", training.id), ("participant", enrollment.participant.id)]:
+    for target_type, target_id in [("module", hers.id), ("schedule_block", other_block.id), ("training", training.id), ("participant", enrollment.participant.id)]:
         with pytest.raises(ForbiddenError):
             bll.create(paul_actor, target_type, target_id, "modification", "Erreur")
     later = record_request(session_factory, admin, training.id, date(2026, 12, 10), date(2026, 12, 11), TODAY)

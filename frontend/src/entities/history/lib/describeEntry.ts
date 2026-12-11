@@ -191,7 +191,7 @@ function describeSession(entry: HistoryEntry): EntryDescription | null {
   return parts.length ? { text: parts.join(' ; '), needsDetails: false } : null
 }
 
-function slotText(values: Record<string, unknown> | null, names: Readonly<Record<string, string>>): string {
+function blockText(values: Record<string, unknown> | null, names: Readonly<Record<string, string>>): string {
   if (!values) return ''
   const day = String(values.day ?? '').split('-').reverse().join('/')
   const hour = (v: unknown) => {
@@ -202,15 +202,15 @@ function slotText(values: Record<string, unknown> | null, names: Readonly<Record
   return `${day}, ${hour(values.starts_at)} – ${hour(values.ends_at)}${module}`
 }
 
-/** Un créneau s'inscrit dans l'historique de sa session (US-016). */
-function describeSlot(entry: HistoryEntry, names: Readonly<Record<string, string>>): EntryDescription | null {
-  if (entry.action === 'create') return { text: `Créneau ajouté : ${slotText(entry.after, names)}`, needsDetails: false }
-  if (entry.action === 'delete') return { text: `Créneau retiré : ${slotText(entry.before, names)}`, needsDetails: false }
+/** Un horaire s'inscrit dans l'historique de sa session (US-016). */
+function describeBlock(entry: HistoryEntry, names: Readonly<Record<string, string>>): EntryDescription | null {
+  if (entry.action === 'create') return { text: `Horaire ajouté : ${blockText(entry.after, names)}`, needsDetails: false }
+  if (entry.action === 'delete') return { text: `Horaire retiré : ${blockText(entry.before, names)}`, needsDetails: false }
   const keys = changedKeys(entry)
   if (keys.length === 1 && keys[0] === 'day') {
-    return { text: `Créneau décalé au ${slotText(entry.after, names)}`, needsDetails: false }
+    return { text: `Horaire décalé au ${blockText(entry.after, names)}`, needsDetails: false }
   }
-  return { text: `Créneau modifié : ${slotText(entry.after, names)}`, needsDetails: true }
+  return { text: `Horaire modifié : ${blockText(entry.after, names)}`, needsDetails: true }
 }
 
 /** Une inscription s'inscrit dans l'historique de sa session (US-018). `names`
@@ -304,7 +304,7 @@ export function describeEntry(entry: HistoryEntry, names: Readonly<Record<string
   else if (entry.tableName === 'course_documents') description = describeDocument(entry, names)
   else if (entry.tableName === 'training_requests') description = describeRequest(entry)
   else if (entry.tableName === 'training_sessions') description = describeSession(entry)
-  else if (entry.tableName === 'session_slots') description = describeSlot(entry, names)
+  else if (entry.tableName === 'schedule_blocks' || entry.tableName === 'session_slots') description = describeBlock(entry, names)
   else if (entry.tableName === 'enrollments') description = describeEnrollment(entry, names)
   else if (entry.tableName === 'participants') description = describeParticipant(entry)
   else if (entry.tableName === 'correction_requests') description = describeCorrection(entry)

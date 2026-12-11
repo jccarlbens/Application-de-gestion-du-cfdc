@@ -1,6 +1,6 @@
 /** Ce que vise une demande de correction (US-021). */
 export type CorrectionTarget =
-  | 'training' | 'module' | 'training_request' | 'training_session' | 'session_slot' | 'participant' | 'enrollment'
+  | 'training' | 'module' | 'training_request' | 'training_session' | 'schedule_block' | 'participant' | 'enrollment'
 
 export type CorrectionKind = 'modification' | 'deletion'
 export type CorrectionStatus = 'pending' | 'corrected' | 'refused' | 'cancelled'

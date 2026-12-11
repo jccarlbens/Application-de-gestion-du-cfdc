@@ -16,13 +16,13 @@ from sqlalchemy.orm import Mapped, Session, aliased, mapped_column, sessionmaker
 from app.core.exceptions import DuplicateNameError, RecordNotFoundError
 from app.dal.dal_audit import AuditPolicy
 from app.dal.dal_training import ModuleModel, TrainingModel
-from app.dal.dal_training_session import SessionSlotModel, TrainingSessionModel
+from app.dal.dal_training_session import ScheduleBlockModel, TrainingSessionModel
 from app.dal.dal_user import UserModel
 from app.dal.database import Base, SessionLocal, SoftDeleted
 from app.entities.ent_participant import (
     EntEnrolledName,
     EntEnrollment,
-    EntMySlot,
+    EntMyScheduleBlock,
     EntParticipant,
     EntParticipantInput,
     EntParticipantRecord,
@@ -194,12 +194,12 @@ class DalParticipant:
 
     def trainer_session_ids(self, trainer_id: uuid.UUID, ending_from: date) -> list[uuid.UUID]:
         """Les sessions non échouées, finissant à partir de `ending_from`, où ce
-        compte a un créneau d'un module dont il est le formateur actuel."""
+        compte a un horaire d'un module dont il est le formateur actuel."""
         with self._sessions() as session:
             return list(session.scalars(
-                select(SessionSlotModel.session_id).distinct()
-                .join(ModuleModel, ModuleModel.id == SessionSlotModel.module_id)
-                .join(TrainingSessionModel, TrainingSessionModel.id == SessionSlotModel.session_id)
+                select(ScheduleBlockModel.session_id).distinct()
+                .join(ModuleModel, ModuleModel.id == ScheduleBlockModel.module_id)
+                .join(TrainingSessionModel, TrainingSessionModel.id == ScheduleBlockModel.session_id)
                 .join(TrainingModel, TrainingModel.id == ModuleModel.training_id)
                 .where(
                     ModuleModel.trainer_id == trainer_id,
@@ -212,20 +212,20 @@ class DalParticipant:
                 )
             ))
 
-    def trainer_slots(self, trainer_id: uuid.UUID, session_ids: list[uuid.UUID]) -> list[EntMySlot]:
+    def trainer_blocks(self, trainer_id: uuid.UUID, session_ids: list[uuid.UUID]) -> list[EntMyScheduleBlock]:
         if not session_ids:
             return []
         with self._sessions() as session:
             rows = session.execute(
-                select(SessionSlotModel, ModuleModel.title)
-                .join(ModuleModel, ModuleModel.id == SessionSlotModel.module_id)
+                select(ScheduleBlockModel, ModuleModel.title)
+                .join(ModuleModel, ModuleModel.id == ScheduleBlockModel.module_id)
                 .where(
-                    ModuleModel.trainer_id == trainer_id, SessionSlotModel.session_id.in_(session_ids),
+                    ModuleModel.trainer_id == trainer_id, ScheduleBlockModel.session_id.in_(session_ids),
                     ModuleModel.deleted_at.is_(None),
                 )
-                .order_by(SessionSlotModel.day, SessionSlotModel.starts_at)
+                .order_by(ScheduleBlockModel.day, ScheduleBlockModel.starts_at)
             )
-            return [EntMySlot(s.session_id, s.day, s.starts_at, s.ends_at, title, s.id) for s, title in rows]
+            return [EntMyScheduleBlock(s.session_id, s.day, s.starts_at, s.ends_at, title, s.id) for s, title in rows]
 
     def enrolled_names(self, session_ids: list[uuid.UUID]) -> list[EntEnrolledName]:
         """Le prénom et le nom des inscrits actifs, par nom ; rien d'autre ne sort."""

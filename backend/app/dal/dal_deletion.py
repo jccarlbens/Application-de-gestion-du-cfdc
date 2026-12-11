@@ -3,7 +3,7 @@
 Cinq tables portent les colonnes `deleted_at`, `deleted_by`, `deletion_reason`
 (`SoftDeleted`) : formations, modules, demandes de formation, sessions,
 participants. Ce qui « disparaît avec la fiche » (modules et documents d'une
-formation, documents d'un module, créneaux d'une session) n'est pas marqué : les
+formation, documents d'un module, horaires d'une session) n'est pas marqué : les
 lectures l'écartent quand sa fiche est supprimée, et la restauration le rend.
 Chaque marque est une modification ordinaire, que le journal voit."""
 
@@ -18,7 +18,7 @@ from app.dal.dal_correction import CorrectionRequestModel
 from app.dal.dal_participant import EnrollmentModel, ParticipantModel
 from app.dal.dal_training import ModuleModel, TrainingModel
 from app.dal.dal_training_request import TrainingRequestModel
-from app.dal.dal_training_session import SessionSlotModel, TrainingSessionModel
+from app.dal.dal_training_session import ScheduleBlockModel, TrainingSessionModel
 from app.dal.dal_user import UserModel
 from app.dal.database import SessionLocal
 from app.entities.ent_correction import CorrectionStatus
@@ -68,10 +68,10 @@ class DalDeletion:
                         TrainingRequestModel.training_id == target_id, TrainingRequestModel.deleted_at.is_(None))):
                     found.append("elle a des demandes de formation")
             elif target_type == "module":
-                if _count(session, select(func.count()).select_from(SessionSlotModel)
-                          .join(TrainingSessionModel, TrainingSessionModel.id == SessionSlotModel.session_id)
-                          .where(SessionSlotModel.module_id == target_id, live_sessions)):
-                    found.append("il a des créneaux")
+                if _count(session, select(func.count()).select_from(ScheduleBlockModel)
+                          .join(TrainingSessionModel, TrainingSessionModel.id == ScheduleBlockModel.session_id)
+                          .where(ScheduleBlockModel.module_id == target_id, live_sessions)):
+                    found.append("il a des horaires")
             elif target_type == "training_request":
                 # Sa session part avec elle (US-039, décision 4), si personne n'y est inscrit.
                 if _count(session, select(func.count()).select_from(EnrollmentModel)

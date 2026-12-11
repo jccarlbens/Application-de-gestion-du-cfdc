@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-09T18:45:03Z
+updated: 2026-12-11T00:41:06Z
 ---
 
 # WS-05 — Corrections et traçabilité : comportement
@@ -38,7 +38,7 @@ updated: 2026-12-09T18:45:03Z
   - un **compte** : l'administrateur et le coordonnateur ;
   - une **formation**, un **domaine**, un **sous-domaine**, une **demande de formation**, une **session**, un **participant** : tous les rôles sauf le formateur.
 - **Une formation raconte aussi ses modules et ses documents** : « Module ajouté », « Formateur désigné », « Document déposé », « Document remplacé ».
-- **Une session raconte aussi ses créneaux** : « Créneau ajouté », « Créneau décalé au … » (quand les dates de sa demande changent ; avant US-039, quand la session était reportée), « Créneau retiré ». Un créneau retiré par l'administrateur disparaît de la fiche, mais l'historique garde son contenu (`ws-func-03-requests-and-planning.md`).
+- **Une session raconte aussi ses horaires** : « Horaire ajouté », « Horaire décalé au … » (et, depuis US-035, « Horaire modifié » quand on le déplace ou l’étire dans la grille) (quand les dates de sa demande changent ; avant US-039, quand la session était reportée), « Horaire retiré ». Un horaire retiré disparaît de la fiche, mais l'historique garde son contenu (`ws-func-03-requests-and-planning.md`).
 - **Une session raconte aussi ses inscriptions** : « Participant inscrit : … », « Participant retiré : … — motif » (`ws-func-04-participants-and-tracking.md`). La fiche d'un participant ne raconte que sa création et ses corrections.
 - **Les données personnelles** (NIF, CIN, téléphone…) restent en entier dans le journal, mais sont **masquées à la lecture** pour tout autre rôle que le coordonnateur et l'administrateur. Ce sont, depuis l'Epic 4, le NIF, le CIN et le téléphone d'un participant.
 - **Le panneau « Historique »** écrit chaque entrée en phrase : date, auteur, ce qui a changé.
@@ -59,18 +59,18 @@ Attention à l'homonyme : une **demande de correction** n'est pas une **demande 
 | Valider ou refuser une demande ; supprimer et restaurer une fiche | — | — | — | — | ✅ | — |
 
 - **L'administrateur corrige directement** (il est celui qui valide), avec les écrans existants ; chaque correction est journalisée. Les autres rôles passent par une demande.
-- **Demander :** le bouton « Demander une correction » sur la fiche d'une formation, d'une demande de formation, d'une session ou d'un participant ; « Concerne » vise la fiche, ou ce qu'elle contient (les modules d'une formation ; les créneaux et les inscrits d'une session). Le formateur le trouve sous ses modules (« Mes modules ») et ses sessions (« Mes sessions »). Une demande dit **modification** ou **suppression**, avec un texte libre (2 000 caractères) ; rien ne s'applique automatiquement.
+- **Demander :** le bouton « Demander une correction » sur la fiche d'une formation, d'une demande de formation, d'une session ou d'un participant ; « Concerne » vise la fiche, ou ce qu'elle contient (les modules d'une formation ; les horaires et les inscrits d'une session). Le formateur le trouve sous ses modules (« Mes modules ») et ses sessions (« Mes sessions »). Une demande dit **modification** ou **suppression**, avec un texte libre (2 000 caractères) ; rien ne s'applique automatiquement.
 - **Suivre :** « Mes demandes de correction », les plus récentes d'abord : ce qu'elles visent, leur statut (en attente, corrigée, refusée, annulée), la réponse de l'administrateur ou le motif d'un refus. Une demande en attente s'**annule** par son auteur ; elle reste visible. Sur la fiche, l'auteur lit « Vous avez une demande de correction en attente sur cette fiche. ».
 - **Traiter :** le menu « Demandes de correction » (administrateur ; le coordonnateur lit sans décider), « En attente » par défaut, les plus anciennes d'abord. L'administrateur **valide** (« corrigée », avec un mot facultatif) ou **refuse** (motif obligatoire) ; la décision est **définitive**. Son accueil affiche « N demandes de correction en attente ».
-  - Une demande de **suppression** d'une des cinq fiches se traite par « **Supprimer la fiche et valider** » ; celle d'un créneau ou d'un inscrit se valide après le geste habituel (retirer le créneau, retirer l'inscrit).
+  - Une demande de **suppression** d'une des cinq fiches se traite par « **Supprimer la fiche et valider** » ; celle d'un horaire ou d'un inscrit se valide après le geste habituel (retirer l'horaire, retirer l'inscrit).
 - **Aucune notification :** le demandeur voit la décision en ouvrant l'application.
 - **Qui lit une demande :** son auteur, l'administrateur, le coordonnateur. L'**historique de la fiche** dit le fait (« Correction demandée : … », « Demande de correction validée (corrigée) », « … refusée », « … annulée ») à tous ses lecteurs, mais le texte, le mot et le motif y sont « [masqué] » sauf pour le coordonnateur et l'administrateur.
 
 ## Supprimer : les fiches supprimées (Epic 5)
 
 - **Supprimer masque une fiche, sans jamais l'effacer** : une formation, un module, une demande de formation, une session, un participant. L'administrateur seul, avec un motif.
-- **Ce qui empêche une suppression** (le message dit pourquoi) : une formation qui a des sessions ou des demandes de formation ; une demande dont la session a des inscrits ; une session qui a des inscrits, ou qui naît d'une demande vivante (« supprimez plutôt la demande », US-039) ; un participant encore inscrit à une session (un doublon se retire d'abord de ses sessions) ; un module qui a des créneaux.
-- **Ce qui disparaît avec la fiche** : les modules et les documents d'une formation, les documents d'un module, les créneaux d'une session, la session d'une demande de formation (US-039).
+- **Ce qui empêche une suppression** (le message dit pourquoi) : une formation qui a des sessions ou des demandes de formation ; une demande dont la session a des inscrits ; une session qui a des inscrits, ou qui naît d'une demande vivante (« supprimez plutôt la demande », US-039) ; un participant encore inscrit à une session (un doublon se retire d'abord de ses sessions) ; un module qui a des horaires.
+- **Ce qui disparaît avec la fiche** : les modules et les documents d'une formation, les documents d'un module, les horaires d'une session, la session d'une demande de formation (US-039).
 - **Une fiche supprimée** disparaît des listes, du calendrier, des recherches, des choix des formulaires, de « Mes modules » et de « Mes sessions » ; rien ne s'écrit plus sous elle. Un autre rôle qui ouvre son adresse lit « Cette fiche a été supprimée. » ; l'administrateur la voit avec un bandeau (« Fiche supprimée le … : motif ») et « Restaurer ».
 - **Retrouver et restaurer :** la page « Fiches supprimées » (depuis l'écran des demandes de correction), les plus récentes d'abord, avec qui, quand, pourquoi. « Restaurer », avec un motif, rend la fiche et ce qui avait disparu avec elle ; une fiche ne se restaure qu'après sa fiche parente (la formation avant sa session).
 - **L'historique** raconte la suppression et la restauration, chacune avec son motif (« Formation supprimée : … », « Session restaurée — … »).

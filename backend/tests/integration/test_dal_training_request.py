@@ -14,7 +14,7 @@ from app.bll.bll_training_session import BllTrainingSession
 from app.bll.bll_user import AccountInput, BllUser
 from app.core.exceptions import InvalidInputError
 from app.dal.dal_audit import DalAudit
-from app.dal.dal_session_slot import DalSessionSlot
+from app.dal.dal_schedule_block import DalScheduleBlock
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
 from app.dal.dal_training_session import DalTrainingSession
@@ -41,7 +41,7 @@ def test_a_request_is_recorded_with_its_session_adjusted_and_failed(session_fact
     other = BllTraining(trainings).create_training(secretary, f"Sûreté {uuid.uuid4().hex[:6]}", None, RAMP)
     requests_dal = DalTrainingRequest(session_factory)
     today = date(2026, 11, 24)
-    bll = BllTrainingRequest(requests_dal, trainings, today=lambda: today, slots=DalSessionSlot(session_factory))
+    bll = BllTrainingRequest(requests_dal, trainings, today=lambda: today, blocks=DalScheduleBlock(session_factory))
     sessions = BllTrainingSession(DalTrainingSession(session_factory), today=lambda: today)
 
     data = {"requesting_service": "Service de sûreté", "is_external": False, "received_on": date(2026, 11, 20),

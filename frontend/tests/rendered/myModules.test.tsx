@@ -28,24 +28,24 @@ afterEach(() => {
 })
 
 describe('MyModulesPage', () => {
-  it('montre les prochains créneaux de chaque module (US-017)', async () => {
+  it('montre les prochains horaires de chaque module (US-017)', async () => {
     renderApp(<MyModulesPage />, {
       at: '/mes-modules', path: '/mes-modules',
       responses: {
         '/auth/me': () => json(me(['trainer'])),
         '/me/modules': () => json(MINE),
-        '/me/slots': () => json([
+        '/me/schedule-blocks': () => json([
           { id: 'sl-1', module_id: 'm-1', training_title: 'Rampe', session_label: 'Groupe A', day: '2026-12-09', starts_at: '08:00:00', ends_at: '12:00:00' },
           { id: 'sl-2', module_id: 'm-1', training_title: 'Rampe', session_label: null, day: '2026-12-10', starts_at: '13:30:00', ends_at: '16:00:00' },
         ]),
       },
     })
-    const slots = await screen.findByRole('list', { name: 'Prochains créneaux de « Vitesses »' })
-    expect(within(slots).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+    const blocks = await screen.findByRole('list', { name: 'Prochains horaires de « Vitesses »' })
+    expect(within(blocks).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       'mercredi 9 décembre 2026, 8 h 00 – 12 h 00 · Groupe A',
       'jeudi 10 décembre 2026, 13 h 30 – 16 h 00',
     ])
-    expect(screen.getAllByText('Aucun créneau dans les 30 prochains jours.')).toHaveLength(2)
+    expect(screen.getAllByText('Aucun horaire dans les 30 prochains jours.')).toHaveLength(2)
   })
 
   it('montre les formations du formateur, leurs modules et leurs documents', async () => {
@@ -70,7 +70,7 @@ describe('MyModulesPage', () => {
       responses: {
         '/auth/me': () => json(me(['trainer'])),
         '/me/modules': () => json(MINE),
-        '/me/slots': () => json([]),
+        '/me/schedule-blocks': () => json([]),
         '/modules/m-2/documents': () => json({}, 201),
         '/documents/d-1/replace': () => json({}, 201),
       },
@@ -94,7 +94,7 @@ describe('MyModulesPage', () => {
   it('refuse tout de suite un fichier de plus de 25 Mo', async () => {
     const fetchMock = renderApp(<MyModulesPage />, {
       at: '/mes-modules', path: '/mes-modules',
-      responses: { '/auth/me': () => json(me(['trainer'])), '/me/modules': () => json(MINE), '/me/slots': () => json([]) },
+      responses: { '/auth/me': () => json(me(['trainer'])), '/me/modules': () => json(MINE), '/me/schedule-blocks': () => json([]) },
     })
     const big = new File(['x'], 'Gros.pdf', { type: 'application/pdf' })
     Object.defineProperty(big, 'size', { value: 26 * 1024 * 1024 })
@@ -108,7 +108,7 @@ describe('MyModulesPage', () => {
     renderApp(<MyModulesPage />, {
       at: '/mes-modules', path: '/mes-modules',
       responses: {
-        '/auth/me': () => json(me(['trainer'])), '/me/modules': () => json(MINE), '/me/slots': () => json([]),
+        '/auth/me': () => json(me(['trainer'])), '/me/modules': () => json(MINE), '/me/schedule-blocks': () => json([]),
         '/modules/m-2/documents': () => json({ detail: 'Le contenu du fichier ne correspond pas à son extension (.pdf) : il n’est pas accepté.' }, 422),
       },
     })

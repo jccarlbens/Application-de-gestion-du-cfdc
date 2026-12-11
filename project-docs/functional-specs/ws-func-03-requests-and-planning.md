@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-09T20:23:39Z
+updated: 2026-12-11T00:41:06Z
 ---
 
 # WS-03 — Demandes et planification : comportement
@@ -18,11 +18,10 @@ updated: 2026-12-09T20:23:39Z
 | Ajuster une demande, ses dates comprises (pas sa formation) | ✅ | ✅ | — | — | ✅ | — |
 | Changer les dates d'une formation terminée, remettre une session échouée en « planifiée » | — | — | — | — | ✅ | — |
 | Déclarer une session échouée (jusqu'à la veille de son premier jour) | — | ✅ | — | — | ✅ | — |
-| Ajouter des créneaux à une session | — | ✅ | ✅ | — | ✅ | — |
-| Modifier ou retirer un créneau | — | — | — | — | ✅ | — |
-| Voir ses prochains créneaux dans « Mes modules » | — | — | — | ✅ | — | — |
+| Placer, déplacer, étirer, retirer un horaire (la grille) | — | ✅ | ✅ | — | ✅ | — |
+| Voir ses prochains horaires dans « Mes modules » | — | — | — | ✅ | — | — |
 
-**Rien ne s'efface** : supprimer masque une fiche (`ws-func-05-traceability.md`) ; un créneau retiré par l'administrateur disparaît de la fiche, et l'historique de la session garde son contenu. **Deux exceptions voulues** à la règle « seul l'administrateur modifie ce qui est enregistré » (`PRD.md` §2) : **ajuster une demande**, ses dates comprises, et **déclarer une session échouée**. Chaque changement est journalisé.
+**Rien ne s'efface** : supprimer masque une fiche (`ws-func-05-traceability.md`) ; un horaire retiré disparaît de la grille, et l'historique de la session garde son contenu. **Trois exceptions voulues** à la règle « seul l'administrateur modifie ce qui est enregistré » (`PRD.md` §2) : **ajuster une demande**, ses dates comprises, **déclarer une session échouée** et **organiser les horaires** (US-035). Chaque changement est journalisé.
 
 ## Demandes de formation
 
@@ -40,8 +39,8 @@ Attention à l'homonyme : une **demande de formation** n'est pas une demande de 
 - **Ajuster** reste possible dans tous les états, sauf **la formation**, qui ne change plus : « Cette demande a sa session : sa formation ne change plus. » **Changer ses dates déplace sa session**, aux limites d'un report :
   - une session échouée ne bouge plus : « Sa session est échouée : ses dates ne changent plus. » ;
   - une formation terminée : l'administrateur seul (« Cette formation est terminée : seul l'administrateur informatique peut changer ses dates. ») ;
-  - ses créneaux **se décalent** du même nombre de jours que le début ; si l'un d'eux tomberait après la nouvelle date de fin, le changement est refusé : « Le créneau du 07/12/2026, décalé au 14/12/2026, tomberait après la nouvelle date de fin : raccourcissez moins la formation, ou demandez à l'administrateur de retirer ce créneau. » (sans « décalé au … » quand seule la fin change).
-- **Supprimer une demande** (l'administrateur) emporte sa session, si personne n'y est inscrit (« sa session a des inscrits ») ; la restaurer ramène sa session et ses créneaux. Une session née d'une demande ne se supprime pas seule : « supprimez plutôt la demande ».
+  - ses horaires **se décalent** du même nombre de jours que le début ; si l'un d'eux tomberait après la nouvelle date de fin, le changement est refusé : « L'horaire du 07/12/2026, décalé au 14/12/2026, tomberait après la nouvelle date de fin : raccourcissez moins la formation, ou retirez d'abord cet horaire. » (sans « décalé au … » quand seule la fin change).
+- **Supprimer une demande** (l'administrateur) emporte sa session, si personne n'y est inscrit (« sa session a des inscrits ») ; la restaurer ramène sa session et ses horaires. Une session née d'une demande ne se supprime pas seule : « supprimez plutôt la demande ».
 - **Écran « Demandes de formation »** : de la plus récente à la plus ancienne, filtrées par état (« Planifiée » par défaut ; Terminée, Échouée, Toutes), avec la date, le service, la formation, le nombre de participants et l'état. Sur téléphone, des cartes.
 - **La fiche d'une demande** montre les dates de la formation, qui mènent à sa session ; « Modifier » change aussi les dates.
 - **Les données d'avant** ont été converties : avant US-033, une demande refusée devenait « Sans suite » ; à US-039, chaque demande sans session a reçu une session d'un jour, à sa date de réception, au journal (« Conversion des données (US-039) »).
@@ -59,15 +58,22 @@ Attention à l'homonyme : une **session de formation** n'est pas une session de 
 - **Annuler** avec un motif : la session reste visible, « Annulée ». Elle ne revient pas à « planifiée », sauf correction par l'administrateur (« annulation corrigée »).
 - **La fiche d'une session** : formation, libellé (s'il en a un), dates, statut, demande d'origine, horaires, historique. La fiche d'une formation liste ses sessions.
 
-## Horaires : les créneaux
+## Horaires : la grille de la session
 
-- **Un créneau** : une date dans les dates de la session, une heure de début et une heure de fin **au quart d'heure, entre 6 h et 22 h**, et un **module** facultatif de la formation de la session.
-  - **Le formateur d'un créneau est celui, actuel, du module.** Si le formateur du module change, le créneau le suit. Un module « à désigner » donne un créneau sans formateur.
-- **Ajouter** : le coordonnateur, le chef de service du CUFDC ou l'administrateur, à une session planifiée **ou terminée** (pour une formation déjà donnée), jamais à une session échouée.
-  - **« Répéter chaque jour »** sur une plage de dates de la session, avec l'option **« jours ouvrables seulement »** (sans samedi ni dimanche).
-- **Chevauchements :** un **avertissement**, jamais un refus, quand le formateur a déjà un autre créneau qui chevauche, dans n'importe quelle session non échouée, ou quand deux créneaux de la même session se chevauchent. L'avertissement nomme l'autre créneau : « Le même formateur est déjà pris : … (Groupe B) — mercredi 2 décembre 2026, 10 h 00 – 11 h 00 ». L'enregistrement reste fait. Les salles ne sont pas suivies (`PRD.md` §13).
-- **Modifier ou retirer** un créneau : l'administrateur seul. Un créneau retiré disparaît de la fiche ; l'historique de la session garde son contenu et qui l'a retiré.
-- **Sur la fiche**, les créneaux sont regroupés par jour (« Mercredi 9 décembre 2026 »), avec les heures, le module et le formateur actuel.
+Avant US-035, un horaire s'appelait un « créneau » et se saisissait par un formulaire ; le mot a disparu de l'interface et du code (la table `session_slots` est devenue `schedule_blocks`).
+
+- **Un horaire** : une date dans les dates de la session, une heure de début et une heure de fin **à l'heure ou à la demi-heure, entre 7 h et 17 h**, et un **module** facultatif de la formation de la session (« Sans module » sinon). Une journée peut garder des heures vides : 7 h – 17 h est l'amplitude possible, pas une journée à remplir.
+  - **Le formateur d'un horaire est celui, actuel, du module.** Si le formateur du module change, l'horaire le suit. Un module « à désigner » donne un horaire sans formateur.
+- **La grille**, sur la fiche de la session : **une semaine à la fois**, du lundi au vendredi, en **cases d'une demi-heure** de 7 h à 17 h, les heures marquées ; les jours hors de la session sont grisés ; « Semaine précédente / suivante ». **Samedi et dimanche** sont repliés derrière « Afficher le week-end », et montrés d'office si la semaine a un horaire ce jour-là. Chaque horaire est un bloc qui porte le module, son formateur et les heures ; deux horaires qui se chevauchent se rangent côte à côte. Sur téléphone, la grille défile à l'horizontale, pas la page.
+- **Organiser** (coordonnateur, chef de service du CUFDC, administrateur), **à tout moment**, même une session commencée ou terminée, tant qu'elle n'est ni échouée ni supprimée (US-035, **exception voulue**, `PRD.md` §2) :
+  - **glisser** un module de la liste (ou « Sans module ») sur une case : un horaire d'une demi-heure ; ou **cliquer une case vide** et y choisir le module ;
+  - **déplacer** un bloc en le glissant (sa durée reste ; il ne sort pas de la grille) ; **l'allonger ou le raccourcir** par sa poignée du bas (au moins une demi-heure) ;
+  - **le retirer** (×), après confirmation ;
+  - **au clavier** : une case vide se clique ; sur un bloc ou sa poignée, Espace le prend, les flèches le déplacent d'un jour ou d'une demi-heure, Espace le pose, Échap annule. À la souris et au doigt, le geste est le même.
+  - Le serveur refuse un horaire qui ne tombe pas sur la grille : « Un horaire commence et finit à l'heure ou à la demi-heure, entre 7 h et 17 h. »
+- **« Hors de la grille »** : les horaires enregistrés avant US-035 qui ne tombent pas sur la grille (au quart d'heure, avant 7 h ou après 17 h) restent tels quels, listés sous la grille, où l'on peut les retirer.
+- **Chevauchements :** un **avertissement**, jamais un refus, quand le formateur a déjà un autre horaire qui chevauche, dans n'importe quelle session non échouée, ou quand deux horaires de la même session se chevauchent. L'avertissement nomme l'autre horaire : « Le même formateur est déjà pris : … (Groupe B) — mercredi 2 décembre 2026, 10 h 00 – 11 h 00 ». L'enregistrement reste fait. Les salles ne sont pas suivies (`PRD.md` §13).
+- Un horaire retiré disparaît de la grille ; l'historique de la session garde son contenu et qui l'a retiré. La secrétaire et la direction voient la grille sans geste.
 
 ## Calendrier (« Sessions et calendrier »)
 
@@ -77,19 +83,19 @@ Attention à l'homonyme : une **session de formation** n'est pas une session de 
 - **Un clic sur un jour** liste toutes ses sessions sous la grille ; un clic sur une session ouvre sa fiche.
 - **Filtres :** par **domaine**, et par **statut** : par défaut « Planifiées et terminées » (les échouées masquées) ; « Toutes », « Planifiées », « Terminées », « Échouées ».
 - **Sur téléphone**, la liste des sessions du mois affiché remplace la grille, avec la même navigation et les mêmes filtres.
-- Le calendrier montre les sessions, pas les créneaux : les heures sont sur la fiche de chaque session.
+- Le calendrier montre les sessions, pas les horaires : les heures sont sur la fiche de chaque session.
 - **Une vue « Liste »** (US-028), à côté du calendrier, cherche les sessions par formation et sur une période libre : `functional-specs/ws-func-06-consultation.md` § Rechercher des sessions.
 
 ## Le formateur
 
 - Il **n'ouvre ni les demandes, ni les sessions, ni le calendrier** (« Vous n'avez pas accès à cette page. »).
-- Dans **« Mes modules »**, sous chaque module, **« Prochains créneaux »** : ceux des **30 prochains jours**, avec la date, les heures et le libellé de la session, sans lien vers la fiche ; ou « Aucun créneau dans les 30 prochains jours ». Les sessions échouées n'y figurent pas.
+- Dans **« Mes modules »**, sous chaque module, **« Prochains horaires »** : ceux des **30 prochains jours**, avec la date, les heures et le libellé de la session, sans lien vers la fiche ; ou « Aucun horaire dans les 30 prochains jours ». Les sessions échouées n'y figurent pas.
   - La formation n'est pas répétée sur chaque ligne : chaque module est déjà rangé sous le titre de sa formation (écart avec la décision 6 de US-017, accepté le 2026-11-30).
-- Ses créneaux sont ceux des modules dont il est le formateur **actuel**.
+- Ses horaires sont ceux des modules dont il est le formateur **actuel**.
 
 ## Historique
 
 Chaque demande et chaque session a son historique, lisible par tous ceux qui voient la fiche. Le changement des dates s'inscrit dans l'historique de la session, pas dans celui de la demande. Exemples :
 - « Demande enregistrée : Service de sûreté », « Demande ajustée : … » ; d'US-033 à US-039 : « Demande classée sans suite : … », « Classement sans suite levé (session planifiée) » ; la conversion d'US-033 : « Refus converti en classement sans suite : … », « Validation retirée : une demande reçue se planifie désormais directement » ; les entrées d'avant restent lisibles (« Demande validée », « Demande refusée (décision corrigée) : … ») ;
 - « Session planifiée du 2 au 5 décembre 2026 » (à l'enregistrement de sa demande ; par « Conversion des données (US-039) » pour une demande d'avant), « Dates de la session changées : … », « Session échouée : Salle indisponible », « Session remise en « planifiée » (échec corrigé) » (une entrée d'avant US-038, `cancelled` et `cancel_reason`, se lit de même ; la conversion des sessions « annulées » en « échouées » est au journal, par « Conversion des données (US-038) ») ;
-- les créneaux s'inscrivent dans l'historique de leur session : « Créneau ajouté », « Créneau décalé au … », « Créneau retiré ».
+- les horaires s'inscrivent dans l'historique de leur session : « Horaire ajouté », « Horaire décalé au … » (et, depuis US-035, « Horaire modifié » quand on le déplace ou l’étire dans la grille), « Horaire retiré ».

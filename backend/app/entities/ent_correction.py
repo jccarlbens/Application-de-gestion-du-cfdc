@@ -11,7 +11,7 @@ class CorrectionTarget(StrEnum):
     MODULE = "module"
     TRAINING_REQUEST = "training_request"
     TRAINING_SESSION = "training_session"
-    SESSION_SLOT = "session_slot"
+    SCHEDULE_BLOCK = "schedule_block"
     PARTICIPANT = "participant"
     ENROLLMENT = "enrollment"
 

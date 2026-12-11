@@ -104,7 +104,7 @@ class ParticipantRecordResponse(ParticipantResponse):
     sessions: list[TrainingSessionResponse]
 
 
-class MySlotResponse(BaseModel):
+class MyScheduleBlockResponse(BaseModel):
     id: UUID | None = None
     day: date
     starts_at: time
@@ -123,5 +123,5 @@ class EnrolledNameResponse(BaseModel):
 
 class MySessionResponse(BaseModel):
     session: TrainingSessionResponse
-    slots: list[MySlotResponse]
+    blocks: list[MyScheduleBlockResponse]
     participants: list[EnrolledNameResponse]

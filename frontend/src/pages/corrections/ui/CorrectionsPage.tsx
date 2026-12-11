@@ -45,7 +45,7 @@ function formatDay(iso: string): string {
 function DecisionForm({ request, onDone }: { request: CorrectionRequest; onDone: () => void }) {
   const queryClient = useQueryClient()
   // Une demande de suppression d'une des cinq fiches se traite d'un coup ; celle
-  // d'un créneau ou d'un inscrit se valide après le geste existant (US-023).
+  // d'un horaire ou d'un inscrit se valide après le geste existant (US-023).
   const deletes = request.kind === 'deletion' && DELETABLE.has(request.targetType)
   const [mode, setMode] = useState<'corrected' | 'refused' | 'delete'>(deletes ? 'delete' : 'corrected')
   const [text, setText] = useState('')
@@ -96,7 +96,7 @@ function DecisionForm({ request, onDone }: { request: CorrectionRequest; onDone:
         </label>
       )}
       {request.kind === 'deletion' && !deletes && mode === 'corrected' && (
-        <p className="text-sm text-brand-700">Retirez d'abord le créneau ou l'inscrit depuis la fiche de la session, puis validez.</p>
+        <p className="text-sm text-brand-700">Retirez d'abord l'horaire ou l'inscrit depuis la fiche de la session, puis validez.</p>
       )}
       <label className="block text-sm font-medium text-brand-900">
         {mode === 'refused' ? 'Motif du refus' : 'Un mot pour le demandeur (facultatif)'}

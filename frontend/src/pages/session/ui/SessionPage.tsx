@@ -9,7 +9,7 @@ import { localToday } from '../../../entities/training-request'
 import {
   SessionStatusBadge,
   failTrainingSession,
-  fetchSessionSlots,
+  fetchScheduleBlocks,
   fetchTrainingSession,
   formatDayLong,
   formatPeriod,
@@ -39,7 +39,7 @@ function useApply(id: string) {
     queryClient.setQueryData(['training-session', id], updated)
     void queryClient.invalidateQueries({ queryKey: ['training-sessions'] })
     void queryClient.invalidateQueries({ queryKey: ['history', 'training_sessions', id] })
-    void queryClient.invalidateQueries({ queryKey: ['session-slots', id] })
+    void queryClient.invalidateQueries({ queryKey: ['schedule-blocks', id] })
   }
 }
 
@@ -78,15 +78,15 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** « Demander une correction » : la session, un de ses créneaux ou un inscrit (US-021). */
+/** « Demander une correction » : la session, un de ses horaires ou un inscrit (US-021). */
 function SessionCorrection({ session }: { session: TrainingSession }) {
-  const slots = useQuery({ queryKey: ['session-slots', session.id], queryFn: () => fetchSessionSlots(session.id) })
+  const blocks = useQuery({ queryKey: ['schedule-blocks', session.id], queryFn: () => fetchScheduleBlocks(session.id) })
   const enrollments = useQuery({ queryKey: ['enrollments', session.id], queryFn: () => fetchEnrollments(session.id) })
   const options: CorrectionOption[] = [
     { type: 'training_session', id: session.id, label: 'La session' },
-    ...(slots.data ?? []).map((slot) => ({
-      type: 'session_slot' as const, id: slot.id,
-      label: `Le créneau du ${formatDayLong(slot.day)}, ${formatTime(slot.startsAt)} – ${formatTime(slot.endsAt)}`,
+    ...(blocks.data ?? []).map((block) => ({
+      type: 'schedule_block' as const, id: block.id,
+      label: `L'horaire du ${formatDayLong(block.day)}, ${formatTime(block.startsAt)} – ${formatTime(block.endsAt)}`,
     })),
     ...activeEnrollments(enrollments.data ?? []).map((e) => ({
       type: 'enrollment' as const, id: e.id, label: `L'inscription de ${fullName(e.participant)}`,
@@ -108,7 +108,7 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   // Le même cache que la section « Participants » (US-018).
   const enrollments = useQuery({ queryKey: ['enrollments', id], queryFn: () => fetchEnrollments(id) })
   // Les titres des modules et les noms des participants, retirés compris,
-  // pour nommer un créneau ou une inscription dans l'historique.
+  // pour nommer un horaire ou une inscription dans l'historique.
   const names = {
     ...Object.fromEntries((modules.data ?? []).map((m) => [m.id, m.title])),
     ...Object.fromEntries((enrollments.data ?? []).map((e) => [e.participant.id, fullName(e.participant)])),

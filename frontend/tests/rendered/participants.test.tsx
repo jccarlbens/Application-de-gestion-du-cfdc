@@ -44,7 +44,7 @@ function page(roles: string[], extra: Record<string, (init?: RequestInit) => Res
     responses: {
       '/auth/me': () => json(me(roles)),
       '/training-sessions/s-1': () => json(session(overrides)),
-      '/training-sessions/s-1/slots': () => json([]),
+      '/training-sessions/s-1/schedule-blocks': () => json([]),
       '/training-sessions/s-1/enrollments': () => json(rows),
       '/history/training_sessions/s-1': () => json([]),
       '/trainings/t-1/modules': () => json([]),
@@ -95,7 +95,7 @@ describe('les participants d’une session (US-018)', () => {
     expect(within(found).getByText('Externe — Digicel · Agente')).toBeInTheDocument()
     expect(within(found).queryByText(/1234567890/)).not.toBeInTheDocument()
     await userEvent.click(within(found).getByRole('button', { name: 'Inscrire' }))
-    expect(await screen.findByRole('status')).toHaveTextContent('Charles Rose est inscrit·e.')
+    expect(await screen.findByText('Charles Rose est inscrit·e.')).toHaveAttribute('role', 'status')
     expect(screen.getByLabelText('CIN de la personne')).toHaveValue('')
     const lookup = calls(fetchMock).find(([url]) => url.endsWith('/participants/lookup'))
     expect(lookup?.[0]).not.toContain('1234')

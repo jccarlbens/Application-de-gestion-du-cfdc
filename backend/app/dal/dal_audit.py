@@ -102,7 +102,7 @@ def acting_as(actor: EntAuditActor) -> Iterator[None]:
 def _json(value: Any) -> Any:
     if isinstance(value, uuid.UUID):
         return str(value)
-    # Une heure de créneau (US-016) aussi : « 08:00:00 ».
+    # Une heure d'horaire (US-016) aussi : « 08:00:00 ».
     if isinstance(value, datetime | date | time):
         return value.isoformat()
     if isinstance(value, enum.Enum):

@@ -91,7 +91,7 @@ export async function apiPostForm<T>(path: string, form: FormData): Promise<T> {
   return (await response.json()) as T
 }
 
-/** Un DELETE sans réponse (retirer un créneau, US-016). */
+/** Un DELETE sans réponse (retirer un horaire, US-016). */
 export async function apiDelete(path: string): Promise<void> {
   const response = await fetch(`${API_BASE_URL}${path}`, { method: 'DELETE', credentials: 'same-origin' })
   if (!response.ok) {

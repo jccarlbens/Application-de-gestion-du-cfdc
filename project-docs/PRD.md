@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-09T20:43:00Z
+updated: 2026-12-11T00:41:06Z
 ---
 
 # PRD.md — CUFDC
@@ -62,7 +62,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 
 **Qui peut modifier ou supprimer.** Une information déjà enregistrée ne se modifie ou ne se supprime que **par l'intermédiaire de l'administrateur informatique**, y compris quand la demande vient de la secrétaire, du coordonnateur ou d'un chef de service. La personne fait une **demande de modification ou de suppression dans l'application**, et l'administrateur informatique la valide. **L'administrateur, qui valide, corrige aussi directement** ; chacune de ses corrections est journalisée (affinage de l'Epic 5, 2026-12-02).
 
-**Trois exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; l'ajustement change aussi les dates de la formation, que sa session suit (US-039, 2026-12-09) ; le coordonnateur **déclare une session échouée** (affinage de l'Epic 3, 2026-11-23 ; « échouée » plutôt qu'« annulée » depuis US-038, 2026-12-09) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30). Chaque changement reste journalisé et visible dans l'historique.
+**Quatre exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; l'ajustement change aussi les dates de la formation, que sa session suit (US-039, 2026-12-09) ; le coordonnateur **déclare une session échouée** (affinage de l'Epic 3, 2026-11-23 ; « échouée » plutôt qu'« annulée » depuis US-038, 2026-12-09) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30) ; le coordonnateur, le chef de service du CUFDC et l'administrateur **organisent les horaires d'une session** à tout moment, la placent, la déplacent, l'étirent ou la retirent dans sa grille, tant qu'elle n'est ni échouée ni supprimée (US-035, 2026-12-11). Chaque changement reste journalisé et visible dans l'historique.
 
 **Le message d'accueil n'est pas concerné.** Il n'est pas une information enregistrée sur les formations : le coordonnateur l'écrit, le remplace ou le vide lui-même, et chaque changement est journalisé (US-031, 2026-12-09).
 
@@ -167,8 +167,8 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 | Enregistrer une demande de formation | Un service a envoyé une requête écrite à la coordination ; on saisit les dates de début et de fin de la formation | La demande et sa session, « planifiée », au calendrier (US-039) |
 | Ajuster une demande | La secrétaire, le coordonnateur ou l'administrateur la modifie, ses dates comprises | La demande mise à jour ; sa session prend les nouvelles dates et ses horaires se décalent d'autant. Sa formation ne change plus |
 | Déclarer une session échouée | Le coordonnateur déclare l'échec avec un motif, jusqu'à la veille de son premier jour | La session et sa demande « échouées », jamais supprimées ; leurs dates ne changent plus |
-| Organiser les horaires | Un chef de service du CUFDC ou le coordonnateur arrange les horaires d'une session | Les créneaux de la session ; un avertissement si un formateur est déjà pris |
-| Consulter le calendrier | Tout rôle sauf le formateur ouvre « Sessions et calendrier » | Les sessions du mois, filtrées par domaine et par statut ; le formateur voit ses prochains créneaux dans « Mes modules » |
+| Organiser les horaires | Un chef de service du CUFDC, le coordonnateur ou l'administrateur glisse les modules dans la grille de la session (7 h – 17 h, en demi-heures) | Les horaires de la session, avec leur formateur ; un avertissement si un formateur est déjà pris |
+| Consulter le calendrier | Tout rôle sauf le formateur ouvre « Sessions et calendrier » | Les sessions du mois, filtrées par domaine et par statut ; le formateur voit ses prochains horaires dans « Mes modules » |
 
 **Participants et inscriptions**
 
@@ -176,7 +176,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 |---|---|---|
 | Enregistrer un participant | Le service demandeur a fourni sa liste ; la secrétaire saisit nom, prénom, NIF et/ou CIN, fonction, service ou entreprise, téléphone (facultatif, avec son pays) | Le participant existe, interne à l'AAN ou externe, et il est inscrit à la session |
 | Retrouver et consulter un participant | Un utilisateur (sauf le formateur) cherche par nom ou par NIF / CIN | La liste des participants, et la fiche d'une personne avec ses sessions ; les numéros pour le coordonnateur et l'administrateur seulement |
-| Voir ses sessions | Le formateur ouvre « Mes sessions » | Les sessions où il a un créneau, et les seuls noms des inscrits |
+| Voir ses sessions | Le formateur ouvre « Mes sessions » | Les sessions où il a un horaire, et les seuls noms des inscrits |
 | Retirer un inscrit absent | La personne n'est pas venue | Elle est retirée de la session, avec un motif, et ne compte plus parmi les présents ; l'historique garde l'inscription et le retrait |
 
 **Corrections**
