@@ -15,6 +15,14 @@ export {
   updateModule,
   updateTraining,
 } from './api/trainings'
+export {
+  addTemplateBlock,
+  fetchScheduleTemplate,
+  removeTemplateBlock,
+  updateTemplateBlock,
+  type TemplateBlockInput,
+} from './api/scheduleTemplate'
+export { TEMPLATE_DAYS, TEMPLATE_PAGE, type TemplateBlock } from './model/scheduleTemplate'
 export { groupTrainings, trainingOptions, type DomainGroup, type SubdomainGroup } from './lib/groupTrainings'
 export {
   DESCRIPTION_MAX,

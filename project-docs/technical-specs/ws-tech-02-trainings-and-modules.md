@@ -1,6 +1,6 @@
 ---
 created: 2026-11-20T00:00:00Z
-updated: 2026-12-09T20:43:00Z
+updated: 2026-12-11T16:09:02Z
 ---
 
 # WS-02 — Formations et modules : implémentation
@@ -17,12 +17,14 @@ updated: 2026-12-09T20:43:00Z
 | `subdomains` | `domain_id`, `name` (unique dans le domaine : `uq_subdomains_domain_id_name`) | journalisée, sujet `subdomains` |
 | `trainings` | `title`, `title_key` (unique), `description`, `subdomain_id` | journalisée, sujet `trainings` |
 | `modules` | `training_id`, `title`, `title_key` (unique dans la formation : `uq_modules_training_id_title_key`), `description`, `trainer_id` (nullable), `created_at` | journalisée **sous sa formation** |
+| `schedule_template_blocks` (US-036) | `training_id`, `day_number` (1 à 30), `starts_at`, `ends_at` (heures), `module_id` (nullable), `added_by`, `created_at` | journalisée **sous sa formation** |
 | `course_documents` | `module_id`, `file_name`, `content_type`, `size_bytes`, `storage_name` (unique, aléatoire), `uploaded_by`, `uploaded_at`, `replaced_by_id` | journalisée **sous la formation de son module** |
 
 **Migrations :**
 - `b88262b5a722` : domaines, sous-domaines et formations, avec la liste de départ ;
 - `b5248710ae06` : modules ;
-- `f17fc41a3361` : documents.
+- `f17fc41a3361` : documents ;
+- `e8b4d7f1c036` : horaire type (US-036), vérifiée dans les deux sens.
 
 - **`title_key`** est l'intitulé ou le titre nettoyé (espaces en double et en bord retirés), puis mis en minuscules par `casefold()` (`bll_training.title_key`). Les accents comptent. Pour les formations et les modules, **c'est la contrainte de la base qui garantit l'unicité**, et la DAL traduit son refus en message français (`_DUPLICATES`, `_commit`). Pour les domaines et les sous-domaines, la BLL vérifie aussi d'avance, sans tenir compte des majuscules.
 - **La liste de départ** a des identifiants fixes (`0b1e0c3a-0000-4000-8000-0000000000NN`), les mêmes sur chaque base. Elle est insérée en SQL par la migration, donc **hors du journal**.
@@ -45,6 +47,9 @@ updated: 2026-12-09T20:43:00Z
     Seul le dernier élément du nom est gardé (`PurePath(...).name`).
   - **`upload` et `replace` (US-034) :** `_require_trainer_of` exige le rôle formateur et `DalDocument.module_trainer(module_id) == actor.user_id` (un module supprimé, ou d'une formation supprimée, répond « n'existe pas ») ; `replace` exige en plus `uploaded_by == actor.user_id`. L'administrateur est refusé. `EntDocument` porte `uploaded_by` (l'identifiant) depuis US-034.
   - **`can_open` :** l'administrateur toujours ; sinon un document **en vigueur**, et le rôle formateur **et** `trainer_id == actor.user_id`.
+- **`bll_schedule_template.py` (US-036) :** `READERS = CATALOGUE_READERS`, `WRITERS = TRAINING_WRITERS`, `MAX_DAYS = 30` ; `_open_training` refuse une formation supprimée ; les heures passent par `bll_schedule_block._check_hours` (même grille que la session) ; `_check_module` exige un module non supprimé de la formation (`DalScheduleTemplate.module_training`).
+- **La recopie** vit dans `bll_training_request` (`working_days`, `place_template`, `create_with_copy`), pour éviter un import circulaire avec `bll_schedule_block` ; voir `ws-tech-03-requests-and-planning.md`.
+- **`dal_deletion`** : un module présent dans l'horaire type ne se supprime pas.
 
 ## Stockage des fichiers
 
@@ -75,6 +80,8 @@ updated: 2026-12-09T20:43:00Z
 | `POST /modules/{id}/documents`, `POST /documents/{id}/replace` | formateur (US-034) | formateur actuel du module ; remplacer : l'auteur du document seulement. `GET /documents` est retirée |
 | `GET /documents/{id}/download` | formateur, administrateur | formateur actuel, version en vigueur |
 | `GET /me/modules` | formateur | modules de la session |
+| `GET /trainings/{id}/schedule-template` | tous sauf formateur | formation visible |
+| `POST /trainings/{id}/schedule-template`, `PUT /schedule-template-blocks/{id}`, `DELETE /schedule-template-blocks/{id}` | ceux qui enregistrent | formation non supprimée ; jour de 1 à 30 ; heures de la grille ; module de la formation |
 
 Le téléchargement est un `FileResponse` sous le nom d'origine, encodé selon la RFC 5987 (`filename*=utf-8''…`).
 
@@ -92,7 +99,8 @@ Le téléchargement est un `FileResponse` sous le nom d'origine, encodé selon l
   - `entities/document` : appels, `formatSize`, `downloadUrl`, `FilePicker` (choisir un fichier l'envoie ; 25 Mo vérifiés avant l'envoi ; déplacé de `pages/training` à US-034) ;
   - `entities/history` : panneau commun ;
   - `entities/viewer` : `canSeeCatalogue`, `canRecordTraining`, `isTrainer`.
-- **Pages :** `trainings`, `training-new`, `training` (avec `ModulesSection`, `ModuleDocuments`), `domains`, `documents` (retirée à US-034), `my-modules` (devenu `trainer-space` à US-020, où le formateur dépose depuis US-034). `GET /me/modules` donne `is_mine` par document, pour montrer « Remplacer » sans dire qui a déposé.
+- **Horaire type (US-036) :** `entities/training` (`model/scheduleTemplate.ts`, `api/scheduleTemplate.ts`) ; `pages/training/ui/TemplateSection.tsx` met la grille commune `widgets/schedule-grid` en jours numérotés, cinq à la fois (la clé d'une colonne est le numéro du jour) ; l'historique lit `schedule_template_blocks`.
+- **Pages :** `trainings`, `training-new`, `training` (avec `ModulesSection`, `TemplateSection`, `ModuleDocuments`), `domains`, `documents` (retirée à US-034), `my-modules` (devenu `trainer-space` à US-020, où le formateur dépose depuis US-034). `GET /me/modules` donne `is_mine` par document, pour montrer « Remplacer » sans dire qui a déposé.
 - **`shared/api.apiPostForm`** envoie un fichier ; le navigateur fixe lui-même l'en-tête `Content-Type`.
 
 ## Tests

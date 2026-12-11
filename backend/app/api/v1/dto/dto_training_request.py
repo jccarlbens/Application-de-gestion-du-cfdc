@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.api.v1.dto.dto_schedule_template import ScheduleCopyResponse
 from app.entities.ent_training_request import EntTrainingRequest
 
 
@@ -39,6 +40,9 @@ class TrainingRequestResponse(BaseModel):
     # Une fiche supprimée (US-023) : seul l'administrateur la reçoit.
     deleted_at: datetime | None = None
     deletion_reason: str | None = None
+
+    # Seulement à l'enregistrement : ce que la recopie de l'horaire type a laissé de côté (US-036).
+    schedule_copy: ScheduleCopyResponse | None = None
 
     @classmethod
     def from_entity(cls, r: EntTrainingRequest, today: date) -> "TrainingRequestResponse":

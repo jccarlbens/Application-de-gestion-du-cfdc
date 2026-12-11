@@ -18,6 +18,7 @@ import { AccessDenied } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 import { useHistoryNames } from '../model/useHistoryNames'
 import { ModulesSection } from './ModulesSection'
+import { TemplateSection } from './TemplateSection'
 import { TrainingSessions } from './TrainingSessions'
 
 /** La modification par l'administrateur (affinage de l'Epic 2, Q4). */
@@ -147,6 +148,7 @@ function TrainingDetails({ id, viewer }: { id: string; viewer: Viewer }) {
         </>
       )}
       <ModulesSection trainingId={t.id} viewer={viewer} />
+      <TemplateSection trainingId={t.id} deleted={Boolean(t.deletedAt)} viewer={viewer} />
       <TrainingSessions trainingId={t.id} />
       {canRequestCorrection(viewer.roles) && <TrainingCorrection trainingId={t.id} title={t.title} />}
       {isAdmin(viewer.roles) && !t.deletedAt && (

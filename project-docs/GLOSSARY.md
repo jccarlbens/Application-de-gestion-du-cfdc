@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-11T00:41:06Z
+updated: 2026-12-11T16:09:02Z
 ---
 
 # GLOSSARY.md — CUFDC
@@ -79,6 +79,7 @@ updated: 2026-12-11T00:41:06Z
 | **Module** | Un cours d'une formation, dispensé par **un seul** formateur, avec ses documents de cours |
 | **Session** (de formation) | Une occurrence datée d'une formation, sur un ou plusieurs jours, **sans durée maximale** (décidé le 2026-11-24, US-015). Elle naît de sa demande de formation, à ses dates (US-039, 2026-12-09) : une demande, une session. Ses dates changent quand on ajuste la demande ; le coordonnateur peut la déclarer échouée, jusqu'à la veille de son premier jour (US-038) ; supprimer la demande l'emporte, et la restaurer la ramène |
 | **Horaire** (`schedule_block`) | Une plage d'une session, placée dans sa grille : une date, une heure de début et une heure de fin (à l'heure ou à la demi-heure, entre 7 h et 17 h), et éventuellement le module enseigné, dont le formateur actuel est celui de l'horaire. « Les horaires » d'une session sont l'ensemble de ses horaires. Le mot remplace **créneau**, abandonné à US-035 (2026-12-11) : ne plus l'employer |
+| **Horaire type** (`schedule_template_block`) | Les horaires d'une **formation**, en jours numérotés (jour 1, jour 2…, jusqu'au jour 30) plutôt qu'en dates, préparés dans la même grille que ceux d'une session (US-036). Il est **recopié** dans la session de chaque nouvelle demande de formation : le jour N tombe sur le N-ième jour du lundi au vendredi à partir du premier jour de la session ; ce qui n'y tient pas n'est pas recopié. Modifier l'horaire type ne change pas les sessions déjà créées, et l'horaire recopié s'ajuste ensuite dans la session |
 | **Demande de formation** | La requête administrative écrite d'un service demandeur, enregistrée dès sa réception. Elle se saisit avec les dates de début et de fin de la formation, et crée sa session (US-039) ; il n'y a ni validation ni refus (US-033), ni « période souhaitée » |
 | **État d'une demande** | Celui de sa session, jamais saisi (US-039) : **Planifiée**, **Terminée** (date de fin passée), **Échouée** (appelée « annulée » avant US-038). Les anciens « en attente », « validée », « refusée » (avant US-033), « reçue » et « sans suite » (US-033) n'existent plus, ni « classer sans suite » ni « demande à planifier » |
 | **Inscription** | Un participant dans une session, avec qui l'a inscrit. Une personne inscrite est **réputée présente** ; si elle ne vient pas, elle est **retirée** de la session, avec un motif (l'historique garde tout) |

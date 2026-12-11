@@ -93,6 +93,33 @@ describe('RequestPage', () => {
     })
   }
 
+  it("dit, juste après l'enregistrement, ce que la recopie de l'horaire type a laissé de côté (US-036)", async () => {
+    renderApp(<RequestPage />, {
+      at: {
+        pathname: '/demandes/r-1',
+        state: {
+          created: true,
+          scheduleCopy: {
+            copied: 3, skippedDays: [4, 5],
+            warnings: [{ sessionId: 's-9', trainingTitle: 'Balisage', sessionLabel: null, day: '2026-12-02', startsAt: '08:00:00', endsAt: '12:00:00' }],
+          },
+        },
+      },
+      path: '/demandes/:id',
+      responses: {
+        '/auth/me': () => json(me(['secretary'])),
+        '/training-requests/r-1': () => json(request()),
+        '/history/training_requests/r-1': () => json([]),
+        '/trainings': () => json(TRAININGS),
+      },
+    })
+    expect(await screen.findByText(/recopié dans sa session : 3 horaires/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir la session' })).toHaveAttribute('href', '/sessions/s-1')
+    expect(screen.getByText('La session est plus courte que l’horaire type : jours 4 et 5 non recopiés.')).toBeInTheDocument()
+    expect(screen.getByText(/Balisage — mercredi 2 décembre 2026, 8 h 00 – 12 h 00/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'voir' })).toHaveAttribute('href', '/sessions/s-9')
+  })
+
   it('ne laisse pas le chef de service modifier', async () => {
     page(['service_head'])
     await screen.findByRole('heading', { name: 'Service de sûreté' })

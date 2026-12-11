@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
+from app.api.v1.dto.dto_schedule_template import ScheduleCopyResponse
 from app.api.v1.dto.dto_training_request import TrainingRequestRequest, TrainingRequestResponse
 from app.api.v1.security import require_roles
 from app.bll.bll_training_request import ADJUSTERS, READERS, RECORDERS, BllTrainingRequest
@@ -31,7 +32,10 @@ def create_request(
     actor: EntActor = Depends(require_roles(*RECORDERS)),
     bll: BllTrainingRequest = Depends(get_bll_training_request),
 ):
-    return TrainingRequestResponse.from_entity(bll.create(actor, body.model_dump()), bll.today())
+    request, copy = bll.create_with_copy(actor, body.model_dump())
+    response = TrainingRequestResponse.from_entity(request, bll.today())
+    response.schedule_copy = ScheduleCopyResponse.from_entity(copy)
+    return response
 
 
 @router.get("/{request_id}", response_model=TrainingRequestResponse)

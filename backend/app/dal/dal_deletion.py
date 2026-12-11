@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.exceptions import RecordNotFoundError
 from app.dal.dal_correction import CorrectionRequestModel
 from app.dal.dal_participant import EnrollmentModel, ParticipantModel
+from app.dal.dal_schedule_template import ScheduleTemplateBlockModel
 from app.dal.dal_training import ModuleModel, TrainingModel
 from app.dal.dal_training_request import TrainingRequestModel
 from app.dal.dal_training_session import ScheduleBlockModel, TrainingSessionModel
@@ -72,6 +73,9 @@ class DalDeletion:
                           .join(TrainingSessionModel, TrainingSessionModel.id == ScheduleBlockModel.session_id)
                           .where(ScheduleBlockModel.module_id == target_id, live_sessions)):
                     found.append("il a des horaires")
+                if _count(session, select(func.count()).select_from(ScheduleTemplateBlockModel)
+                          .where(ScheduleTemplateBlockModel.module_id == target_id)):
+                    found.append("il est dans l'horaire type de sa formation")
             elif target_type == "training_request":
                 # Sa session part avec elle (US-039, décision 4), si personne n'y est inscrit.
                 if _count(session, select(func.count()).select_from(EnrollmentModel)

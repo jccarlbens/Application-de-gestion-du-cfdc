@@ -117,6 +117,7 @@ describe('TrainingPage', () => {
         '/trainings/t-1/modules': () => json([]),
         '/trainers': () => json([]),
         '/trainings/t-1/documents': () => json([]),
+        '/trainings/t-1/schedule-template': () => json([]),
       },
     })
     expect(await screen.findByRole('heading', { name: 'Conduite sur la rampe' })).toBeInTheDocument()
@@ -137,6 +138,7 @@ describe('TrainingPage', () => {
         '/trainings/t-1/modules': () => json([]),
         '/trainers': () => json([]),
         '/trainings/t-1/documents': () => json([]),
+        '/trainings/t-1/schedule-template': () => json([]),
       },
     })
     await userEvent.click(await screen.findByRole('button', { name: 'Modifier' }))
@@ -181,7 +183,7 @@ function module(overrides: Record<string, unknown> = {}) {
   return { id: 'm-1', training_id: 't-1', title: 'Vitesses', description: null, trainer: null, created_at: '2026-11-20T10:00:00Z', ...overrides }
 }
 
-function trainingPage(roles: string[], modules: unknown[], extra: Record<string, () => Response> = {}) {
+function trainingPage(roles: string[], modules: unknown[], extra: Record<string, (init?: RequestInit) => Response> = {}) {
   return renderApp(<TrainingPage />, {
     at: '/formations/t-1', path: '/formations/:id',
     responses: {
@@ -191,6 +193,7 @@ function trainingPage(roles: string[], modules: unknown[], extra: Record<string,
       '/trainings/t-1/modules': () => json(modules),
       '/trainers': () => json([PAUL, ROSE]),
       '/trainings/t-1/documents': () => json([]),
+      '/trainings/t-1/schedule-template': () => json([]),
       ...extra,
     },
   })
@@ -269,6 +272,57 @@ function doc(overrides: Record<string, unknown> = {}) {
     uploaded_by_name: 'Ada Admin (Z01-01)', uploaded_at: '2026-11-20T10:00:00Z', replaced_by_id: null, ...overrides,
   }
 }
+
+function templateBlock(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'tb-1', training_id: 't-1', day_number: 2, starts_at: '08:00:00', ends_at: '10:00:00',
+    module_id: 'm-1', module_title: 'Vitesses', trainer_name: 'Paul Michel (C03-15)', ...overrides,
+  }
+}
+
+describe("L'horaire type sur la fiche (US-036)", () => {
+  it('le montre à la direction en jours numérotés, sans rien à placer', async () => {
+    trainingPage(['direction'], [module()], { '/trainings/t-1/schedule-template': () => json([templateBlock()]) })
+    const grid = await screen.findByRole('group', { name: 'Horaire type, jours 1 à 5' })
+    expect(within(grid).getByText('Jour 2')).toBeInTheDocument()
+    expect(within(grid).getByText('Paul Michel (C03-15)')).toBeInTheDocument()
+    expect(screen.getByText('Il s’étend sur 2 jours ouvrables.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /placer un horaire/ })).not.toBeInTheDocument()
+  })
+
+  it('laisse la secrétaire placer un horaire sur un jour numéroté', async () => {
+    const fetchMock = trainingPage(['secretary'], [module()], {
+      '/trainings/t-1/schedule-template': (init) => json(init?.method === 'POST' ? templateBlock({ id: 'tb-2', day_number: 7 }) : []),
+    })
+    expect(await screen.findByText('Aucun horaire type pour l’instant.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Jours suivants' }))
+    await userEvent.click(screen.getByRole('button', { name: 'jour 7, 9 h 30 : placer un horaire' }))
+    await userEvent.click(screen.getByRole('radio', { name: /Vitesses/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Placer' }))
+    const post = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith('/schedule-template') && init?.method === 'POST')
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ day_number: 7, starts_at: '09:30:00', ends_at: '10:00:00', module_id: 'm-1' })
+  })
+
+  it('laisse retirer un horaire, avec confirmation', async () => {
+    const fetchMock = trainingPage(['coordinator'], [module()], {
+      '/trainings/t-1/schedule-template': () => json([templateBlock()]),
+      '/schedule-template-blocks/tb-1': () => new Response(null, { status: 204 }),
+    })
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer l\'horaire du jour 2 de 8 h 00 à 10 h 00' }))
+    expect(screen.getByText(/les sessions déjà créées ne changent pas/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer' }))
+    expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith('/schedule-template-blocks/tb-1') && init?.method === 'DELETE')).toBe(true)
+  })
+
+  it('ne se prépare plus sur une formation supprimée', async () => {
+    trainingPage(['it_admin'], [], {
+      '/trainings/t-1': () => json(training({ deleted_at: '2026-11-25T10:00:00Z', deletion_reason: 'Doublon' })),
+      '/deleted-records': () => json([]),
+    })
+    await screen.findByRole('group', { name: 'Horaire type, jours 1 à 5' })
+    expect(screen.queryByRole('button', { name: /placer un horaire/ })).not.toBeInTheDocument()
+  })
+})
 
 describe('Les documents de cours sur la fiche', () => {
   it('montre la liste à la secrétaire, sans lien ni bouton', async () => {

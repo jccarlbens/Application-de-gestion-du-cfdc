@@ -110,13 +110,18 @@ export function weekLabel(monday: string): string {
   return `Semaine du ${day} au ${endDay} ${MONTHS[month - 1]} ${year}`
 }
 
+/** Ce que la grille sait d'un horaire : un jour (une date, ou un numéro pour
+ *  l'horaire type d'une formation, US-036), des heures, un module. */
+export type GridBlock = Pick<ScheduleBlock, 'id' | 'day' | 'startsAt' | 'endsAt' | 'moduleId' | 'moduleTitle' | 'trainerName'>
+
 /** Une case : un jour, une demi-heure. */
 export function cellId(day: string, start: number): string {
   return `cell:${day}:${start}`
 }
 
 export function parseCellId(id: string): { day: string; start: number } | null {
-  const match = /^cell:(\d{4}-\d{2}-\d{2}):(\d+)$/.exec(id)
+  // Un jour est une date (une session) ou un numéro (l'horaire type, US-036).
+  const match = /^cell:([^:]+):(\d+)$/.exec(id)
   return match ? { day: match[1], start: Number(match[2]) } : null
 }
 
@@ -130,7 +135,7 @@ export function placeNew(day: string, start: number): Placement {
 /** Déplacer un horaire de `columns` jours visibles et de `rows` demi-heures :
  *  sa durée reste, et il ne sort pas de la grille. `null` s'il ne bouge pas, ou
  *  s'il tomberait hors des jours affichés. */
-export function moveBy(block: ScheduleBlock, days: readonly string[], columns: number, rows: number): Placement | null {
+export function moveBy(block: Pick<GridBlock, 'day' | 'startsAt' | 'endsAt'>, days: readonly string[], columns: number, rows: number): Placement | null {
   const index = days.indexOf(block.day)
   const day = days[index + columns]
   if (index < 0 || day === undefined) return null
@@ -143,7 +148,7 @@ export function moveBy(block: ScheduleBlock, days: readonly string[], columns: n
 
 /** Étirer (ou raccourcir) un horaire de `rows` demi-heures, par le bas : au
  *  moins une demi-heure, au plus jusqu'à 17 h. `null` s'il ne change pas. */
-export function stretchBy(block: ScheduleBlock, rows: number): Placement | null {
+export function stretchBy(block: Pick<GridBlock, 'day' | 'startsAt' | 'endsAt'>, rows: number): Placement | null {
   const start = minutesOf(block.startsAt)
   const end = minutesOf(block.endsAt)
   const stretched = Math.min(Math.max(end + rows * STEP, start + STEP), GRID_END)
@@ -152,7 +157,7 @@ export function stretchBy(block: ScheduleBlock, rows: number): Placement | null 
 
 /** Les horaires d'un même jour qui se chevauchent se rangent côte à côte :
  *  la colonne de chacun, et le nombre de colonnes de son groupe. */
-export function lanes(blocks: readonly ScheduleBlock[]): Map<string, { lane: number; of: number }> {
+export function lanes(blocks: readonly Pick<GridBlock, 'id' | 'startsAt' | 'endsAt'>[]): Map<string, { lane: number; of: number }> {
   const sorted = [...blocks].sort((a, b) => a.startsAt.localeCompare(b.startsAt) || b.endsAt.localeCompare(a.endsAt))
   const result = new Map<string, { lane: number; of: number }>()
   let group: { id: string; lane: number }[] = []

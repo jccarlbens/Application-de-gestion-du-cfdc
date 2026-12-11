@@ -4,7 +4,7 @@ de sa session, et changer ses dates la déplace, avec les limites du report."""
 
 import uuid
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from types import SimpleNamespace
 
 import pytest
@@ -35,7 +35,18 @@ class FakeBlocks:
         self.days: dict[uuid.UUID, list[date]] = {}
 
     def list(self, session_id):
-        return [SimpleNamespace(day=d) for d in self.days.get(session_id, [])]
+        return [SimpleNamespace(day=d, trainer_id=None) for d in self.days.get(session_id, [])]
+
+    def conflicts(self, *args):
+        return []
+
+
+class FakeTemplate:
+    def __init__(self, blocks=()) -> None:
+        self.blocks = list(blocks)
+
+    def list(self, training_id):
+        return [b for b in self.blocks if b.training_id == training_id]
 
 
 class FakeDal:
@@ -51,7 +62,8 @@ class FakeDal:
             raise RecordNotFoundError("Cette demande de formation n'existe pas.")
         return self.rows[request_id]
 
-    def create(self, data, starts_on, ends_on, recorded_by):
+    def create(self, data, starts_on, ends_on, recorded_by, blocks=None):
+        self.copied = list(blocks or [])
         row = EntTrainingRequest(
             id=uuid.uuid4(), training_title="Rampe", recorded_by_name="X", created_at=NOW, session_id=uuid.uuid4(),
             starts_on=starts_on, ends_on=ends_on, session_status="planned", **data.__dict__,
@@ -70,7 +82,7 @@ class FakeDal:
 
 @pytest.fixture
 def bll():
-    return BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, blocks=FakeBlocks())
+    return BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, blocks=FakeBlocks(), template=FakeTemplate())
 
 
 def _data(**overrides):
@@ -87,6 +99,19 @@ def test_these_roles_record_a_request_and_its_session(bll, role) -> None:
     assert request.state(TODAY) is RequestState.PLANNED
     assert (request.requesting_service, request.comment) == ("Service de sûreté", None)
     assert (request.starts_on, request.ends_on) == (date(2026, 12, 7), date(2026, 12, 9))
+
+
+def test_the_template_is_copied_into_the_new_session() -> None:
+    dal = FakeDal()
+    template = FakeTemplate([
+        SimpleNamespace(training_id=TRAINING, day_number=1, starts_at=time(8), ends_at=time(12), module_id=None),
+        SimpleNamespace(training_id=TRAINING, day_number=4, starts_at=time(8), ends_at=time(12), module_id=None),
+    ])
+    bll = BllTrainingRequest(dal, FakeTrainings(), today=lambda: TODAY, blocks=FakeBlocks(), template=template)
+    _, copy = bll.create_with_copy(actor(Role.SECRETARY), _data())
+    # Du lundi 7 au mercredi 9 décembre : trois jours ouvrables, le jour 4 n'y tient pas.
+    assert dal.copied == [(date(2026, 12, 7), time(8), time(12), None)]
+    assert (copy.copied, copy.skipped_days, copy.warnings) == (1, [4], [])
 
 
 @pytest.mark.parametrize("role", [Role.DIRECTION, Role.TRAINER])
@@ -187,7 +212,7 @@ def test_listing_filters_by_state_and_trainers_do_not_see(bll) -> None:
 
 
 def test_routes_answer_in_french() -> None:
-    bll = BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, blocks=FakeBlocks())
+    bll = BllTrainingRequest(FakeDal(), FakeTrainings(), today=lambda: TODAY, blocks=FakeBlocks(), template=FakeTemplate())
     app.dependency_overrides[get_bll_training_request] = lambda: bll
     app.dependency_overrides[get_current_actor] = lambda: actor(Role.SECRETARY)
     try:

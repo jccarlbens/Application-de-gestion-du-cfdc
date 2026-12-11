@@ -5,7 +5,8 @@ Depuis US-039, enregistrer une demande crée sa session, et ajuster ses dates
 déplace sa session, dans la même transaction."""
 
 import uuid
-from datetime import date, datetime
+from collections.abc import Sequence
+from datetime import date, datetime, time
 
 from sqlalchemy import (
     Boolean,
@@ -120,19 +121,30 @@ class DalTrainingRequest:
             return _entity(*row)
 
     def create(
-        self, data: EntTrainingRequestInput, starts_on: date, ends_on: date, recorded_by: uuid.UUID
+        self, data: EntTrainingRequestInput, starts_on: date, ends_on: date, recorded_by: uuid.UUID,
+        blocks: Sequence[tuple[date, time, time, uuid.UUID | None]] | None = None,
     ) -> EntTrainingRequest:
-        """La demande et sa session, dans une seule transaction (US-039)."""
-        from app.dal.dal_training_session import TrainingSessionModel
+        """La demande et sa session, dans une seule transaction (US-039), avec les
+        horaires recopiés de l'horaire type de la formation (US-036)."""
+        from app.dal.dal_training_session import ScheduleBlockModel, TrainingSessionModel
 
         with self._sessions() as session:
             model = TrainingRequestModel(**data.__dict__, recorded_by=recorded_by)
             session.add(model)
             session.flush()
-            session.add(TrainingSessionModel(
+            training_session = TrainingSessionModel(
                 training_id=model.training_id, request_id=model.id, starts_on=starts_on, ends_on=ends_on,
                 planned_by=recorded_by, status=SessionStatus.PLANNED.value,
-            ))
+            )
+            session.add(training_session)
+            session.flush()
+            # Un par un, dans l'ordre des dates : le journal les raconte dans cet ordre.
+            for day, starts_at, ends_at, module_id in sorted(blocks or [], key=lambda b: (b[0], b[1])):
+                session.add(ScheduleBlockModel(
+                    session_id=training_session.id, day=day, starts_at=starts_at, ends_at=ends_at,
+                    module_id=module_id, added_by=recorded_by,
+                ))
+                session.flush()
             session.commit()
             request_id = model.id
         return self.get(request_id)

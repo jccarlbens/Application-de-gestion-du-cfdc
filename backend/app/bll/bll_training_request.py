@@ -12,7 +12,7 @@
 """
 
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -23,6 +23,7 @@ from app.core.config import settings
 from app.core.exceptions import ForbiddenError, InvalidInputError
 from app.dal.dal_audit import acting_as
 from app.dal.dal_schedule_block import DalScheduleBlock
+from app.dal.dal_schedule_template import DalScheduleTemplate
 from app.dal.dal_training import DalTraining
 from app.dal.dal_training_request import DalTrainingRequest
 from app.entities.ent_training_request import (
@@ -30,6 +31,7 @@ from app.entities.ent_training_request import (
     EntTrainingRequestInput,
     RequestState,
 )
+from app.entities.ent_schedule_template import EntScheduleCopy, EntScheduleTemplateBlock
 from app.entities.ent_user import EntActor, Role
 
 SERVICE_MAX = 150
@@ -46,6 +48,27 @@ def local_today() -> date:
     return datetime.now(ZoneInfo(settings.local_timezone)).date()
 
 
+def working_days(starts_on: date, ends_on: date) -> list[date]:
+    """Les jours du lundi au vendredi d'une session, dans l'ordre : le jour N de
+    l'horaire type tombe sur le N-ième (US-036, décision 1)."""
+    return [d for d in (starts_on + timedelta(days=n) for n in range((ends_on - starts_on).days + 1)) if d.weekday() < 5]
+
+
+def place_template(
+    template: list[EntScheduleTemplateBlock], starts_on: date, ends_on: date
+) -> tuple[list[tuple[date, time, time, UUID | None]], list[int]]:
+    """Les horaires à créer dans la session, et les jours de l'horaire type qui
+    n'y tiennent pas (US-036, décision 2)."""
+    days = working_days(starts_on, ends_on)
+    placed, skipped = [], set()
+    for block in template:
+        if block.day_number <= len(days):
+            placed.append((days[block.day_number - 1], block.starts_at, block.ends_at, block.module_id))
+        else:
+            skipped.add(block.day_number)
+    return placed, sorted(skipped)
+
+
 class BllTrainingRequest:
     def __init__(
         self,
@@ -53,10 +76,12 @@ class BllTrainingRequest:
         trainings: DalTraining | None = None,
         today: Callable[[], date] = local_today,
         blocks: DalScheduleBlock | None = None,
+        template: DalScheduleTemplate | None = None,
     ) -> None:
         self._dal = dal or DalTrainingRequest()
         self._trainings = trainings or DalTraining()
         self._blocks = blocks or DalScheduleBlock()
+        self._template = template or DalScheduleTemplate()
         self._today = today
 
     def today(self) -> date:
@@ -81,12 +106,29 @@ class BllTrainingRequest:
         return visible(actor, self._dal.get(request_id))
 
     def create(self, actor: EntActor, data: dict) -> EntTrainingRequest:
-        """La demande et sa session (US-039, décision 1)."""
+        return self.create_with_copy(actor, data)[0]
+
+    def create_with_copy(self, actor: EntActor, data: dict) -> tuple[EntTrainingRequest, EntScheduleCopy]:
+        """La demande et sa session (US-039, décision 1), avec l'horaire type de
+        la formation recopié sur ses jours ouvrables (US-036)."""
         self._require(actor, RECORDERS, "Votre rôle ne permet pas d'enregistrer une demande de formation.")
         checked = self._validate(data)
         starts_on, ends_on = self._dates(data)
+        placed, skipped = place_template(self._template.list(checked.training_id), starts_on, ends_on)
         with acting_as(audit_actor(actor)):
-            return self._dal.create(checked, starts_on, ends_on, actor.user_id)
+            request = self._dal.create(checked, starts_on, ends_on, actor.user_id, placed)
+        # Les chevauchements découverts : le même formateur déjà pris dans une
+        # autre session (décision 4). Ceux de l'horaire type avec lui-même se
+        # voient déjà dans sa grille.
+        warnings = []
+        if request.session_id is not None:
+            for block in self._blocks.list(request.session_id):
+                if block.trainer_id is not None:
+                    warnings += [
+                        c for c in self._blocks.conflicts(request.session_id, block.trainer_id, block.day, block.starts_at, block.ends_at, {block.id})
+                        if not c.same_session
+                    ]
+        return request, EntScheduleCopy(len(placed), skipped, warnings)
 
     def adjust(self, actor: EntActor, request_id: UUID, data: dict) -> EntTrainingRequest:
         self._require(actor, ADJUSTERS, "Votre rôle ne permet pas d'ajuster une demande de formation.")

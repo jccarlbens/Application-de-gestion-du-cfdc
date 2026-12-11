@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-11T00:41:06Z
+updated: 2026-12-11T16:09:02Z
 ---
 
 # PRD.md — CUFDC
@@ -62,7 +62,7 @@ Les participants, internes à l'AAN ou externes, ne sont pas des utilisateurs : 
 
 **Qui peut modifier ou supprimer.** Une information déjà enregistrée ne se modifie ou ne se supprime que **par l'intermédiaire de l'administrateur informatique**, y compris quand la demande vient de la secrétaire, du coordonnateur ou d'un chef de service. La personne fait une **demande de modification ou de suppression dans l'application**, et l'administrateur informatique la valide. **L'administrateur, qui valide, corrige aussi directement** ; chacune de ses corrections est journalisée (affinage de l'Epic 5, 2026-12-02).
 
-**Quatre exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; l'ajustement change aussi les dates de la formation, que sa session suit (US-039, 2026-12-09) ; le coordonnateur **déclare une session échouée** (affinage de l'Epic 3, 2026-11-23 ; « échouée » plutôt qu'« annulée » depuis US-038, 2026-12-09) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30) ; le coordonnateur, le chef de service du CUFDC et l'administrateur **organisent les horaires d'une session** à tout moment, la placent, la déplacent, l'étirent ou la retirent dans sa grille, tant qu'elle n'est ni échouée ni supprimée (US-035, 2026-12-11). Chaque changement reste journalisé et visible dans l'historique.
+**Cinq exceptions, voulues** : la secrétaire et le coordonnateur **ajustent une demande de formation** ; l'ajustement change aussi les dates de la formation, que sa session suit (US-039, 2026-12-09) ; le coordonnateur **déclare une session échouée** (affinage de l'Epic 3, 2026-11-23 ; « échouée » plutôt qu'« annulée » depuis US-038, 2026-12-09) ; ceux qui inscrivent **retirent d'une session un inscrit qui n'est pas venu**, avec un motif (affinage de l'Epic 4, 2026-11-30) ; le coordonnateur, le chef de service du CUFDC et l'administrateur **organisent les horaires d'une session** à tout moment, la placent, la déplacent, l'étirent ou la retirent dans sa grille, tant qu'elle n'est ni échouée ni supprimée (US-035, 2026-12-11) ; la secrétaire, le coordonnateur, le chef de service du CUFDC et l'administrateur **préparent l'horaire type d'une formation** à tout moment, tant qu'elle n'est pas supprimée ; il est recopié dans la session de chaque nouvelle demande, sans toucher les sessions déjà créées (US-036, 2026-12-11). Chaque changement reste journalisé et visible dans l'historique.
 
 **Le message d'accueil n'est pas concerné.** Il n'est pas une information enregistrée sur les formations : le coordonnateur l'écrit, le remplace ou le vide lui-même, et chaque changement est journalisé (US-031, 2026-12-09).
 

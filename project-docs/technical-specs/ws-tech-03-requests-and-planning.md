@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-11T00:41:06Z
+updated: 2026-12-11T16:09:02Z
 ---
 
 # WS-03 — Demandes et planification : implémentation
@@ -25,7 +25,8 @@ updated: 2026-12-11T00:41:06Z
 - **Dates et heures prévues sans fuseau** (`Date`, `Time`), dans le calendrier de l'AAN ; les traces (`created_at`) restent en UTC. Règle : `SOLUTION_DESIGN.md` §6.
 - **Une demande lit sa session** (US-039) par une sous-requête `LATERAL` (`dal_training_request._main_session()`) : la première session non supprimée, par `created_at` ; elle apporte `session_id`, `starts_on`, `ends_on` et le statut. L'import de `TrainingSessionModel` est fait **dans** les fonctions, pour éviter l'import circulaire entre les deux DAL.
 - **L'état d'une demande est celui de sa session**, calculé dans l'entité (`EntTrainingRequest.state(today)`) : `failed`, `finished` si `ends_on < today`, sinon `planned` ; `None` pour une demande supprimée sans session vivante. Le filtre `?state=` s'applique dans la BLL, puisque « terminée » dépend d'aujourd'hui. `RequestState` porte les trois valeurs.
-- **Créer une demande crée sa session dans la même transaction** (`DalTrainingRequest.create(data, starts_on, ends_on, recorded_by)` : la demande, un `flush`, puis la session). **L'ajuster** passe les nouvelles dates à `dal_training_session.move_session`, qui déplace la session et décale ses horaires, dans la transaction de la mise à jour.
+- **Créer une demande crée sa session dans la même transaction** (`DalTrainingRequest.create(data, starts_on, ends_on, recorded_by, blocks)` : la demande, un `flush`, la session, puis ses horaires).
+- **La recopie de l'horaire type (US-036)** : `BllTrainingRequest.create_with_copy` lit l'horaire type de la formation (`DalScheduleTemplate.list`), le place avec `place_template` (le jour N sur le N-ième jour de `working_days`, du lundi au vendredi ; les jours qui ne tiennent pas sont rendus à part), le passe à `DalTrainingRequest.create` sous le même auteur de journal (les horaires sont journalisés sous la session), puis cherche les chevauchements de chaque horaire recopié avec `DalScheduleBlock.conflicts` et ne garde que ceux d'**autres** sessions. La route de création renvoie `schedule_copy` (`copied`, `skipped_days`, `warnings`) ; `create` (sans recopie rendue) reste pour les tests et les données fictives. **L'ajuster** passe les nouvelles dates à `dal_training_session.move_session`, qui déplace la session et décale ses horaires, dans la transaction de la mise à jour.
 - **« Terminée » n'est jamais stocké.** `EntTrainingSession.display_status(today)` le calcule à chaque lecture : `ends_on < today` et non échouée. **Ne pas ajouter de statut `finished` en base** : il faudrait le mettre à jour chaque nuit.
 - **L'ordre** suit `created_at`, rempli par `clock_timestamp()` (même raison que les modules : `ws-tech-02-trainings-and-modules.md`).
 
@@ -72,7 +73,7 @@ updated: 2026-12-11T00:41:06Z
 | Route | Accès (route) | Règle fine (BLL) |
 |---|---|---|
 | `GET /training-requests?state=…`, `GET /training-requests/{id}` | tous sauf formateur | `state` : `planned`, `finished`, `failed` ; la réponse porte `session_id`, `starts_on`, `ends_on`, `state` |
-| `POST /training-requests` | secrétaire, coordonnateur, chef de service, administrateur | `starts_on` et `ends_on` obligatoires ; crée la session |
+| `POST /training-requests` | secrétaire, coordonnateur, chef de service, administrateur | `starts_on` et `ends_on` obligatoires ; crée la session et y recopie l'horaire type (US-036) ; renvoie `schedule_copy` |
 | `PUT /training-requests/{id}` | secrétaire, coordonnateur, administrateur | formation figée ; dates : limites ci-dessus |
 | `GET /training-sessions?from=&to=&domain_id=&status=` | tous sauf formateur | `from` et `to` : les sessions qui **touchent** la période ; `status` répétable, statut déduit |
 | `GET /training-sessions/{id}`, `GET /trainings/{id}/sessions`, `GET /training-requests/{id}/sessions` | tous sauf formateur | |
@@ -101,10 +102,10 @@ updated: 2026-12-11T00:41:06Z
     - horaires (`model/scheduleBlock.ts`) : `formatTime`, `formatDayLong`, `blocksByDay` ; la grille (US-035) : `GRID_START`, `GRID_END`, `STEP`, `isOnGrid`, `mondayOf`, `weekDays`, `weekLabel`, `cellId`/`parseCellId`, `placeNew`, `moveBy`, `stretchBy`, `lanes` (horaires côte à côte) ;
     - calendrier (`model/calendar.ts`) : `monthGrid` (semaines du lundi au dimanche), `shiftMonth`, `parseMonth`, `sessionsOn`, `statusesFor`, `MAX_PER_DAY` ;
   - `entities/viewer` : `canAdjustRequest`, `canPlanSession` (déclarer l'échec), `canArrangeHours`.
-- **Pages :** `requests`, `request-new`, `request` (les dates mènent à sa session), `sessions` (le calendrier), `session` (avec `HoursSection`, qui porte la grille `ScheduleGrid`, US-035) ; `session-new` est retirée (US-039) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` (devenu `trainer-space` à US-020) montre les prochains horaires.
+- **Pages :** `requests`, `request-new`, `request` (les dates mènent à sa session), `sessions` (le calendrier), `session` (avec `HoursSection`, qui porte la grille de la semaine `SessionGrid`, US-035) ; `session-new` est retirée (US-039) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` (devenu `trainer-space` à US-020) montre les prochains horaires.
 - **Le calendrier** demande les sessions de **toute la grille**, jours des mois voisins compris, et garde le mois dans l'adresse (`?mois=AAAA-MM`). Sur téléphone, la grille est masquée par CSS (`md:`) au profit de la liste du mois.
 - **`shared/api.apiDelete`** sert au retrait d'un horaire.
-- **La grille (`pages/session/ui/ScheduleGrid.tsx`, US-035)** s'appuie sur `@dnd-kit/core` : `PointerSensor` (souris et doigt, au-delà de 4 px) et `KeyboardSensor`, dont le `coordinateGetter` avance d'une colonne de jour ou d'une case (`ROW`, 28 px) par flèche. Les modules de la liste ne répondent qu'au pointeur : au clavier, une case vide (un bouton) se clique. Un module se pose sur la case sous le pointeur (`pointerWithin`) ; un bloc se déplace et s'étire **par le déplacement** du geste, arrondi aux cases (la largeur d'une colonne est mesurée au moment du geste, `data-day-column`), ce qui marche pareil au clavier. Le défilement automatique ne démarre qu'au bord de l'écran. Un déplacement s'affiche aussitôt (`setQueryData`) ; un refus remet le bloc en place. dnd-kit ajoute une région `role="status"` pour ses annonces : un test ne peut plus chercher « le » `status` de la page.
+- **La grille (`widgets/schedule-grid`, US-035 ; widget depuis US-036)** reçoit ses colonnes (`GridColumn` : `key`, `label`, `longLabel`, `open`), un titre et ses boutons ; `pages/session/ui/SessionGrid.tsx` lui donne les jours d'une semaine, la fiche d'une formation les jours numérotés de l'horaire type. `parseCellId` accepte toute clé de colonne. Elle s'appuie sur `@dnd-kit/core` : `PointerSensor` (souris et doigt, au-delà de 4 px) et `KeyboardSensor`, dont le `coordinateGetter` avance d'une colonne de jour ou d'une case (`ROW`, 28 px) par flèche. Les modules de la liste ne répondent qu'au pointeur : au clavier, une case vide (un bouton) se clique. Un module se pose sur la case sous le pointeur (`pointerWithin`) ; un bloc se déplace et s'étire **par le déplacement** du geste, arrondi aux cases (la largeur d'une colonne est mesurée au moment du geste, `data-day-column`), ce qui marche pareil au clavier. Le défilement automatique ne démarre qu'au bord de l'écran. Un déplacement s'affiche aussitôt (`setQueryData`) ; un refus remet le bloc en place. dnd-kit ajoute une région `role="status"` pour ses annonces : un test ne peut plus chercher « le » `status` de la page.
 - **Majuscule d'un jour :** `first-letter:uppercase`, pas `capitalize` (qui écrivait « Mercredi 9 Décembre »). Elle ne s'applique qu'à un élément en bloc.
 
 ## Tests

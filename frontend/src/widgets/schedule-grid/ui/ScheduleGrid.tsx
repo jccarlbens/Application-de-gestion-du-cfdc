@@ -10,57 +10,53 @@ import {
   type DragEndEvent,
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
-import { useState, type CSSProperties, type PointerEventHandler } from 'react'
+import { useState, type CSSProperties, type PointerEventHandler, type ReactNode } from 'react'
 import type { Module } from '../../../entities/training'
 import {
   GRID_ROWS,
   GRID_START,
   STEP,
-  addDays,
   cellId,
-  formatDayLong,
   formatTime,
   isOnGrid,
-  isWeekend,
   lanes,
   minutesOf,
-  mondayOf,
   moveBy,
   parseCellId,
   placeNew,
   stretchBy,
   timeOf,
-  weekDays,
-  weekLabel,
+  type GridBlock,
   type Placement,
-  type ScheduleBlock,
-  type TrainingSession,
 } from '../../../entities/training-session'
 import { ConfirmDialog } from '../../../shared/ui'
 
 /** La hauteur d'une case d'une demi-heure, en pixels. */
 const ROW = 28
-const secondary = 'rounded-md border border-brand-100 px-3 py-1.5 text-sm font-medium text-brand-900 hover:bg-brand-50 disabled:opacity-50'
-const SHORT_DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']
 
-type Drag =
+type Drag<B extends GridBlock = GridBlock> =
   | { kind: 'module'; moduleId: string | null }
-  | { kind: 'block'; block: ScheduleBlock }
-  | { kind: 'stretch'; block: ScheduleBlock }
+  | { kind: 'block'; block: B }
+  | { kind: 'stretch'; block: B }
 
-export type GridActions = {
+export type GridActions<B extends GridBlock> = {
   add: (placement: Placement, moduleId: string | null) => void
-  update: (block: ScheduleBlock, placement: Placement) => void
-  remove: (block: ScheduleBlock) => void
+  update: (block: B, placement: Placement) => void
+  remove: (block: B) => void
+}
+
+/** Une colonne de la grille : un jour d'une session (une date), ou un jour
+ *  numéroté de l'horaire type (US-036). `open` : on peut y placer un horaire. */
+export type GridColumn = {
+  key: string
+  label: string
+  /** Après « le » ou « du » : « mercredi 2 décembre 2026 », « jour 3 ». */
+  longLabel: string
+  open: boolean
 }
 
 function trainerOf(module: Module): string {
   return module.trainer ? `${module.trainer.firstName} ${module.trainer.lastName}` : 'Formateur à désigner'
-}
-
-function shortDay(isoDate: string): string {
-  const [year, month, day] = isoDate.split('-').map(Number)
-  return `${SHORT_DAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]} ${day}/${String(month).padStart(2, '0')}`
 }
 
 /** La largeur d'une colonne de jour, mesurée au moment du geste, depuis
@@ -70,7 +66,7 @@ function columnWidth(target: EventTarget | null): number {
   return column?.getBoundingClientRect().width ?? 0
 }
 
-function hoursOf(block: Pick<ScheduleBlock, 'startsAt' | 'endsAt'>): string {
+function hoursOf(block: Pick<GridBlock, 'startsAt' | 'endsAt'>): string {
   return `${formatTime(block.startsAt)} à ${formatTime(block.endsAt)}`
 }
 
@@ -96,8 +92,9 @@ function PaletteItem({ id, moduleId, title, subtitle }: { id: string; moduleId: 
   )
 }
 
-function Cell({ day, start, open, canArrange, onPick }: { day: string; start: number; open: boolean; canArrange: boolean; onPick: () => void }) {
-  const { setNodeRef, isOver } = useDroppable({ id: cellId(day, start), disabled: !open || !canArrange })
+function Cell({ column, start, canArrange, onPick }: { column: GridColumn; start: number; canArrange: boolean; onPick: () => void }) {
+  const { open } = column
+  const { setNodeRef, isOver } = useDroppable({ id: cellId(column.key, start), disabled: !open || !canArrange })
   const line = start % 60 === 0 ? 'border-t border-brand-100' : 'border-t border-dashed border-brand-50'
   return (
     <div ref={setNodeRef} style={{ height: ROW }} className={`${line} ${open ? '' : 'bg-gray-100'} ${isOver ? 'bg-brand-100' : ''}`}>
@@ -105,7 +102,7 @@ function Cell({ day, start, open, canArrange, onPick }: { day: string; start: nu
         <button
           type="button"
           onClick={onPick}
-          aria-label={`${formatDayLong(day)}, ${formatTime(timeOf(start))} : placer un horaire`}
+          aria-label={`${column.longLabel}, ${formatTime(timeOf(start))} : placer un horaire`}
           className="block h-full w-full hover:bg-brand-50 focus:bg-brand-50 focus:outline focus:outline-2 focus:outline-brand-600"
         />
       )}
@@ -114,8 +111,8 @@ function Cell({ day, start, open, canArrange, onPick }: { day: string; start: nu
 }
 
 function Block({
-  block, lane, canArrange, onRemove,
-}: { block: ScheduleBlock; lane: { lane: number; of: number }; canArrange: boolean; onRemove: () => void }) {
+  block, dayLabel, lane, canArrange, onRemove,
+}: { block: GridBlock; dayLabel: string; lane: { lane: number; of: number }; canArrange: boolean; onRemove: () => void }) {
   const {
     setNodeRef: setMoveNode, listeners: moveListeners, attributes: moveAttributes, transform: moveTransform, isDragging: moving,
   } = useDraggable({ id: `block:${block.id}`, data: { kind: 'block', block } satisfies Drag, disabled: !canArrange })
@@ -146,7 +143,7 @@ function Block({
       <div
         {...(canArrange ? moveListeners : {})}
         {...(canArrange ? moveAttributes : {})}
-        aria-label={`${title}${who ? `, ${who}` : ''}, ${formatDayLong(block.day)} de ${hoursOf(block)}${canArrange ? ' : déplacer' : ''}`}
+        aria-label={`${title}${who ? `, ${who}` : ''}, ${dayLabel} de ${hoursOf(block)}${canArrange ? ' : déplacer' : ''}`}
         className={`h-full py-0.5 pl-1.5 ${canArrange ? 'pr-5' : 'pr-1.5'} ${canArrange ? 'cursor-grab touch-none select-none focus:outline focus:outline-2 focus:outline-brand-600' : ''}`}
       >
         {rows === 1 ? (
@@ -165,7 +162,7 @@ function Block({
           <button
             type="button"
             onClick={onRemove}
-            aria-label={`Retirer l'horaire du ${formatDayLong(block.day)} de ${hoursOf(block)}`}
+            aria-label={`Retirer l'horaire du ${dayLabel} de ${hoursOf(block)}`}
             className="absolute right-0.5 top-0.5 rounded px-1 leading-none text-brand-700 hover:bg-brand-50"
           >
             ×
@@ -174,7 +171,7 @@ function Block({
             ref={setStretchNode}
             {...stretchListeners}
             {...stretchAttributes}
-            aria-label={`Allonger ou raccourcir l'horaire du ${formatDayLong(block.day)} de ${hoursOf(block)}`}
+            aria-label={`Allonger ou raccourcir l'horaire du ${dayLabel} de ${hoursOf(block)}`}
             className="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize touch-none bg-brand-600/30 hover:bg-brand-600/60 focus:bg-brand-600 focus:outline-none"
           />
         </>
@@ -183,26 +180,28 @@ function Block({
   )
 }
 
-/** La grille de l'horaire d'une session (US-035) : une semaine à la fois, de
- *  7 h à 17 h en demi-heures ; on y glisse les modules, on déplace et on étire
- *  les horaires, à la souris, au doigt ou au clavier (@dnd-kit). */
-export function ScheduleGrid({
-  session, blocks, modules, canArrange, actions,
-}: { session: TrainingSession; blocks: readonly ScheduleBlock[]; modules: readonly Module[]; canArrange: boolean; actions: GridActions }) {
-  const first = mondayOf(session.startsOn)
-  const last = mondayOf(session.endsOn)
-  const [monday, setMonday] = useState(first)
-  const [weekendAsked, setWeekendAsked] = useState(false)
-  const [picking, setPicking] = useState<{ day: string; start: number } | null>(null)
+/** Une grille d'horaires de 7 h à 17 h en demi-heures (US-035) : on y glisse
+ *  les modules, on déplace et on étire les horaires, à la souris, au doigt ou
+ *  au clavier (@dnd-kit). Les colonnes sont les jours d'une semaine d'une
+ *  session, ou cinq jours numérotés de l'horaire type d'une formation (US-036). */
+export function ScheduleGrid<B extends GridBlock>({
+  label, heading, toolbar, columns, blocks, modules, canArrange, actions,
+}: {
+  label: string
+  heading: string
+  toolbar?: ReactNode
+  columns: readonly GridColumn[]
+  blocks: readonly B[]
+  modules: readonly Module[]
+  canArrange: boolean
+  actions: GridActions<B>
+}) {
+  const [picking, setPicking] = useState<{ column: GridColumn; start: number } | null>(null)
   const [choice, setChoice] = useState('')
 
+  const days = columns.map((c) => c.key)
+  const byDay = new Map<string, B[]>()
   const onGrid = blocks.filter(isOnGrid)
-  const weekendBusy = onGrid.some((b) => isWeekend(b.day) && mondayOf(b.day) === monday)
-  const showWeekend = weekendAsked || weekendBusy
-  const days = weekDays(monday, showWeekend)
-  const open = (day: string) => day >= session.startsOn && day <= session.endsOn
-
-  const byDay = new Map<string, ScheduleBlock[]>()
   for (const block of onGrid) byDay.set(block.day, [...(byDay.get(block.day) ?? []), block])
 
   // Au clavier, une flèche déplace d'une case : un jour, ou une demi-heure.
@@ -221,7 +220,7 @@ export function ScheduleGrid({
   )
 
   function onDragEnd({ active, over, delta, activatorEvent }: DragEndEvent) {
-    const drag = active.data.current as Drag | undefined
+    const drag = active.data.current as Drag<B> | undefined
     if (!drag) return
     if (drag.kind === 'module') {
       const cell = over ? parseCellId(String(over.id)) : null
@@ -284,34 +283,22 @@ export function ScheduleGrid({
         )}
 
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-brand-900">{weekLabel(monday)}</h3>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={secondary} disabled={monday <= first} onClick={() => setMonday(addDays(monday, -7))}>
-              Semaine précédente
-            </button>
-            <button type="button" className={secondary} disabled={monday >= last} onClick={() => setMonday(addDays(monday, 7))}>
-              Semaine suivante
-            </button>
-            {!weekendBusy && (
-              <button type="button" className={secondary} onClick={() => setWeekendAsked(!weekendAsked)}>
-                {showWeekend ? 'Masquer le week-end' : 'Afficher le week-end'}
-              </button>
-            )}
-          </div>
+          <h3 className="text-sm font-semibold text-brand-900">{heading}</h3>
+          {toolbar && <div className="flex flex-wrap gap-2">{toolbar}</div>}
         </div>
 
         <div className="overflow-x-auto rounded-md border border-brand-100">
           <div
             role="group"
             data-schedule
-            aria-label={`Horaire, ${weekLabel(monday).toLowerCase()}`}
+            aria-label={label}
             className="grid min-w-[36rem]"
             style={{ gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(6rem, 1fr))` }}
           >
             <div className="border-b border-brand-100" />
-            {days.map((day) => (
-              <div key={day} className={`border-b border-l border-brand-100 px-1 py-1 text-center text-xs font-semibold ${open(day) ? 'text-brand-900' : 'text-gray-400'}`}>
-                {shortDay(day)}
+            {columns.map((column) => (
+              <div key={column.key} className={`border-b border-l border-brand-100 px-1 py-1 text-center text-xs font-semibold ${column.open ? 'text-brand-900' : 'text-gray-400'}`}>
+                {column.label}
               </div>
             ))}
             <div>
@@ -321,18 +308,19 @@ export function ScheduleGrid({
                 </div>
               ))}
             </div>
-            {days.map((day) => {
-              const dayBlocks = byDay.get(day) ?? []
+            {columns.map((column) => {
+              const dayBlocks = byDay.get(column.key) ?? []
               const placed = lanes(dayBlocks)
               return (
-                <div key={day} data-day-column className="relative border-l border-brand-100">
+                <div key={column.key} data-day-column className="relative border-l border-brand-100">
                   {Array.from({ length: GRID_ROWS }, (_, i) => GRID_START + i * STEP).map((start) => (
-                    <Cell key={start} day={day} start={start} open={open(day)} canArrange={canArrange} onPick={() => { setChoice(''); setPicking({ day, start }) }} />
+                    <Cell key={start} column={column} start={start} canArrange={canArrange} onPick={() => { setChoice(''); setPicking({ column, start }) }} />
                   ))}
                   {dayBlocks.map((block) => (
                     <Block
                       key={block.id}
                       block={block}
+                      dayLabel={column.longLabel}
                       lane={placed.get(block.id) ?? { lane: 0, of: 1 }}
                       canArrange={canArrange}
                       onRemove={() => actions.remove(block)}
@@ -347,10 +335,10 @@ export function ScheduleGrid({
 
       <ConfirmDialog
         open={picking !== null}
-        title={picking ? `Placer un horaire le ${formatDayLong(picking.day)} à ${formatTime(timeOf(picking.start))}` : ''}
+        title={picking ? `Placer un horaire le ${picking.column.longLabel} à ${formatTime(timeOf(picking.start))}` : ''}
         confirmLabel="Placer"
         onConfirm={() => {
-          if (picking) actions.add(placeNew(picking.day, picking.start), choice || null)
+          if (picking) actions.add(placeNew(picking.column.key, picking.start), choice || null)
           setPicking(null)
         }}
         onCancel={() => setPicking(null)}

@@ -18,7 +18,7 @@ import {
 import { canArrangeHours, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
 import { ConfirmDialog } from '../../../shared/ui'
-import { ScheduleGrid } from './ScheduleGrid'
+import { SessionGrid } from './SessionGrid'
 
 function errorText(error: unknown): string | null {
   if (!error) return null
@@ -134,7 +134,7 @@ export function HoursSection({ session, viewer }: { session: TrainingSession; vi
       {blocks.data && (
         <>
           {blocks.data.length === 0 && <p className="mb-3 text-brand-900">Aucun horaire pour l’instant.</p>}
-          <ScheduleGrid
+          <SessionGrid
             session={session}
             blocks={blocks.data}
             modules={modules.data ?? []}

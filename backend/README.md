@@ -1,6 +1,6 @@
 ---
 created: 2026-11-12T00:00:00Z
-updated: 2026-12-11T00:41:06Z
+updated: 2026-12-11T16:09:02Z
 ---
 
 # backend — API de l'application CUFDC
@@ -78,8 +78,8 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/me/schedule-blocks` | Les horaires des 30 prochains jours de la personne connectée, formateur actuel du module, sessions échouées exclues (formateur) |
 | `GET /api/v1/me/modules` | « Mes modules » : les modules dont la personne connectée est le formateur actuel, par formation, avec leurs documents en vigueur et, pour chacun, `is_mine` : il l'a déposé et peut le remplacer (formateur) |
 | `GET /api/v1/training-requests?state=…`, `GET /api/v1/training-requests/{id}` | Les demandes de formation, de la plus récente à la plus ancienne, avec leur session et ses dates ; filtre `planned`, `finished`, `failed`, l'état de leur session (tous sauf le formateur) |
-| `POST /api/v1/training-requests` | Enregistre une demande avec les dates de la formation, et crée sa session (secrétaire, coordonnateur, chef de service, administrateur ; US-039) |
-| `PUT /api/v1/training-requests/{id}` | Ajuste une demande, sauf sa formation ; de nouvelles dates déplacent sa session et ses créneaux (secrétaire, coordonnateur, administrateur ; formation terminée : administrateur) |
+| `POST /api/v1/training-requests` | Enregistre une demande avec les dates de la formation, et crée sa session, où l'horaire type de la formation est recopié ; la réponse porte `schedule_copy` : horaires recopiés, jours non recopiés, chevauchements (secrétaire, coordonnateur, chef de service, administrateur ; US-039, US-036) |
+| `PUT /api/v1/training-requests/{id}` | Ajuste une demande, sauf sa formation ; de nouvelles dates déplacent sa session et ses horaires (secrétaire, coordonnateur, administrateur ; formation terminée : administrateur) |
 | `GET /api/v1/training-sessions`, `GET /api/v1/training-sessions/{id}` | Les sessions, à venir d'abord ; statut `planned`, `finished` (déduit) ou `failed`. Filtres du calendrier (US-017) et de la recherche (US-028) : `from` et `to` (les sessions qui touchent la période, même à cheval ; une borne seule laisse l'autre côté ouvert), `training_id`, `domain_id`, `status` (répétable). Chaque session porte `enrolled`, ses inscrits non retirés (tous sauf le formateur) |
 | `GET /api/v1/trainings/{id}/sessions`, `GET /api/v1/training-requests/{id}/sessions` | Les sessions d'une formation, d'une demande |
 | `POST /api/v1/training-sessions/{id}/fail` | Déclare une session échouée, avec un motif, jusqu'à la veille de son premier jour (coordonnateur, administrateur). Une session naît de sa demande ; ses dates suivent la demande (US-039) |
@@ -87,6 +87,9 @@ Copiez `.env.example` en `.env`.
 | `GET /api/v1/training-sessions/{id}/schedule-blocks` | Les horaires d'une session, avec module et formateur actuel (tous sauf le formateur) |
 | `POST /api/v1/training-sessions/{id}/schedule-blocks` | Ajoute un horaire, à l'heure ou à la demi-heure entre 7 h et 17 h ; renvoie l'horaire et les **avertissements** de chevauchement (coordonnateur, chef de service, administrateur ; ni session échouée ni supprimée) |
 | `PUT /api/v1/schedule-blocks/{id}`, `DELETE /api/v1/schedule-blocks/{id}` | Déplace ou étire, retire un horaire (coordonnateur, chef de service, administrateur ; US-035) |
+| `GET /api/v1/trainings/{id}/schedule-template` | L'horaire type d'une formation, par jour numéroté (tous sauf le formateur ; US-036) |
+| `POST /api/v1/trainings/{id}/schedule-template` | Ajoute un horaire type : jour de 1 à 30, à l'heure ou à la demi-heure entre 7 h et 17 h, module de la formation (secrétaire, coordonnateur, chef de service, administrateur ; formation non supprimée) |
+| `PUT /api/v1/schedule-template-blocks/{id}`, `DELETE /api/v1/schedule-template-blocks/{id}` | Déplace ou étire, retire un horaire type (mêmes rôles) |
 | `GET /api/v1/training-sessions/export?format=xlsx\|pdf` | Exporte la liste des sessions, avec les filtres de `GET /api/v1/training-sessions` (US-029 ; tous sauf le formateur) |
 | `GET /api/v1/training-sessions/{id}/enrollments/export?format=xlsx\|pdf` | Exporte les inscrits actifs d'une session ; NIF, CIN et téléphone seulement pour le coordonnateur et l'administrateur ; pas une session supprimée (tous sauf le formateur) |
 | `GET /api/v1/participants/{id}/export?format=xlsx\|pdf` | Exporte l'historique de formation d'un participant, mêmes règles (tous sauf le formateur) |
