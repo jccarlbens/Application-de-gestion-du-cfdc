@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AccountPage } from '../pages/account'
+import { CalendarPage } from '../pages/calendar'
 import { NewAccountPage } from '../pages/account-new'
 import { AccountsPage } from '../pages/accounts'
 import { DomainsPage } from '../pages/domains'
@@ -20,7 +21,7 @@ import { TrainingsPage } from '../pages/trainings'
 import { MENU } from '../widgets/app-shell'
 
 // Les menus dont l'écran existe déjà ; les autres mènent à « Bientôt disponible ».
-const BUILT = new Set(['comptes', 'formations', 'mes-modules', 'demandes', 'sessions', 'participants', 'mes-sessions', 'mes-corrections', 'corrections', 'vue-ensemble'])
+const BUILT = new Set(['comptes', 'formations', 'mes-modules', 'demandes', 'calendrier', 'participants', 'mes-sessions', 'mes-corrections', 'corrections', 'vue-ensemble'])
 
 export const router = createBrowserRouter([
   // Pages réservées aux personnes connectées : sans session, retour à /connexion.
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
   { path: '/demandes/:id', element: <RequestPage /> },
   { path: '/sessions', element: <SessionsPage /> },
   { path: '/sessions/:id', element: <SessionPage /> },
+  { path: '/calendrier', element: <CalendarPage /> },
   { path: '/participants', element: <ParticipantsPage /> },
   { path: '/mes-demandes-de-correction', element: <MyCorrectionsPage /> },
   { path: '/corrections', element: <CorrectionsPage /> },

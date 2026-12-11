@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { CorrectionButton, RecordDeletion, type CorrectionOption } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import { activeEnrollments, fetchEnrollments, fullName } from '../../../entities/participant'
@@ -19,7 +19,7 @@ import {
 } from '../../../entities/training-session'
 import { canPlanSession, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, BackLink, ButtonLink } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 import { HoursSection } from './HoursSection'
 import { ParticipantsSection } from './ParticipantsSection'
@@ -128,13 +128,12 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const admin = isAdmin(viewer.roles)
   const planner = canPlanSession(viewer.roles)
   const state = location.state as { back?: string } | null
-  // Venue de la liste de recherche (US-028) : le lien y ramène, filtres compris.
-  const back = state?.back?.startsWith('/sessions?') ? state.back : '/sessions'
+  // Venue de la liste (US-028) ou du calendrier (US-037) : le retour y ramène,
+  // filtres ou mois compris.
+  const back = state?.back && /^\/(sessions|calendrier)(\?|$)/.test(state.back) ? state.back : '/sessions'
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link to={back} className="text-brand-700 underline">Sessions</Link>
-      </p>
+      <BackLink to={back}>{back.startsWith('/calendrier') ? 'Calendrier' : 'Sessions'}</BackLink>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-lg font-semibold text-brand-900">
           {s.trainingTitle}
@@ -145,11 +144,11 @@ function SessionDetails({ id, viewer }: { id: string; viewer: Viewer }) {
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <Field label="Dates">{formatPeriod(s.startsOn, s.endsOn)}</Field>
         <Field label="Formation">
-          <Link to={`/formations/${s.trainingId}`} className="text-brand-700 underline">{s.trainingTitle}</Link>
+          <ButtonLink to={`/formations/${s.trainingId}`} size="sm" className="mt-0.5">{s.trainingTitle}</ButtonLink>
         </Field>
         <Field label="En réponse à">
           {s.requestId ? (
-            <Link to={`/demandes/${s.requestId}`} className="text-brand-700 underline">la demande de {s.requestService}</Link>
+            <ButtonLink to={`/demandes/${s.requestId}`} size="sm" className="mt-0.5">La demande de {s.requestService}</ButtonLink>
           ) : (
             'aucune demande'
           )}

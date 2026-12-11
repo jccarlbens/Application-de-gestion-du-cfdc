@@ -50,9 +50,9 @@ describe("La vue d'ensemble (US-027)", () => {
     expect(screen.queryByRole('region', { name: 'Demandes à planifier' })).not.toBeInTheDocument()
     expect(within(figures).queryByText('Demandes à planifier')).not.toBeInTheDocument()
     const upcoming = screen.getByRole('region', { name: /Sessions en cours et à venir/ })
-    expect(within(upcoming).getByRole('link', { name: 'Accueil des passagers — Groupe B' })).toHaveAttribute('href', '/sessions/s-1')
+    expect(within(upcoming).getByRole('link', { name: /^Accueil des passagers — Groupe B/ })).toHaveAttribute('href', '/sessions/s-1')
     expect(upcoming).toHaveTextContent('Du 01/12/2026 au 05/12/2026 (en cours) — Accueil — 1 inscrit')
-    expect(screen.getByRole('link', { name: 'Voir le calendrier des sessions' })).toHaveAttribute('href', '/sessions')
+    expect(screen.getByRole('link', { name: 'Voir le calendrier des sessions' })).toHaveAttribute('href', '/calendrier')
   })
 
   it('exporte le bilan de la période affichée (US-030)', async () => {

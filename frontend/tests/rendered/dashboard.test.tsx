@@ -40,7 +40,7 @@ describe('Tableau de bord de l’accueil (US-032)', () => {
     expect(links(upcoming)).toEqual([
       ['Sûreté aéroportuaire — Groupe A', '/sessions/s-1'],
       ['Sûreté aéroportuaire', '/sessions/s-2'],
-      ['Voir le calendrier', '/sessions'],
+      ['Voir le calendrier', '/calendrier'],
     ])
     expect(within(upcoming).getByText('Du 08/12/2026 au 10/12/2026')).toBeInTheDocument()
     expect(within(upcoming).getByText('en cours')).toBeInTheDocument()
@@ -49,7 +49,7 @@ describe('Tableau de bord de l’accueil (US-032)', () => {
 
     expect(links(screen.getByRole('region', { name: 'Activité récente (7 derniers jours)' }))).toEqual([
       ['3 demandes de formation reçues', '/demandes'],
-      ['1 session planifiée', '/sessions?vue=liste'],
+      ['1 session planifiée', '/sessions'],
       ['14 participants inscrits', '/participants'],
     ])
     expect(links(screen.getByRole('region', { name: "Ce qui m'attend" }))).toEqual([

@@ -1,9 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import { DELETED_KEY, RestoreRecordButton, fetchDeletedRecords, subjectPath } from '../../../entities/correction'
 import { isAdmin } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, BackLink, ButtonLink } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 function DeletedRecords() {
@@ -20,7 +19,7 @@ function DeletedRecords() {
         const path = subjectPath(r.subjectType, r.subjectId)
         return (
           <li key={`${r.targetType}-${r.targetId}`} className="rounded-md border border-brand-100 p-3">
-            <p className="font-medium text-brand-900">{path ? <Link to={path} className="underline">{r.label}</Link> : r.label}</p>
+            <p className="font-medium text-brand-900">{path ? <ButtonLink to={path} variant="ghost" size="sm" className="-ml-2.5 text-base text-brand-900">{r.label}</ButtonLink> : r.label}</p>
             <p className="text-sm text-brand-700">
               Supprimée par {r.deletedByName}, le {new Intl.DateTimeFormat('fr-FR').format(new Date(r.deletedAt))} : {r.deletionReason}
             </p>
@@ -46,7 +45,7 @@ export function DeletedRecordsPage() {
       {(viewer) =>
         isAdmin(viewer.roles) ? (
           <div className="max-w-3xl">
-            <p className="mb-2 text-sm"><Link to="/corrections" className="text-brand-700 underline">Demandes de correction</Link></p>
+            <BackLink to="/corrections">Demandes de correction</BackLink>
             <h1 className="mb-6 text-lg font-semibold text-brand-900">Fiches supprimées</h1>
             <DeletedRecords />
           </div>

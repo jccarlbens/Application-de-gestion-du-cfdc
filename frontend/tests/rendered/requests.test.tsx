@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RequestPage } from '../../src/pages/request'
 import { NewRequestPage } from '../../src/pages/request-new'
@@ -39,6 +39,32 @@ describe('RequestsPage', () => {
     ])
     expect(screen.queryByRole('link', { name: 'Nouvelle demande' })).not.toBeInTheDocument()
     expect(calls(fetchMock).some(([url]) => url.endsWith('/training-requests?state=planned'))).toBe(true)
+  })
+
+  it("garde l'état choisi dans l'adresse et propose « Nouvelle demande » à la secrétaire (US-037)", async () => {
+    const fetchMock = renderApp(<RequestsPage />, {
+      at: '/demandes?etat=toutes', path: '/demandes',
+      responses: { '/auth/me': () => json(me(['secretary'])), '/training-requests': () => json([request({ state: 'failed' })]) },
+    })
+    expect(await screen.findByRole('link', { name: '20/11/2026' })).toHaveAttribute('href', '/demandes/r-1')
+    expect(screen.getByLabelText('État')).toHaveValue('')
+    expect(screen.getByRole('heading', { name: 'Demandes et planification' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Nouvelle demande' })).toHaveAttribute('href', '/demandes/nouvelle')
+    const tabs = within(screen.getByRole('navigation', { name: 'Onglets' }))
+    expect(tabs.getByRole('link', { name: 'Demandes' })).toHaveAttribute('aria-current', 'page')
+    expect(calls(fetchMock).some(([url]) => url.endsWith('/training-requests'))).toBe(true)
+    await userEvent.selectOptions(screen.getByLabelText('État'), 'Échouée')
+    await waitFor(() => expect(calls(fetchMock).some(([url]) => url.endsWith('/training-requests?state=failed'))).toBe(true))
+  })
+
+  it('ouvre la demande quand on clique sa ligne (US-037)', async () => {
+    renderApp(<RequestsPage />, {
+      at: '/demandes', path: '/demandes',
+      responses: { '/auth/me': () => json(me(['direction'])), '/training-requests?state=planned': () => json([request()]) },
+    })
+    const link = await screen.findByRole('link', { name: '20/11/2026' })
+    await userEvent.click(link.closest('tr')!.querySelector('td:last-child')!)
+    expect(await screen.findByText('Autre page')).toBeInTheDocument()
   })
 
   it('refuse le formateur', async () => {
@@ -117,7 +143,7 @@ describe('RequestPage', () => {
     expect(screen.getByRole('link', { name: 'Voir la session' })).toHaveAttribute('href', '/sessions/s-1')
     expect(screen.getByText('La session est plus courte que l’horaire type : jours 4 et 5 non recopiés.')).toBeInTheDocument()
     expect(screen.getByText(/Balisage — mercredi 2 décembre 2026, 8 h 00 – 12 h 00/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'voir' })).toHaveAttribute('href', '/sessions/s-9')
+    expect(screen.getByRole('link', { name: 'Voir' })).toHaveAttribute('href', '/sessions/s-9')
   })
 
   it('ne laisse pas le chef de service modifier', async () => {

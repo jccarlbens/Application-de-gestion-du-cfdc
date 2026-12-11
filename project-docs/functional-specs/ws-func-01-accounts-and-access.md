@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-09T20:43:00Z
+updated: 2026-12-11T16:44:08Z
 ---
 
 # WS-01 — Comptes et accès : comportement
@@ -82,6 +82,8 @@ Réservé à l'administrateur et au coordonnateur.
   - des raccourcis vers les menus de la personne.
 - **Menus.** Une personne ne voit que les menus de ses rôles ; avec plusieurs rôles, elle voit l'union de leurs menus.
   - Sur ordinateur, les menus forment une barre à gauche ; sur téléphone, ils s'ouvrent avec un bouton « Menu ».
+  - « Demandes et planification » réunit deux onglets, « Demandes » et « Sessions » (US-037) ; le menu reste en évidence sur l'un comme sur l'autre, et sur la fiche d'une demande ou d'une session.
+- **Pas de lien souligné** (US-037) : on clique des boutons, ou des éléments qui s'éclairent au survol. Dans un tableau, toute la ligne s'ouvre au clic ; sur téléphone, toute la carte. Le retour vers une liste est un bouton « ← … » en haut de la fiche.
   - Un menu dont l'écran n'existe pas encore mène à « Bientôt disponible ».
   - Une page qu'on n'a pas le droit de voir affiche « Vous n'avez pas accès à cette page. ».
 
@@ -90,8 +92,8 @@ Réservé à l'administrateur et au coordonnateur.
 | Formations | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Mes modules | — | — | — | ✅ | — | — |
 | Mes sessions | — | — | — | ✅ | — | — |
-| Demandes de formation | ✅ | ✅ | ✅ | — | ✅ | ✅ |
-| Sessions et calendrier | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| Demandes et planification | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| Calendrier | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Participants | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Mes demandes de correction | ✅ | ✅ | ✅ | ✅ | — | — |
 | Demandes de correction | — | ✅ | — | — | ✅ | — |

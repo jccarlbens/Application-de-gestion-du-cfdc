@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T00:00:00Z
-updated: 2026-12-09T20:23:39Z
+updated: 2026-12-11T16:44:08Z
 ---
 
 # WS-06 — Consultation : comportement
@@ -47,7 +47,7 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 
 ## Rechercher des sessions (US-028)
 
-**Où :** « Sessions et calendrier », vue « Liste », à côté du calendrier. **Qui :** les rôles qui voient le calendrier, tous sauf le formateur.
+**Où :** l'onglet « Sessions » de « Demandes et planification » (`/sessions` ; avant US-037, la vue « Liste » de « Sessions et calendrier »). **Qui :** les rôles qui voient le calendrier, tous sauf le formateur.
 
 - **Filtres :** formation (par ordre alphabétique), « du … au … », domaine, statut.
   - **La période vide montre toutes les dates.** Une seule borne laisse l'autre côté ouvert : « du 01/07/2026 » seul donne tout ce qui se tient depuis.
@@ -56,7 +56,7 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
   - Un début après la fin est refusé à l'écran, sans interroger le serveur : « Le début de la période doit précéder sa fin. »
 - **Chaque ligne** donne la formation, le libellé, les dates, le statut et le **nombre d'inscrits** (non retirés, participant non supprimé), et mène à la session. Le nombre de sessions trouvées s'affiche au-dessus.
 - **L'ordre** des listes de sessions : à venir d'abord, les plus proches en tête, puis les passées, les plus récentes en tête.
-- **La vue et les filtres sont dans l'adresse** (`/sessions?vue=liste&formation=…&du=…&au=…&domaine=…&statut=…`) : un lien se partage, un rechargement les garde, et le lien « Sessions » de la fiche d'une session ouverte depuis la liste y ramène, filtres compris. « Effacer les filtres » revient à la liste complète.
+- **Les filtres sont dans l'adresse** (`/sessions?formation=…&du=…&au=…&domaine=…&statut=…`) : un lien se partage, un rechargement les garde, et le bouton « ← Sessions » de la fiche d'une session ouverte depuis la liste y ramène, filtres compris. Une ancienne adresse en `?vue=liste&…` garde ses filtres. « Effacer les filtres » revient à la liste complète. Toute la ligne ouvre la session.
 - **Sur téléphone**, des cartes remplacent le tableau.
 - Les sessions supprimées n'y figurent pas.
 
@@ -66,7 +66,7 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 
 | Liste | Où | Colonnes | En tête | Page PDF |
 |---|---|---|---|---|
-| **La liste des sessions** | vue « Liste » de « Sessions et calendrier » | Formation, Libellé, Domaine, Début, Fin, Statut, Inscrits | les filtres appliqués (formation, période, domaine, statut) et le nombre de sessions | A4 paysage |
+| **La liste des sessions** | onglet « Sessions » de « Demandes et planification » | Formation, Libellé, Domaine, Début, Fin, Statut, Inscrits | les filtres appliqués (formation, période, domaine, statut) et le nombre de sessions | A4 paysage |
 | **Les participants d'une session** | section « Participants » de la session | Nom, Prénom, Interne / Externe, Organisation, Fonction, puis **NIF, CIN, Téléphone pour le coordonnateur et l'administrateur** | la formation, le libellé, les dates, le statut, le nombre d'inscrits | A4 paysage |
 | **L'historique de formation d'un participant** | section « Sessions » de sa fiche | Formation, Libellé, Début, Fin, Statut | son nom, interne / externe, organisation, fonction (et ses numéros pour le coordonnateur et l'administrateur), le nombre de sessions | A4 portrait |
 
@@ -120,7 +120,7 @@ Consulter la vue d'ensemble est une lecture : rien n'est écrit au journal (ADR 
 Une personne à plusieurs rôles reçoit l'union de ce que ses rôles permettent.
 
 - **Sessions à venir :** les sessions **en cours aujourd'hui** et celles qui **commencent d'ici 7 jours**, les plus proches d'abord, **5 au plus** (« et N autres » s'il y en a davantage), puis « Voir le calendrier ». Échouées et supprimées exclues ; « aujourd'hui » est celui de l'AAN. Le formateur ne voit que celles où il a un horaire ; chaque session et le lien du bas mènent à « Mes sessions ».
-- **Activité récente (7 derniers jours) :** les demandes de formation reçues, les sessions planifiées et les participants inscrits, **comptés par date d'enregistrement** dans l'application (et non par date de réception de la demande). Chaque nombre mène à sa liste, non filtrée : « Demandes de formation », la liste des sessions, « Participants ». Les fiches supprimées et les inscriptions retirées ne comptent pas ; une session échouée depuis compte, puisqu'elle a été planifiée.
+- **Activité récente (7 derniers jours) :** les demandes de formation reçues, les sessions planifiées et les participants inscrits, **comptés par date d'enregistrement** dans l'application (et non par date de réception de la demande). Chaque nombre mène à sa liste, non filtrée : les demandes, la liste des sessions, « Participants ». Les fiches supprimées et les inscriptions retirées ne comptent pas ; une session échouée depuis compte, puisqu'elle a été planifiée.
 - **Ce qui m'attend :** les demandes de correction **en attente** de l'administrateur (vers « Demandes de correction » ; c'est l'ancien compteur de l'accueil, qui n'apparaît plus qu'ici) ; **mes demandes de correction** en attente, et celles **répondues** (corrigées ou refusées) depuis 7 jours (vers « Mes demandes de correction »). Un nombre à zéro s'affiche quand même.
 - **Chiffres du mois :** sessions tenues, personnes formées, demandes reçues du mois en cours, **calculés par la vue d'ensemble** et donc identiques à elle ; lien « Voir la vue d'ensemble ».
 - **Rien de personnel :** le tableau de bord ne montre ni NIF, ni CIN, ni téléphone. Il n'est pas journalisé : il ne fait que lire.

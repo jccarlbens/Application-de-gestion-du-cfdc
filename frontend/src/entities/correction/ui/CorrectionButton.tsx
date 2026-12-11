@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../../shared/api'
 import { MY_CORRECTIONS_KEY, createCorrection, fetchMyCorrections } from '../api/corrections'
 import { TEXT_MAX, type CorrectionKind, type CorrectionOption } from '../model/correction'
+import { buttonClass } from '../../../shared/ui'
 
 const inputClass = 'mt-1 w-full rounded-md border border-brand-100 px-3 py-2'
 const labelClass = 'block text-sm font-medium text-brand-900'
@@ -53,7 +54,7 @@ export function CorrectionButton({
       {!open ? (
         <button
           type="button"
-          className={compact ? 'text-sm font-medium text-brand-700 underline' : 'rounded-md border border-brand-100 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50'}
+          className={compact ? buttonClass('ghost', 'sm') : buttonClass('secondary')}
           onClick={() => { setOpen(true); setSent(false) }}
         >
           Demander une correction

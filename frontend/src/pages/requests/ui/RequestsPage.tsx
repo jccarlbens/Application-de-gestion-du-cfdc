@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   RequestStateBadge,
   STATE_LABELS,
@@ -8,28 +7,29 @@ import {
   formatDate,
   type RequestState,
 } from '../../../entities/training-request'
-import { canRecordTraining, canSeeCatalogue, type Viewer } from '../../../entities/viewer'
+import { canSeeCatalogue, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, ClickableRow, RowLink, cardLinkClass } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
+import { PlanningTabs } from '../../../widgets/planning-tabs'
+
+/** L'état filtré vit dans l'adresse (`?etat=…`, US-037) : « Planifiée » par
+ *  défaut, `etat=toutes` pour toutes. */
+function stateFrom(params: URLSearchParams): RequestState | '' {
+  const value = params.get('etat')
+  if (value === 'toutes') return ''
+  return value && value in STATE_LABELS ? (value as RequestState) : 'planned'
+}
 
 function RequestList({ viewer }: { viewer: Viewer }) {
-  const [state, setState] = useState<RequestState | ''>('planned')
+  const [params, setParams] = useSearchParams()
+  const state = stateFrom(params)
+  const setState = (next: RequestState | '') => setParams(next === 'planned' ? {} : { etat: next || 'toutes' }, { replace: true })
   const requests = useQuery({ queryKey: ['training-requests', state], queryFn: () => fetchTrainingRequests(state) })
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold text-brand-900">Demandes de formation</h1>
-        {canRecordTraining(viewer.roles) && (
-          <Link
-            to="/demandes/nouvelle"
-            className="rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
-          >
-            Nouvelle demande
-          </Link>
-        )}
-      </div>
+      <PlanningTabs viewer={viewer} />
       <label className="mb-6 block max-w-xs text-sm font-medium text-brand-900">
         État
         <select
@@ -66,11 +66,9 @@ function RequestList({ viewer }: { viewer: Viewer }) {
             </thead>
             <tbody>
               {requests.data.map((r) => (
-                <tr key={r.id} className="border-b border-brand-50 hover:bg-brand-50">
+                <ClickableRow key={r.id} to={`/demandes/${r.id}`}>
                   <td className="py-2 pr-4">
-                    <Link to={`/demandes/${r.id}`} className="font-medium text-brand-700 underline">
-                      {formatDate(r.receivedOn)}
-                    </Link>
+                    <RowLink to={`/demandes/${r.id}`}>{formatDate(r.receivedOn)}</RowLink>
                   </td>
                   <td className="py-2 pr-4">
                     {r.requestingService}
@@ -81,14 +79,14 @@ function RequestList({ viewer }: { viewer: Viewer }) {
                   <td className="py-2">
                     {r.state && <RequestStateBadge state={r.state} />}
                   </td>
-                </tr>
+                </ClickableRow>
               ))}
             </tbody>
           </table>
           <ul className="space-y-3 md:hidden" aria-label="Demandes">
             {requests.data.map((r) => (
               <li key={r.id}>
-                <Link to={`/demandes/${r.id}`} className="block rounded-md border border-brand-100 p-4 hover:border-brand-600">
+                <Link to={`/demandes/${r.id}`} className={cardLinkClass}>
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-brand-900">{r.requestingService}</span>
                     {r.state && <RequestStateBadge state={r.state} />}

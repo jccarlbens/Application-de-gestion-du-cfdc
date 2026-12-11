@@ -6,6 +6,7 @@ import { ApiError } from '../../../shared/api'
 import { WELCOME_MESSAGE_KEY, fetchWelcomeMessage, saveWelcomeMessage } from '../api/welcomeMessage'
 import { WELCOME_MESSAGE_MAX, type WelcomeMessage } from '../model/welcomeMessage'
 import { MegaphoneIcon } from './icons'
+import { buttonClass } from '../../../shared/ui'
 
 const primary = 'rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60'
 const secondary = 'rounded-md border border-brand-100 px-4 py-2 text-sm font-medium text-brand-900 hover:bg-brand-50'
@@ -99,7 +100,7 @@ export function WelcomeMessageBox({ roles }: { roles: readonly Role[] }) {
         )}
         {seesHistory && message && (
           <details className="mt-3">
-            <summary className="cursor-pointer text-sm text-brand-700 underline">Historique du message</summary>
+            <summary className={buttonClass('ghost', 'sm', 'cursor-pointer list-none')}>Historique du message</summary>
             <HistoryPanel subjectType="welcome_messages" subjectId={message.id} emptyText="Aucune entrée au journal." headingLevel={3} />
           </details>
         )}

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { CorrectionButton, RecordDeletion } from '../../../entities/correction'
 import { HistoryPanel } from '../../../entities/history'
 import { fetchTrainings, trainingOptions } from '../../../entities/training'
@@ -17,7 +17,7 @@ import {
 import { formatDayLong, formatPeriod, formatTime } from '../../../entities/training-session'
 import { canAdjustRequest, canRequestCorrection, canSeeCatalogue, isAdmin, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, BackLink, ButtonLink } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 const primary = 'rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60'
@@ -40,15 +40,12 @@ function CopyNotice({ copy, sessionId }: { copy: ScheduleCopy; sessionId: string
   return (
     <div role="status" className="mb-4 space-y-2 text-sm">
       {copy.copied > 0 && (
-        <p className="rounded-md bg-brand-50 px-3 py-2 text-brand-900">
-          L’horaire type de la formation est recopié dans sa session : {copy.copied} horaire{copy.copied > 1 ? 's' : ''}.
+        <p className="flex flex-wrap items-center rounded-md bg-brand-50 px-3 py-2 text-brand-900">
+          <span>L’horaire type de la formation est recopié dans sa session : {copy.copied} horaire{copy.copied > 1 ? 's' : ''}.</span>
           {sessionId && (
-            <>
-              {' '}
-              <Link to={`/sessions/${sessionId}`} className="underline">
-                Voir la session
-              </Link>
-            </>
+            <ButtonLink to={`/sessions/${sessionId}`} size="sm" className="ml-3">
+              Voir la session
+            </ButtonLink>
           )}
         </p>
       )}
@@ -65,9 +62,9 @@ function CopyNotice({ copy, sessionId }: { copy: ScheduleCopy; sessionId: string
               <li key={i}>
                 {w.trainingTitle}
                 {w.sessionLabel ? ` (${w.sessionLabel})` : ''} — {formatDayLong(w.day)}, {formatTime(w.startsAt)} – {formatTime(w.endsAt)}{' '}
-                <Link to={`/sessions/${w.sessionId}`} className="underline">
-                  voir
-                </Link>
+                <ButtonLink to={`/sessions/${w.sessionId}`} variant="ghost" size="sm" className="!py-0">
+                  Voir
+                </ButtonLink>
               </li>
             ))}
           </ul>
@@ -177,11 +174,7 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
   const created = state?.created
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link to="/demandes" className="text-brand-700 underline">
-          Demandes de formation
-        </Link>
-      </p>
+      <BackLink to="/demandes">Demandes et planification</BackLink>
       {created && mode === 'view' && (
         <p role="status" className="mb-4 rounded-md bg-brand-50 px-3 py-2 font-medium text-brand-900">
           Demande enregistrée.
@@ -197,9 +190,9 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
         <Field label="Reçue le">{formatDate(r.receivedOn)}</Field>
         <Field label="Formation demandée">
           {canSeeCatalogue(viewer.roles) ? (
-            <Link to={`/formations/${r.trainingId}`} className="text-brand-700 underline">
+            <ButtonLink to={`/formations/${r.trainingId}`} size="sm" className="mt-0.5">
               {r.trainingTitle}
-            </Link>
+            </ButtonLink>
           ) : (
             r.trainingTitle
           )}
@@ -207,9 +200,9 @@ function RequestDetails({ id, viewer }: { id: string; viewer: Viewer }) {
         <Field label="Nombre de participants prévu">{r.expectedParticipants}</Field>
         <Field label="Dates de la formation">
           {r.sessionId && r.startsOn && r.endsOn ? (
-            <Link to={`/sessions/${r.sessionId}`} className="text-brand-700 underline">
+            <ButtonLink to={`/sessions/${r.sessionId}`} size="sm" className="mt-0.5">
               {formatPeriod(r.startsOn, r.endsOn)}
-            </Link>
+            </ButtonLink>
           ) : (
             '—'
           )}

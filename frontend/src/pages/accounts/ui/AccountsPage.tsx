@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { StatusBadge, accountStatus, byLastName, fetchAccounts } from '../../../entities/account'
 import { canManageAccounts, rolesLabel } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, ClickableRow, RowLink } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 function AccountList() {
@@ -34,11 +34,9 @@ function AccountList() {
         </thead>
         <tbody>
           {sorted.map((account) => (
-            <tr key={account.id} className="border-b border-brand-50 hover:bg-brand-50">
+            <ClickableRow key={account.id} to={`/comptes/${account.badge}`}>
               <td className="py-2 pr-4">
-                <Link to={`/comptes/${account.badge}`} className="font-medium text-brand-700 underline">
-                  {account.badge}
-                </Link>
+                <RowLink to={`/comptes/${account.badge}`}>{account.badge}</RowLink>
               </td>
               <td className="py-2 pr-4">{account.lastName}</td>
               <td className="py-2 pr-4">{account.firstName}</td>
@@ -46,7 +44,7 @@ function AccountList() {
               <td className="py-2">
                 <StatusBadge status={accountStatus(account)} />
               </td>
-            </tr>
+            </ClickableRow>
           ))}
         </tbody>
       </table>

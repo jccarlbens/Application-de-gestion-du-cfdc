@@ -1,6 +1,6 @@
 ---
 created: 2026-11-30T00:00:00Z
-updated: 2026-12-11T16:09:02Z
+updated: 2026-12-11T16:44:08Z
 ---
 
 # WS-03 — Demandes et planification : implémentation
@@ -102,8 +102,9 @@ updated: 2026-12-11T16:09:02Z
     - horaires (`model/scheduleBlock.ts`) : `formatTime`, `formatDayLong`, `blocksByDay` ; la grille (US-035) : `GRID_START`, `GRID_END`, `STEP`, `isOnGrid`, `mondayOf`, `weekDays`, `weekLabel`, `cellId`/`parseCellId`, `placeNew`, `moveBy`, `stretchBy`, `lanes` (horaires côte à côte) ;
     - calendrier (`model/calendar.ts`) : `monthGrid` (semaines du lundi au dimanche), `shiftMonth`, `parseMonth`, `sessionsOn`, `statusesFor`, `MAX_PER_DAY` ;
   - `entities/viewer` : `canAdjustRequest`, `canPlanSession` (déclarer l'échec), `canArrangeHours`.
-- **Pages :** `requests`, `request-new`, `request` (les dates mènent à sa session), `sessions` (le calendrier), `session` (avec `HoursSection`, qui porte la grille de la semaine `SessionGrid`, US-035) ; `session-new` est retirée (US-039) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` (devenu `trainer-space` à US-020) montre les prochains horaires.
-- **Le calendrier** demande les sessions de **toute la grille**, jours des mois voisins compris, et garde le mois dans l'adresse (`?mois=AAAA-MM`). Sur téléphone, la grille est masquée par CSS (`md:`) au profit de la liste du mois.
+- **Pages :** `requests` (onglet « Demandes », l'état dans `?etat=`), `request-new`, `request` (les dates mènent à sa session), `calendar` (`CalendarPage`, `/calendrier`, déplacé de `sessions` à US-037), `sessions` (onglet « Sessions », la liste de US-028), `session` (avec `HoursSection`, qui porte la grille de la semaine `SessionGrid`, US-035) ; `session-new` est retirée (US-039) ; la fiche d'une formation (`training`) liste ses sessions ; `my-modules` (devenu `trainer-space` à US-020) montre les prochains horaires.
+- **`widgets/planning-tabs`** (US-037) : `PlanningTabs`, le titre « Demandes et planification », « Nouvelle demande » (`canRecordTraining`) et les deux onglets (`NavLink` `end`), en tête des pages `requests` et `sessions`.
+- **Le calendrier** demande les sessions de **toute la grille**, jours des mois voisins compris, et garde le mois dans l'adresse (`/calendrier?mois=AAAA-MM`) ; ses liens passent `state.back` pour que la fiche de la session y ramène. Sur téléphone, la grille est masquée par CSS (`md:`) au profit de la liste du mois.
 - **`shared/api.apiDelete`** sert au retrait d'un horaire.
 - **La grille (`widgets/schedule-grid`, US-035 ; widget depuis US-036)** reçoit ses colonnes (`GridColumn` : `key`, `label`, `longLabel`, `open`), un titre et ses boutons ; `pages/session/ui/SessionGrid.tsx` lui donne les jours d'une semaine, la fiche d'une formation les jours numérotés de l'horaire type. `parseCellId` accepte toute clé de colonne. Elle s'appuie sur `@dnd-kit/core` : `PointerSensor` (souris et doigt, au-delà de 4 px) et `KeyboardSensor`, dont le `coordinateGetter` avance d'une colonne de jour ou d'une case (`ROW`, 28 px) par flèche. Les modules de la liste ne répondent qu'au pointeur : au clavier, une case vide (un bouton) se clique. Un module se pose sur la case sous le pointeur (`pointerWithin`) ; un bloc se déplace et s'étire **par le déplacement** du geste, arrondi aux cases (la largeur d'une colonne est mesurée au moment du geste, `data-day-column`), ce qui marche pareil au clavier. Le défilement automatique ne démarre qu'au bord de l'écran. Un déplacement s'affiche aussitôt (`setQueryData`) ; un refus remet le bloc en place. dnd-kit ajoute une région `role="status"` pour ses annonces : un test ne peut plus chercher « le » `status` de la page.
 - **Majuscule d'un jour :** `first-letter:uppercase`, pas `capitalize` (qui écrivait « Mercredi 9 Décembre »). Elle ne s'applique qu'à un élément en bloc.

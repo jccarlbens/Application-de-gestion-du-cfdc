@@ -14,14 +14,13 @@ import {
   type StatusFilter,
 } from '../../../entities/training-session'
 import { ApiError } from '../../../shared/api'
-import { ExportButtons } from '../../../shared/ui'
-import { SessionsHeader } from './SessionsHeader'
+import { ButtonLink, ClickableRow, ExportButtons, RowLink, cardLinkClass } from '../../../shared/ui'
 
 const field = 'mt-1 block w-full rounded-md border border-brand-100 px-2 py-1.5 text-sm'
 
 const inscrits = (n: number) => `${n} inscrit${n > 1 ? 's' : ''}`
 
-/** La vue « Liste » de « Sessions et calendrier » (US-028) : les sessions d'une
+/** L'onglet « Sessions » de « Demandes et planification » (US-028, US-037) : les sessions d'une
  *  formation, d'une période libre, d'un domaine, d'un statut. Les filtres
  *  vivent dans l'adresse, pour que le retour depuis une session les retrouve. */
 export function SessionSearchView() {
@@ -29,7 +28,7 @@ export function SessionSearchView() {
   const search = searchFromParams(params)
   const error = searchError(search)
   const query = searchQuery(search)
-  const back = { back: `/sessions?${params.toString()}` }
+  const back = { back: params.toString() ? `/sessions?${params.toString()}` : '/sessions' }
   const set = (change: Partial<SessionSearch>) => setParams(searchToParams({ ...search, ...change }), { replace: true })
 
   const trainings = useQuery({ queryKey: ['trainings'], queryFn: fetchTrainings })
@@ -45,8 +44,6 @@ export function SessionSearchView() {
 
   return (
     <>
-      <SessionsHeader view="list" />
-
       <form className="mb-4 grid grid-cols-1 gap-3 rounded-md border border-brand-100 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Rechercher des sessions" onSubmit={(e) => e.preventDefault()}>
         <label className="text-sm text-brand-900 lg:col-span-2">
           Formation
@@ -84,7 +81,7 @@ export function SessionSearchView() {
         </label>
         {filtered && (
           <div className="flex items-end">
-            <Link to="/sessions?vue=liste" className="text-sm font-medium text-brand-700 underline">Effacer les filtres</Link>
+            <ButtonLink to="/sessions" variant="ghost" size="sm">Effacer les filtres</ButtonLink>
           </div>
         )}
       </form>
@@ -117,22 +114,22 @@ export function SessionSearchView() {
                 </thead>
                 <tbody className="text-brand-900">
                   {sessions.data.map((s) => (
-                    <tr key={s.id} className="border-t border-brand-100">
+                    <ClickableRow key={s.id} to={`/sessions/${s.id}`} state={back}>
                       <td className="py-2 pr-4">
-                        <Link to={`/sessions/${s.id}`} state={back} className="font-medium text-brand-700 underline">{s.trainingTitle}</Link>
+                        <RowLink to={`/sessions/${s.id}`} state={back}>{s.trainingTitle}</RowLink>
                         {s.label && <span className="ml-2 text-brand-700">{s.label}</span>}
                       </td>
                       <td className="py-2 pr-4 first-letter:uppercase">{formatPeriod(s.startsOn, s.endsOn)}</td>
                       <td className="py-2 pr-4"><SessionStatusBadge status={s.status} /></td>
                       <td className="py-2 text-right">{s.enrolled}</td>
-                    </tr>
+                    </ClickableRow>
                   ))}
                 </tbody>
               </table>
               <ul className="space-y-2 md:hidden">
                 {sessions.data.map((s) => (
                   <li key={s.id}>
-                    <Link to={`/sessions/${s.id}`} state={back} className="block rounded-md border border-brand-50 bg-white px-3 py-2 hover:border-brand-600">
+                    <Link to={`/sessions/${s.id}`} state={back} className={`${cardLinkClass} !px-3 !py-2`}>
                       <span className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-medium text-brand-900">
                           {s.trainingTitle}

@@ -1,8 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { ApiError } from '../../../shared/api'
-import { PageShell } from '../../../shared/ui'
+import { BackLink, PageShell } from '../../../shared/ui'
 import { requestPasswordReset } from '../api/setPassword'
 
 const inputClass =
@@ -62,11 +61,9 @@ export function ForgotPasswordPage() {
           </form>
         </>
       )}
-      <p className="mt-6 text-sm">
-        <Link to="/connexion" className="text-brand-700 underline">
-          Retour à la connexion
-        </Link>
-      </p>
+      <div className="mt-6">
+        <BackLink to="/connexion">Retour à la connexion</BackLink>
+      </div>
     </PageShell>
   )
 }

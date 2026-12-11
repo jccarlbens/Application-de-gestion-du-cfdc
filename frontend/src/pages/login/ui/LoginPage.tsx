@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../../shared/api'
-import { PageShell } from '../../../shared/ui'
+import { ButtonLink, PageShell } from '../../../shared/ui'
 import { login } from '../api/login'
 
 const inputClass =
@@ -80,11 +80,11 @@ export function LoginPage() {
           {mutation.isPending ? 'Connexion…' : 'Se connecter'}
         </button>
       </form>
-      <p className="mt-4 text-sm">
-        <Link to="/mot-de-passe-oublie" className="text-brand-700 underline">
+      <div className="mt-4">
+        <ButtonLink to="/mot-de-passe-oublie" variant="ghost" size="sm" className="-ml-2.5">
           Mot de passe oublié ?
-        </Link>
-      </p>
+        </ButtonLink>
+      </div>
     </PageShell>
   )
 }

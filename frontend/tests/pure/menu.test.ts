@@ -19,8 +19,8 @@ describe('menuFor', () => {
   it('donne à la secrétaire les menus de consultation et de saisie, sans comptes ni vue d’ensemble', () => {
     expect(labels(['secretary'])).toEqual([
       'Formations',
-      'Demandes de formation',
-      'Sessions et calendrier',
+      'Demandes et planification',
+      'Calendrier',
       'Participants',
       'Mes demandes de correction',
     ])
@@ -37,8 +37,8 @@ describe('menuFor', () => {
       'Formations',
       'Mes modules',
       'Mes sessions',
-      'Demandes de formation',
-      'Sessions et calendrier',
+      'Demandes et planification',
+      'Calendrier',
       'Participants',
       'Mes demandes de correction',
       "Vue d'ensemble",

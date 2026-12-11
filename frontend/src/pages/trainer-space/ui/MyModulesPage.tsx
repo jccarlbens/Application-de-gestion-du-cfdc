@@ -5,7 +5,7 @@ import { fetchMyModules, type MyTraining } from '../../../entities/training'
 import { fetchMyScheduleBlocks, formatDayLong, formatTime, type TrainerScheduleBlock } from '../../../entities/training-session'
 import { isTrainer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { AccessDenied } from '../../../shared/ui'
+import { AccessDenied, buttonClass } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 /** Les prochains horaires d'un module, sur 30 jours (US-017, Q9). */
@@ -57,7 +57,7 @@ function TrainingCard({ training, blocks }: { training: MyTraining; blocks: Trai
               <ul className="mt-1 space-y-1" aria-label={`Documents de « ${module.title} »`}>
                 {module.documents.map((document) => (
                   <li key={document.id} className="flex flex-wrap gap-x-3 text-sm">
-                    <a href={downloadUrl(document.id)} className="font-medium text-brand-700 underline">
+                    <a href={downloadUrl(document.id)} className={buttonClass('secondary', 'sm')}>
                       {document.fileName}
                     </a>
                     <span className="text-brand-700">

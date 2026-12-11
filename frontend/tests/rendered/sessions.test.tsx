@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SessionPage } from '../../src/pages/session'
-import { SessionsPage } from '../../src/pages/sessions'
+import { CalendarPage } from '../../src/pages/calendar'
 import { json, me, renderApp } from './renderApp'
 
 function session(overrides: Record<string, unknown> = {}) {
@@ -23,7 +23,7 @@ function calls(fetchMock: ReturnType<typeof renderApp>) {
 const DECEMBER = '/training-sessions?from=2026-11-30&to=2027-01-03'
 const DOMAINS = [{ id: 'dom-1', name: 'Sûreté-Sécurité', subdomains: [] }, { id: 'dom-2', name: 'Accueil', subdomains: [] }]
 
-describe('SessionsPage, le calendrier (US-017)', () => {
+describe('CalendarPage, le calendrier (US-017, son menu depuis US-037)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-03T15:00:00Z'))
@@ -32,9 +32,9 @@ describe('SessionsPage, le calendrier (US-017)', () => {
     vi.useRealTimers()
   })
 
-  function page(roles: string[], at = '/sessions', sessions = [session(), session({ id: 's-2', status: 'finished', label: null, starts_on: '2026-12-01', ends_on: '2026-12-01' })]) {
-    return renderApp(<SessionsPage />, {
-      at, path: '/sessions',
+  function page(roles: string[], at = '/calendrier', sessions = [session(), session({ id: 's-2', status: 'finished', label: null, starts_on: '2026-12-01', ends_on: '2026-12-01' })]) {
+    return renderApp(<CalendarPage />, {
+      at, path: '/calendrier',
       responses: {
         '/auth/me': () => json(me(roles)),
         '/domains': () => json(DOMAINS),
@@ -68,7 +68,7 @@ describe('SessionsPage, le calendrier (US-017)', () => {
 
   it('n’affiche que 3 sessions par jour, puis « +N autres »', async () => {
     const many = ['a', 'b', 'c', 'd', 'e'].map((id) => session({ id, training_title: `Formation ${id}`, starts_on: '2026-12-10', ends_on: '2026-12-10' }))
-    page(['secretary'], '/sessions', many)
+    page(['secretary'], '/calendrier', many)
     await userEvent.click(await screen.findByRole('button', { name: '+2 autres' }))
     expect(screen.getByRole('region', { name: 'jeudi 10 décembre 2026' })).toHaveTextContent('Formation e')
   })
@@ -84,14 +84,14 @@ describe('SessionsPage, le calendrier (US-017)', () => {
   })
 
   it('suit le mois de l’adresse et passe au mois suivant', async () => {
-    page(['secretary'], '/sessions?mois=2026-12')
+    page(['secretary'], '/calendrier?mois=2026-12')
     await screen.findByRole('table', { name: 'Calendrier de décembre 2026' })
     await userEvent.click(screen.getByRole('button', { name: 'Mois suivant ›' }))
     expect(await screen.findByRole('table', { name: 'Calendrier de janvier 2027' })).toBeInTheDocument()
   })
 
   it('refuse le formateur', async () => {
-    renderApp(<SessionsPage />, { at: '/sessions', path: '/sessions', responses: { '/auth/me': () => json(me(['trainer'])) } })
+    renderApp(<CalendarPage />, { at: '/calendrier', path: '/calendrier', responses: { '/auth/me': () => json(me(['trainer'])) } })
     expect(await screen.findByText("Vous n'avez pas accès à cette page.")).toBeInTheDocument()
   })
 })
@@ -120,7 +120,7 @@ describe('SessionPage', () => {
   it('montre la fiche sans bouton à la secrétaire', async () => {
     page(['secretary'])
     expect(await screen.findByText('du 2 au 5 décembre 2026')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'la demande de Service de sûreté' })).toHaveAttribute('href', '/demandes/r-1')
+    expect(screen.getByRole('link', { name: 'La demande de Service de sûreté' })).toHaveAttribute('href', '/demandes/r-1')
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
   })
 

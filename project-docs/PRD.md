@@ -1,6 +1,6 @@
 ---
 created: 2026-11-09T00:00:00Z
-updated: 2026-12-11T16:09:02Z
+updated: 2026-12-11T16:44:08Z
 ---
 
 # PRD.md — CUFDC
@@ -168,7 +168,7 @@ Qui peut utiliser chaque capacité : voir le tableau des droits au §5.
 | Ajuster une demande | La secrétaire, le coordonnateur ou l'administrateur la modifie, ses dates comprises | La demande mise à jour ; sa session prend les nouvelles dates et ses horaires se décalent d'autant. Sa formation ne change plus |
 | Déclarer une session échouée | Le coordonnateur déclare l'échec avec un motif, jusqu'à la veille de son premier jour | La session et sa demande « échouées », jamais supprimées ; leurs dates ne changent plus |
 | Organiser les horaires | Un chef de service du CUFDC, le coordonnateur ou l'administrateur glisse les modules dans la grille de la session (7 h – 17 h, en demi-heures) | Les horaires de la session, avec leur formateur ; un avertissement si un formateur est déjà pris |
-| Consulter le calendrier | Tout rôle sauf le formateur ouvre « Sessions et calendrier » | Les sessions du mois, filtrées par domaine et par statut ; le formateur voit ses prochains horaires dans « Mes modules » |
+| Consulter le calendrier | Tout rôle sauf le formateur ouvre « Calendrier » | Les sessions du mois, filtrées par domaine et par statut ; le formateur voit ses prochains horaires dans « Mes modules » |
 
 **Participants et inscriptions**
 

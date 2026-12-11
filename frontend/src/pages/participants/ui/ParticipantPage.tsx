@@ -17,7 +17,7 @@ import {
 import { SessionStatusBadge, formatPeriod } from '../../../entities/training-session'
 import { canRequestCorrection, canSeeCatalogue, isAdmin, seesPersonalData, type Viewer } from '../../../entities/viewer'
 import { ApiError } from '../../../shared/api'
-import { ExportButtons, AccessDenied } from '../../../shared/ui'
+import { AccessDenied, BackLink, ExportButtons } from '../../../shared/ui'
 import { AppShell } from '../../../widgets/app-shell'
 
 function errorText(error: unknown): string | null {
@@ -83,9 +83,7 @@ function Details({ id, viewer }: { id: string; viewer: Viewer }) {
   const personal = seesPersonalData(viewer.roles)
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link to="/participants" className="text-brand-700 underline">Participants</Link>
-      </p>
+      <BackLink to="/participants">Participants</BackLink>
       <h1 className="text-lg font-semibold text-brand-900">{fullName(p)}</h1>
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <Field label="Fonction">{p.jobTitle}</Field>

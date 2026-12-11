@@ -1,6 +1,6 @@
 ---
 created: 2026-11-17T00:00:00Z
-updated: 2026-12-03T14:52:08Z
+updated: 2026-12-11T16:44:08Z
 ---
 
 # WS-01 — Comptes et accès : implémentation
@@ -119,9 +119,11 @@ updated: 2026-12-03T14:52:08Z
 - **`entities/viewer`** : la personne connectée (`useViewer`, `logout`), les rôles et leurs libellés (`ROLE_LABELS`, `ALL_ROLES`), et les aides `canManageAccounts`, `isAdmin`, `grantableRoles`.
   - L'entité `account` l'importe par `entities/viewer/@x/account.ts`, l'entrée que Feature-Sliced Design prévoit entre deux entités ; Steiger refuse l'import direct.
 - **`entities/account`** : appels à l'API des comptes, statut, tri, `StatusBadge`, et `describeEntry`, qui écrit une entrée du journal en phrase.
-- **`widgets/app-shell`** : l'en-tête, le menu (`MENU`, `menuFor` : l'union des menus des rôles) et « Se déconnecter ». Sans session, il ramène à `/connexion`, avec `?expiree=1` si la session a expiré.
+- **`widgets/app-shell`** : l'en-tête, le menu (`MENU`, `menuFor` : l'union des menus des rôles ; `isMenuItemActive`, qui allume aussi une entrée sur les adresses de son champ `also`, US-037) et « Se déconnecter ». Les entrées sont des `Link` avec `aria-current`, pas des `NavLink`, qui écraserait `aria-current`. Sans session, il ramène à `/connexion`, avec `?expiree=1` si la session a expiré.
 - **Pages :** `home`, `login` (lien « Mot de passe oublié ? »), `set-password` (à la réussite, `navigate('/connexion?mot-de-passe=enregistre', { replace: true })` ; `login` lit ce paramètre comme `?expiree=1`, US-024 ; la tranche contient aussi `ForgotPasswordPage`, route `/mot-de-passe-oublie`, US-006, parce que la couche `pages` est à la limite de 20 tranches de Steiger), `section` (« Bientôt disponible » ou accès refusé), `accounts`, `account-new`, `account`.
 - **`shared/ui`** : `PageShell`, `ConfirmDialog` (fenêtre modale native, Échap annule) et `AccessDenied`.
+  - **Boutons (US-037) :** `buttonClass(variant, size)` (`buttonClass.ts` ; variantes `primary`, `secondary`, `ghost`, `danger`, `danger-ghost`), `Button`, `ButtonLink` (un `Link` qui a l'air d'un bouton), `BackLink` (« ← … » en haut d'une fiche), `ClickableRow` (une ligne de tableau qui navigue au clic, sauf sur un lien, un bouton ou un champ qu'elle contient) avec `RowLink` (le lien de la ligne, pour le clavier et les lecteurs d'écran), `cardLinkClass` (une carte cliquable).
+  - **Aucun lien souligné :** `tests/pure/noUnderline.test.ts` échoue si la classe `underline` apparaît dans `src`.
 - **`shared/api`** : `apiGet`, `apiPost`, `apiPostJson`, `apiPut` et `apiPostAction`. `genericMessage` traduit un `502`, `503` ou `504` venu du relais (« Le serveur est momentanément indisponible. Réessayez dans une minute. »), le temps que le backend gratuit de Render se réveille.
 
 ## Tests
